@@ -4,13 +4,14 @@ import { captureLandingAttribution, getFirstTouchAttribution, setAnalyticsOptOut
 import { BOOKING_EVENTS, captureFirstTouch, hostawayCheckoutHref, isAnalyticsOptedOut, sanitizeAnalyticsEvent } from "../src/lib/booking-analytics.ts";
 const local = new Map(), session = new Map();
 const store = map => ({ getItem: key => map.get(key), setItem: (key, value) => map.set(key, value), removeItem: key => map.delete(key) });
-globalThis.window = { location: { pathname: "/midway", hostname: "roamstead-co.com", search: "?utm_source=first&utm_medium=email&utm_campaign=winter" }, localStorage: store(local), sessionStorage: store(session) };
+globalThis.window = { location: { pathname: "/midway", hostname: "roamstead-co.com", search: "?googleVR=1&utm_source=first&utm_medium=email&utm_campaign=winter" }, localStorage: store(local), sessionStorage: store(session) };
 globalThis.document = { referrer: "" };
 Object.defineProperty(globalThis, "navigator", { configurable: true, value: {} });
 const first = captureLandingAttribution();
+assert.equal(first.googleVR, "1");
 const href = () => hostawayCheckoutHref(455631, "2026-12-01", "2026-12-03", 2, first);
 const expected = "https://roamstead_ventures.holidayfuture.com/checkout/455631?start=2026-12-01&end=2026-12-03&numberOfGuests=2";
-assert.equal(href(), expected + "&utm_source=first&utm_medium=email&utm_campaign=winter");
+assert.equal(href(), expected + "&googleVR=1&utm_source=first&utm_medium=email&utm_campaign=winter");
 assert.ok(local.has("rs_first_touch"));
 assert.ok(session.has("rs_booking_attr"));
 assert.equal(setAnalyticsOptOut(true), true);

@@ -214,7 +214,7 @@ export function hostawayCheckoutHref(listingId: number, checkIn: string, checkOu
     end: checkOut,
     numberOfGuests: String(guests),
   });
-  if (firstTouch?.googleVR === "1") params.append("googleVR", "1");
+  if (!isAnalyticsBlocked() && firstTouch?.googleVR === "1") params.append("googleVR", "1");
   for (const key of ["utm_source", "utm_medium", "utm_campaign"] as const) {
     const value = sanitizeToken(isAnalyticsBlocked() ? null : firstTouch?.[key]);
     if (value) params.append(key, value);
