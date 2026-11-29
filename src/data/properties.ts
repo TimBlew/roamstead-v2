@@ -500,6 +500,7 @@ export const properties: Property[] = [
       paragraphs: [
         "The Lowell sits at the base area of Park City Mountain Resort. Walk out and you're right by the mountain, with a resort bus stop nearby.",
         "The bus runs frequently and reaches Historic Main Street in about three to five minutes. Main Street is also walkable, about fifteen minutes on foot.",
+        "Park City is also home to Deer Valley, a separate ski resort in town.",
       ],
       mapQuery: "Park City Mountain Resort, Park City, UT",
     },
@@ -614,6 +615,7 @@ export const properties: Property[] = [
       paragraphs: [
         "Powder Room is at the base area of Park City Mountain Resort, with quick access to the lifts and mountain services.",
         "The base is a hub for many bus routes, so it's simple to get around Park City without a car. The free bus stop nearby runs about every five minutes and typically reaches Historic Main Street in three to five.",
+        "Park City is also home to Deer Valley, a separate ski resort in town.",
       ],
       mapQuery: "Park City Mountain Resort, Park City, UT",
     },

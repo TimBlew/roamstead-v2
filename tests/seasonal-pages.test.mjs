@@ -64,3 +64,5 @@ if (process.env.SEO_RENDERED_HTML === "1") {
     for (const section of page.sections.filter(section => section.cta)) assert.ok(html.includes(`href="/properties/${section.slug}"`));
   }
 }
+
+assert.ok(seasonalPages.parkCity.sections.find(section => section.heading === "What your days can look like").paragraphs.includes("Park City Mountain is at the base, and Deer Valley is the town's other ski resort."));

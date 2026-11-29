@@ -70,6 +70,11 @@ export default function PropertiesPage() {
             <p className="mt-2 max-w-[42ch] font-body text-[14.5px] font-normal leading-[21px] tracking-[-0.29px] text-[#6D6057] md:mt-2 md:max-w-[820px] md:text-[18px] md:leading-[1.45] md:tracking-[-0.36px]">
               {copy.properties.intro}
             </p>
+            <p className="mt-3 font-body text-[15px] leading-6 text-[#4A6E57] md:text-[18px]">
+              <a href="/midway/december" className="underline underline-offset-4">Plan a December stay in Midway</a>
+              <span aria-hidden="true"> · </span>
+              <a href="/park-city/christmas-new-year" className="underline underline-offset-4">Plan Christmas and New Year's at Park City Mountain</a>
+            </p>
           </div>
 
           <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 md:gap-x-7 md:gap-y-10 xl:grid-cols-2 xl:gap-x-8">

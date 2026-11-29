@@ -27,11 +27,7 @@ export function vacationRentalJsonLd(property: Property) {
 
   const accommodation: Record<string, unknown> = { "@type": "Accommodation", name: property.hero.title };
   if (occupancy) {
-    const occupancyValue: Record<string, unknown> = { "@type": "QuantitativeValue", maxValue: occupancy };
-    // Google requires occupancy.value. Granary's published 4 matches a king plus a sofa
-    // bed for two. Hygge's visible Sleeps 10 was confirmed as the occupancy on Nov 10, 2026.
-    if (property.slug === "granary" || property.slug === "hygge-house") occupancyValue.value = occupancy;
-    accommodation.occupancy = occupancyValue;
+    accommodation.occupancy = { "@type": "QuantitativeValue", value: occupancy, maxValue: occupancy };
   }
   if (bedrooms && property.slug !== "powder-room") accommodation.numberOfBedrooms = bedrooms;
   if (bathrooms) accommodation.numberOfBathroomsTotal = bathrooms;
@@ -51,6 +47,12 @@ export function vacationRentalJsonLd(property: Property) {
   if (amenities[property.slug]) {
     accommodation.amenityFeature = [...amenities[property.slug].map((name) => feature(name, true)), feature("parkingType", "Free")];
   }
+  // Roamstead Revenue live audit, Nov 29, 2026; approved by Tim.
+  // Park City street addresses and postal codes are unverified and intentionally omitted.
+  const verifiedAddresses: Record<string, { streetAddress: string; postalCode: string }> = {
+    "hygge-house": { streetAddress: "30 South 700 East", postalCode: "84049" },
+    granary: { streetAddress: "695 East Main Street, Unit 104", postalCode: "84049" },
+  };
   const [latitude, longitude] = coordinates[property.slug];
   const rental: Record<string, unknown> = {
     "@context": "https://schema.org",
@@ -67,6 +69,7 @@ export function vacationRentalJsonLd(property: Property) {
     image: images,
     address: {
       "@type": "PostalAddress",
+      ...verifiedAddresses[property.slug],
       addressLocality: locality,
       addressRegion: "UT",
       addressCountry: "US",
