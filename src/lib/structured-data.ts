@@ -27,11 +27,7 @@ export function vacationRentalJsonLd(property: Property) {
 
   const accommodation: Record<string, unknown> = { "@type": "Accommodation", name: property.hero.title };
   if (occupancy) {
-    const occupancyValue: Record<string, unknown> = { "@type": "QuantitativeValue", maxValue: occupancy };
-    // Google requires occupancy.value. Granary's published 4 matches a king plus a sofa
-    // bed for two. Hygge's visible Sleeps 10 was confirmed as the occupancy on Nov 10, 2026.
-    if (property.slug === "granary" || property.slug === "hygge-house") occupancyValue.value = occupancy;
-    accommodation.occupancy = occupancyValue;
+    accommodation.occupancy = { "@type": "QuantitativeValue", value: occupancy, maxValue: occupancy };
   }
   if (bedrooms && property.slug !== "powder-room") accommodation.numberOfBedrooms = bedrooms;
   if (bathrooms) accommodation.numberOfBathroomsTotal = bathrooms;
@@ -51,6 +47,13 @@ export function vacationRentalJsonLd(property: Property) {
   if (amenities[property.slug]) {
     accommodation.amenityFeature = [...amenities[property.slug].map((name) => feature(name, true)), feature("parkingType", "Free")];
   }
+  // Locality-level PostalAddress only. Street addresses are omitted for guest privacy
+  // and safety (Tim, Nov 29, 2026). Midway ZIP 84049 is verified. No verified Park City
+  // ZIP is in the repo, so The Lowell and Powder Room omit postalCode.
+  const verifiedPostalCodes: Record<string, string> = {
+    "hygge-house": "84049",
+    granary: "84049",
+  };
   const [latitude, longitude] = coordinates[property.slug];
   const rental: Record<string, unknown> = {
     "@context": "https://schema.org",
@@ -70,6 +73,7 @@ export function vacationRentalJsonLd(property: Property) {
       addressLocality: locality,
       addressRegion: "UT",
       addressCountry: "US",
+      ...(verifiedPostalCodes[property.slug] ? { postalCode: verifiedPostalCodes[property.slug] } : {}),
     },
     containsPlace: accommodation,
     brand: { "@type": "Brand", name: "Roamstead Collective" },

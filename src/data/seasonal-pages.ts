@@ -14,6 +14,7 @@ export const seasonalPages = {
       {
         heading: "What your days can look like",
         paragraphs: [
+          "Park City Mountain is at the base, and Deer Valley is the town's other ski resort.",
           "The studio sits at the resort base, steps from the snow, with on-site ski rental, tuning, and ski storage through Park City Sport.",
           "The building has an outdoor pool, an outdoor hot tub, and a fitness center.",
           "Historic Main Street is close: the free bus stop nearby runs about every five minutes and typically gets there in three to five.",

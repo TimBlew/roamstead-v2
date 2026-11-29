@@ -204,7 +204,7 @@ export const places: Record<PlaceSlug, Place> = {
     },
     essay: [
       "The Lowell and Powder Room both sit at the resort base. From The Lowell, it is about thirty steps to the snow. Powder Room is steps from it too, in the same building, with ski storage on site.",
-      "Historic Main Street is a short ride on the resort bus, typically three to five minutes. From The Lowell, Main Street is also about fifteen minutes on foot. Winter is the obvious season for these two.",
+      "Historic Main Street is a short ride on the resort bus, typically three to five minutes. From The Lowell, Main Street is also about fifteen minutes on foot. Winter is the obvious season for these two. Park City is also home to Deer Valley, a separate ski resort in town.",
     ],
     staysHeading: "The Lowell and Powder Room.",
     staysIntro: "The Lowell for a group. Powder Room for a smaller stay.",

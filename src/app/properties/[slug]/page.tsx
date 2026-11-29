@@ -304,6 +304,13 @@ export default async function PropertyPage({ params }: PageProps) {
               {location.paragraphs.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
+              {listingId && placePath ? (
+                <p className="pt-1 text-[#4A6E57]">
+                  <a href={placePath === "/midway" ? "/midway/december" : "/park-city/christmas-new-year"} className="underline underline-offset-4">
+                    {placePath === "/midway" ? "Plan a December stay in Midway" : "Plan Christmas and New Year's at Park City Mountain"}
+                  </a>
+                </p>
+              ) : null}
               {placePath && placeLabel ? (
                 <p className="pt-1">
                   <a href={placePath} className="font-medium text-[#4A6E57] underline-offset-[3px] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57]">

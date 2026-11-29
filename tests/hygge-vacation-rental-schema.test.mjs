@@ -28,7 +28,7 @@ function validateHygge(data) {
   assert.equal(data.address.addressRegion, "UT");
   assert.equal(data.address.addressCountry, "US");
   assert.equal("streetAddress" in data.address, false);
-  assert.equal("postalCode" in data.address, false);
+  assert.equal(data.address.postalCode, "84049");
   assert.equal(data.latitude, 40.51138);
   assert.equal(data.longitude, -111.45804);
   assert.equal(data.aggregateRating, undefined);
@@ -120,7 +120,7 @@ for (const [slug, [latitude, longitude, count, amenities]] of Object.entries(exp
     assert.ok(supportedAmenityNames.has(item.name));
     assert.equal(item.value, item.name === "parkingType" ? "Free" : true);
   }
-  for (const forbidden of ["aggregateRating", "review", "offers", "priceRange", "streetAddress", "postalCode"]) {
+  for (const forbidden of ["aggregateRating", "review", "offers", "priceRange", "streetAddress"]) {
     assert.ok(!JSON.stringify(rental).includes(`"${forbidden}":`));
   }
   if (slug !== "hygge-house") {

@@ -35,7 +35,7 @@ assert.match(places, /https:\/\/homesteadmidwayutah\.com\/adventures\/crater\//)
 assert.match(places, /heading: "Wedding guests"/);
 assert.match(places, /heading: "Work trips"/);
 assert.match(places, /overnight lodging/);
-assert.doesNotMatch(places, /sleeps ten|Sleeps 10|walking distance|Pets are allowed|covered parking|Sundance|Deer Valley|utm_|FAQPage/i);
+assert.doesNotMatch(places, /sleeps ten|Sleeps 10|walking distance|Pets are allowed|covered parking|Sundance|utm_|FAQPage/i);
 assert.match(places, /The Lowell and Powder Room both sit at the resort base\./);
 
 assert.match(hub, /\/properties\/\$\{property\.slug\}/);
@@ -47,9 +47,9 @@ assert.match(midwayPage, /midwayCollectionJsonLd/);
 assert.doesNotMatch(midwayPage, /FAQPage|utm_/);
 
 assert.match(structured, /identifier: property\.slug/);
-assert.match(structured, /property\.slug === "granary" \|\| property\.slug === "hygge-house"/);
+assert.match(structured, /value: occupancy, maxValue: occupancy/);
 assert.match(structured, /"@type": "CollectionPage"/);
-assert.doesNotMatch(structured, /streetAddress|postalCode|FAQPage/);
+assert.doesNotMatch(structured, /FAQPage|streetAddress/);
 assert.match(robots, /disallow: \["\/api\/", "\/book\/"\]/);
 assert.match(sitemap, /"\/", "\/properties", \.\.\.placePaths, "\/book"/);
 assert.match(propertyPage, /quality=\{propertyImageQuality\(slug, 100\)\}/);
@@ -147,12 +147,12 @@ if (base) {
   assert.equal(granaryLd.containsPlace.numberOfBedrooms, 1);
   assert.equal(granaryLd.image.length, 10);
   assert.equal(lowellLd.identifier, "lowell");
-  assert.equal("value" in lowellLd.containsPlace.occupancy, false);
+  assert.equal(lowellLd.containsPlace.occupancy.value, 8);
   for (const block of [hyggeLd, granaryLd, lowellLd]) {
     assert.equal(typeof block.latitude, "number");
     assert.equal(typeof block.longitude, "number");
-    assert.equal(block.address.streetAddress, undefined);
-    assert.equal(block.address.postalCode, undefined);
+    assert.equal("streetAddress" in block.address, false);
+    assert.equal(block.address.postalCode, block.identifier === "lowell" ? undefined : "84049");
     assert.equal(block.address.addressLocality === "Midway" || block.address.addressLocality === "Park City", true);
   }
   assert.equal((hyggeHtml.match(/<a [^>]*href="\/midway"[^>]*>Staying in Midway<\/a>/g) || []).length, 1);
