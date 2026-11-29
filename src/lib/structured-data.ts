@@ -47,11 +47,12 @@ export function vacationRentalJsonLd(property: Property) {
   if (amenities[property.slug]) {
     accommodation.amenityFeature = [...amenities[property.slug].map((name) => feature(name, true)), feature("parkingType", "Free")];
   }
-  // Roamstead Revenue live audit, Nov 29, 2026; approved by Tim.
-  // Park City street addresses and postal codes are unverified and intentionally omitted.
-  const verifiedAddresses: Record<string, { streetAddress: string; postalCode: string }> = {
-    "hygge-house": { streetAddress: "30 South 700 East", postalCode: "84049" },
-    granary: { streetAddress: "695 East Main Street, Unit 104", postalCode: "84049" },
+  // Locality-level PostalAddress only. Street addresses are omitted for guest privacy
+  // and safety (Tim, Nov 29, 2026). Midway ZIP 84049 is verified. No verified Park City
+  // ZIP is in the repo, so The Lowell and Powder Room omit postalCode.
+  const verifiedPostalCodes: Record<string, string> = {
+    "hygge-house": "84049",
+    granary: "84049",
   };
   const [latitude, longitude] = coordinates[property.slug];
   const rental: Record<string, unknown> = {
@@ -69,10 +70,10 @@ export function vacationRentalJsonLd(property: Property) {
     image: images,
     address: {
       "@type": "PostalAddress",
-      ...verifiedAddresses[property.slug],
       addressLocality: locality,
       addressRegion: "UT",
       addressCountry: "US",
+      ...(verifiedPostalCodes[property.slug] ? { postalCode: verifiedPostalCodes[property.slug] } : {}),
     },
     containsPlace: accommodation,
     brand: { "@type": "Brand", name: "Roamstead Collective" },

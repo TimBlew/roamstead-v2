@@ -49,7 +49,7 @@ assert.doesNotMatch(midwayPage, /FAQPage|utm_/);
 assert.match(structured, /identifier: property\.slug/);
 assert.match(structured, /value: occupancy, maxValue: occupancy/);
 assert.match(structured, /"@type": "CollectionPage"/);
-assert.doesNotMatch(structured, /FAQPage/);
+assert.doesNotMatch(structured, /FAQPage|streetAddress/);
 assert.match(robots, /disallow: \["\/api\/", "\/book\/"\]/);
 assert.match(sitemap, /"\/", "\/properties", \.\.\.placePaths, "\/book"/);
 assert.match(propertyPage, /quality=\{propertyImageQuality\(slug, 100\)\}/);
@@ -151,7 +151,7 @@ if (base) {
   for (const block of [hyggeLd, granaryLd, lowellLd]) {
     assert.equal(typeof block.latitude, "number");
     assert.equal(typeof block.longitude, "number");
-    assert.equal(block.address.streetAddress, { "hygge-house": "30 South 700 East", granary: "695 East Main Street, Unit 104" }[block.identifier]);
+    assert.equal("streetAddress" in block.address, false);
     assert.equal(block.address.postalCode, block.identifier === "lowell" ? undefined : "84049");
     assert.equal(block.address.addressLocality === "Midway" || block.address.addressLocality === "Park City", true);
   }

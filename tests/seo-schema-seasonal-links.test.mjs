@@ -8,22 +8,23 @@ import { vacationRentalJsonLd } from "../src/lib/structured-data.ts";
 
 const read = path => fs.readFileSync(path, "utf8");
 const cases = [
-  ["hygge-house", 10, "Midway", "30 South 700 East"],
-  ["granary", 4, "Midway", "695 East Main Street, Unit 104"],
+  ["hygge-house", 10, "Midway", "84049"],
+  ["granary", 4, "Midway", "84049"],
   ["lowell", 8, "Park City"],
   ["powder-room", 4, "Park City"],
 ];
-function validateRental(rental, [slug, capacity, town, street]) {
+function validateRental(rental, [slug, capacity, town, postalCode]) {
   assert.equal(rental.identifier, slug);
   assert.deepEqual(rental.address, {
     "@type": "PostalAddress",
-    ...(street ? { streetAddress: street, postalCode: "84049" } : {}),
     addressLocality: town, addressRegion: "UT", addressCountry: "US",
+    ...(postalCode ? { postalCode } : {}),
   });
+  assert.equal("streetAddress" in rental.address, false);
   assert.deepEqual(rental.containsPlace.occupancy, {
     "@type": "QuantitativeValue", value: capacity, maxValue: capacity,
   });
-  for (const key of ["aggregateRating", "review", "offers", "priceRange"]) {
+  for (const key of ["aggregateRating", "review", "offers", "priceRange", "streetAddress"]) {
     assert.ok(!JSON.stringify(rental).includes(`"${key}":`));
   }
 }
