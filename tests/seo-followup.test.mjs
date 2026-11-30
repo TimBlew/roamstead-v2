@@ -28,7 +28,7 @@ assert.match(read("src/app/page.tsx"), /jsonLdString\(lodgingBusinessJsonLd\(\)\
 const slugs = ["hygge-house", "granary", "lowell", "powder-room"];
 for (const slug of slugs) {
   const rental = vacationRentalJsonLd(getProperty(slug));
-  assert.equal(rental.additionalType, `https://schema.org/${slug === "hygge-house" ? "House" : "Apartment"}`);
+  assert.equal(rental.additionalType, slug === "hygge-house" ? "House" : "Apartment");
   assert.doesNotMatch(JSON.stringify(rental), noAddress);
   assert.doesNotMatch(JSON.stringify(getProperty(slug).location.paragraphs), noAddress);
 }
@@ -58,7 +58,7 @@ if (process.env.SEO_RENDERED_HTML === "1") {
     if (route.startsWith("/properties/")) {
       const slug = route.split("/").at(-1);
       assert.equal(schemas(html).find(schema => schema["@type"] === "VacationRental").additionalType,
-        `https://schema.org/${slug === "hygge-house" ? "House" : "Apartment"}`);
+        slug === "hygge-house" ? "House" : "Apartment");
       if (["hygge-house", "granary"].includes(slug)) {
         assert.match(html, /Soldier Hollow Nordic Center is in Midway/);
         assert.match(html, /The Crater is at Homestead in Midway/);

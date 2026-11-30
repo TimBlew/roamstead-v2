@@ -8,13 +8,24 @@ import { vacationRentalJsonLd } from "../src/lib/structured-data.ts";
 
 const read = path => fs.readFileSync(path, "utf8");
 const cases = [
-  ["hygge-house", 10, "Midway", "84049"],
-  ["granary", 4, "Midway", "84049"],
-  ["lowell", 8, "Park City"],
-  ["powder-room", 4, "Park City"],
+  ["hygge-house", 10, "Midway", "84049", 40.51138, -111.45804, "House"],
+  ["granary", 4, "Midway", "84049", 40.51224, -111.45758, "Apartment"],
+  ["lowell", 8, "Park City", undefined, 40.65144, -111.50651, "Apartment"],
+  ["powder-room", 4, "Park City", undefined, 40.65144, -111.50651, "Apartment"],
 ];
-function validateRental(rental, [slug, capacity, town, postalCode]) {
+function validateRental(rental, [slug, capacity, town, postalCode, latitude, longitude, additionalType]) {
   assert.equal(rental.identifier, slug);
+  assert.equal(rental["@type"], "VacationRental");
+  assert.equal(typeof rental.name, "string");
+  assert.ok(rental.name.trim());
+  assert.equal(rental.additionalType, additionalType);
+  assert.equal(rental.containsPlace["@type"], "Accommodation");
+  assert.equal(rental.containsPlace.additionalType, "EntirePlace");
+  assert.ok(Number.isInteger(rental.containsPlace.occupancy.value));
+  assert.ok(Array.isArray(rental.image) && rental.image.length >= 8);
+  assert.equal(rental.latitude, latitude);
+  assert.equal(rental.longitude, longitude);
+  assert.deepEqual(rental.geo, { "@type": "GeoCoordinates", latitude, longitude });
   assert.deepEqual(rental.address, {
     "@type": "PostalAddress",
     addressLocality: town, addressRegion: "UT", addressCountry: "US",
