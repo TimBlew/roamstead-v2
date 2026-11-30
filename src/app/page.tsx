@@ -25,6 +25,8 @@ export default function Home() {
       <div className="mx-auto max-w-[1180px] space-y-3 px-5 py-8 font-body text-[16px] leading-relaxed md:px-8">
         <p><a href="/midway/december" className="text-[#4A6E57] underline underline-offset-4">Plan a December stay in Midway</a></p>
         <p><a href="/park-city/christmas-new-year" className="text-[#4A6E57] underline underline-offset-4">Plan Christmas and New Year's at Park City Mountain</a></p>
+        <p><a href="/park-city/snow-league" className="text-[#4A6E57] underline underline-offset-4">Plan a stay for The Snow League at Park City Mountain</a></p>
+        <p><a href="/midway/january" className="text-[#4A6E57] underline underline-offset-4">Plan a January stay in Midway</a></p>
       </div>
       <SenatorBand campaign='senator-band' />
       <CommunityCTA />

@@ -60,6 +60,12 @@ if (process.env.SEO_RENDERED_HTML === "1") {
       assert.ok(html.includes(`href="${page.path}"`), `missing link to ${page.path}`);
     }
   }
+  for (const slug of ["powder-room", "hygge-house"]) {
+    const html = htmlFor(`/properties/${slug}`);
+    for (const path of ["/park-city/snow-league", "/midway/january"]) {
+      assert.ok(!html.includes(`href="${path}"`));
+    }
+  }
   for (const item of cases) {
     const html = htmlFor(`/properties/${item[0]}`);
     const schemas = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(match => JSON.parse(match[1]));

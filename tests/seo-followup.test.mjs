@@ -43,7 +43,7 @@ const sitemapResult = spawnSync(process.execPath, ["--import", "./tests/register
   'import sitemap from "./src/app/sitemap.ts"; console.log(JSON.stringify(sitemap().map(item => item.url)));'
 ], { encoding: "utf8", env: { ...process.env, ROAMSTEAD_SITE_URL: "https://www.roamstead-co.com", ROAMSTEAD_LAUNCH_APPROVED: "true" } });
 assert.equal(sitemapResult.status, 0, sitemapResult.stderr);
-const routes = ["/", "/properties", "/midway", "/park-city", ...slugs.map(slug => `/properties/${slug}`), "/midway/december", "/park-city/christmas-new-year"];
+const routes = ["/", "/properties", "/midway", "/park-city", ...slugs.map(slug => `/properties/${slug}`), "/midway/december", "/park-city/christmas-new-year", "/park-city/snow-league", "/midway/january"];
 assert.deepEqual(JSON.parse(sitemapResult.stdout).sort(), routes.map(route => new URL(route, "https://www.roamstead-co.com").href).sort());
 
 if (process.env.SEO_RENDERED_HTML === "1") {
@@ -69,6 +69,8 @@ if (process.env.SEO_RENDERED_HTML === "1") {
   checkBusiness(schemas(home).find(schema => schema["@type"] === "LodgingBusiness"), "LodgingBusiness", "https://www.roamstead-co.com");
   assert.ok(home.includes(`alt="${alt}"`));
   for (const [path, label] of [
+    ["/park-city/snow-league", "Plan a stay for The Snow League at Park City Mountain"],
+    ["/midway/january", "Plan a January stay in Midway"],
     ["/midway/december", "Plan a December stay in Midway"],
     ["/park-city/christmas-new-year", "Plan Christmas and New Year's at Park City Mountain"],
   ]) {

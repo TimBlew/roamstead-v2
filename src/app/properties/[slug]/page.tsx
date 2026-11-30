@@ -312,6 +312,13 @@ export default async function PropertyPage({ params }: PageProps) {
                   </a>
                 </p>
               ) : null}
+              {slug === "lowell" || slug === "granary" ? (
+                <p className="pt-1 text-[#4A6E57]">
+                  <a href={slug === "lowell" ? "/park-city/snow-league" : "/midway/january"} className="underline underline-offset-4">
+                    {slug === "lowell" ? "Plan a stay for The Snow League at Park City Mountain" : "Plan a January stay in Midway"}
+                  </a>
+                </p>
+              ) : null}
               {placePath && placeLabel ? (
                 <p className="pt-1">
                   <a href={placePath} className="font-medium text-[#4A6E57] underline-offset-[3px] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57]">

@@ -8,7 +8,7 @@ const headingClass = "font-heading text-[32px] font-medium leading-[1.1] trackin
 const buttonClass = "mt-6 inline-flex min-h-[48px] items-center justify-center rounded-[8px] bg-[#4A6E57] px-5 py-3 font-body text-[14px] font-semibold text-[#FFFCFB] hover:bg-[#3C6049] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F3125]";
 
 function Paragraph({ text }: { text: string }) {
-  return <p className="mt-4 font-body text-[16px] leading-[1.7] text-[#4E433C] md:text-[18px]">{text.split(/(The Lowell|the Midway page)/).map((part, index) => part === "The Lowell" || part === "the Midway page" ? <a key={index} href={part === "The Lowell" ? "/properties/lowell" : "/midway"} className="text-[#4A6E57] underline underline-offset-4">{part}</a> : part)}</p>;
+  return <p className="mt-4 font-body text-[16px] leading-[1.7] text-[#4E433C] md:text-[18px]">{text.split(/(The Lowell|the Midway page|the Park City page)/).map((part, index) => part === "The Lowell" || part === "the Midway page" || part === "the Park City page" ? <a key={index} href={part === "The Lowell" ? "/properties/lowell" : part === "the Midway page" ? "/midway" : "/park-city"} className="text-[#4A6E57] underline underline-offset-4">{part}</a> : part)}</p>;
 }
 
 export function SeasonalPage({ page }: { page: SeasonalPageData }) {
@@ -32,6 +32,12 @@ export function SeasonalPage({ page }: { page: SeasonalPageData }) {
           <section key={section.heading ?? index} aria-label={section.heading ?? "Powder Room dates"}>
             {section.heading && <h2 className={headingClass}>{section.heading}</h2>}
             <div className="max-w-[800px]">{section.paragraphs?.map(text => <Paragraph key={text} text={text} />)}</div>
+            {section.sourceHref && <a
+              href={section.sourceHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex font-body text-[15px] font-semibold text-[#4A6E57] underline-offset-[3px] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4A6E57]"
+            >{section.sourceLabel} (official page)</a>}
             {section.listingId && section.slug && <div className="mt-6"><RoamsteadBooking listingId={section.listingId} propertySlug={section.slug} /></div>}
             {section.cta && <a className={buttonClass} href={`/properties/${section.slug}`}>{section.cta}</a>}
           </section>
