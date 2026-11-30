@@ -5,6 +5,7 @@ import { Hero } from "../ui/Hero";
 export const HeroSection: React.FC = () => {
   return (
     <Hero
+      alt="Snow-covered mountain peaks above golden autumn trees beneath a warm, cloudy sky"
       backgroundImage="/images/hero-mountain-optimized.jpg"
       headline={copy.homepage.headline.join(" ")}
       headlineLines={copy.homepage.headline}

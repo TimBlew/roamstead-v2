@@ -277,6 +277,8 @@ export const properties: Property[] = [
     location: {
       paragraphs: [
         "Hygge House is in Midway, Utah, near some of the state's best adventures. There's mountain air off the deck, and mountain views from the upstairs queen bedroom with its own en-suite bath.",
+        "Soldier Hollow Nordic Center is in Midway. Nordic skiing and tubing there are snow-dependent. Check the Soldier Hollow FAQ for current operating status before you go. Tickets and activities are booked with Soldier Hollow. A stay here does not include admission, gear, or a reserved time.",
+        "The Crater is at Homestead in Midway. Reservations and admission are separate, and they are booked with Homestead. The official Crater page says it will be closed for renovations in April and May 2027. A stay here does not include Crater access.",
       ],
       mapQuery: "Midway, UT",
     },
@@ -384,6 +386,8 @@ export const properties: Property[] = [
     location: {
       paragraphs: [
         "Granary is in Midway, Utah, within walking distance of the town's restaurants and shops. Utah's best outdoor adventures are a drive away, and the mountains are in view from inside.",
+        "Soldier Hollow Nordic Center is in Midway. Nordic skiing and tubing there are snow-dependent. Check the Soldier Hollow FAQ for current operating status before you go. Tickets and activities are booked with Soldier Hollow. A stay here does not include admission, gear, or a reserved time.",
+        "The Crater is at Homestead in Midway. Reservations and admission are separate, and they are booked with Homestead. The official Crater page says it will be closed for renovations in April and May 2027. A stay here does not include Crater access.",
       ],
       mapQuery: "Midway, UT",
     },
@@ -391,9 +395,9 @@ export const properties: Property[] = [
   {
     slug: 'lowell',
     seo: {
-      title: "The Lowell Park City | 2BR Condo at Park City Mountain Base",
+      title: "2-Bedroom Condo at The Lowell | Park City Mountain Base",
       description:
-        "Stay at The Lowell in Park City: a 2-bedroom condo about thirty steps from the snow at Park City Mountain. Sleeps 8, heated pool, hot tub. Book direct.",
+        "A Roamstead Collective 2-bedroom condo in The Lowell, at the Park City Mountain base. Sleeps 8, steam shower, heated pool and hot tub. Book direct.",
     },
     hero: {
       image: {

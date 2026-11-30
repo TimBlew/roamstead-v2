@@ -1,5 +1,5 @@
 import copy from "@/data/admin-copy.json";
-import { socialImage } from "@/lib/site";
+import { canonical, socialImage } from "@/lib/site";
 import Image from "next/image";
 import { SenatorBand } from "@/components/sections/SenatorBand";
 import { CommunityCTA } from "@/components/sections/CommunityCTA";
@@ -12,7 +12,7 @@ export const metadata = {
   alternates: { canonical: "/properties" },
   title: "Midway and Park City, Utah Vacation Rentals | Roamstead",
   description: "Homes in Midway and Park City across Utah's Wasatch Back. Ski, ride, then settle in. Book direct with Roamstead Collective.",
-  openGraph: { images: [socialImage], title: "Midway and Park City, Utah Vacation Rentals | Roamstead", description: "Homes in Midway and Park City across Utah's Wasatch Back. Ski, ride, then settle in. Book direct with Roamstead Collective." },
+  openGraph: { url: canonical("/properties"), images: [socialImage], title: "Midway and Park City, Utah Vacation Rentals | Roamstead", description: "Homes in Midway and Park City across Utah's Wasatch Back. Ski, ride, then settle in. Book direct with Roamstead Collective." },
   twitter: { card: "summary_large_image", images: [socialImage], title: "Midway and Park City, Utah Vacation Rentals | Roamstead", description: "Homes in Midway and Park City across Utah's Wasatch Back. Ski, ride, then settle in. Book direct with Roamstead Collective." },
 };
 

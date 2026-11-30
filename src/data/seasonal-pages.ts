@@ -53,7 +53,7 @@ export const seasonalPages = {
     title: "Midway, Utah in December | Fireplace Condo and Family Home",
     description: "December in Midway, in the Heber Valley. Granary, a 1-bedroom condo with a fireplace, and Hygge House, a 4-bedroom home with a sauna. Check dates and book direct.",
     heading: "December in Midway, Utah",
-    intro: "Midway is a mountain town in the Heber Valley. Two Roamstead stays are here: Granary, a 1-bedroom condo, and Hygge House, a 4-bedroom home. Check December dates on the calendars and book direct.",
+    intro: "Midway is a mountain town in Utah's Heber Valley. Two Roamstead Collective stays are here: Granary, a 1-bedroom condo, and Hygge House, a 4-bedroom home. Check December dates on the calendars and book direct.",
     slugs: ["granary", "hygge-house"],
     image: "/images/granary/exterior.jpg",
     sections: [
@@ -68,8 +68,28 @@ export const seasonalPages = {
         listingId: 455635, slug: "hygge-house", cta: "Check Hygge House dates",
       },
       {
+        heading: "Room to settle in",
+        paragraphs: [
+          "At Hygge House, the two-car garage is set up for bikes, skis, boards, and other mountain gear, while also doubling as a private gym with a rack, bench, dumbbells, and yoga mats.",
+          "Inside, the second living room adds another place to spread out, with an electric piano and a game table that seats eight.",
+          "At Granary, the fully stocked kitchen includes a Keurig, dishwasher, and dining table for four, all within an open floor plan with mountain views. A dedicated workspace and fast Wi-Fi make the condo easy to use for longer stays or a little work between plans.",
+        ],
+      },
+      {
+        heading: "Midway and the Heber Valley",
+        paragraphs: ["Midway sits in Utah's Heber Valley, with mountain views and a small-town main street. Granary is a walk to Midway's restaurants and shops. Hygge House is a four-bedroom home with a private sauna, a dedicated office, and a fenced yard.", "This page is for planning a December stay in Midway. Use the calendars to see which nights are open and what minimum stay applies, then finish booking on the stay that fits."],
+      },
+      {
+        heading: "Soldier Hollow",
+        paragraphs: ["Soldier Hollow Nordic Center is in Midway. Nordic skiing and tubing there are snow-dependent. Check the Soldier Hollow FAQ for current operating status before you go. Tickets and activities are booked with Soldier Hollow. A stay at Hygge House or Granary does not include admission, gear, or a reserved time."],
+      },
+      {
+        heading: "Homestead Crater",
+        paragraphs: ["The Crater is at Homestead in Midway. Reservations and admission are separate, and they are booked with Homestead. The official Crater page says it will be closed for renovations in April and May 2027. A stay at Hygge House or Granary does not include Crater access."],
+      },
+      {
         heading: "December dates",
-        paragraphs: ["Use the calendars to see which nights are open and what minimum stay applies."],
+        paragraphs: ["Use the calendars to see which nights are open and what minimum stay applies.", "More Midway planning, including official links to the Soldier Hollow FAQ and the Homestead Crater page, is on the Midway page."],
       },
     ],
   },

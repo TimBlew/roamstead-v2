@@ -8,7 +8,7 @@ const headingClass = "font-heading text-[32px] font-medium leading-[1.1] trackin
 const buttonClass = "mt-6 inline-flex min-h-[48px] items-center justify-center rounded-[8px] bg-[#4A6E57] px-5 py-3 font-body text-[14px] font-semibold text-[#FFFCFB] hover:bg-[#3C6049] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F3125]";
 
 function Paragraph({ text }: { text: string }) {
-  return <p className="mt-4 font-body text-[16px] leading-[1.7] text-[#4E433C] md:text-[18px]">{text.split(/(The Lowell)/).map((part, index) => part === "The Lowell" ? <a key={index} href="/properties/lowell" className="text-[#4A6E57] underline underline-offset-4">{part}</a> : part)}</p>;
+  return <p className="mt-4 font-body text-[16px] leading-[1.7] text-[#4E433C] md:text-[18px]">{text.split(/(The Lowell|the Midway page)/).map((part, index) => part === "The Lowell" || part === "the Midway page" ? <a key={index} href={part === "The Lowell" ? "/properties/lowell" : "/midway"} className="text-[#4A6E57] underline underline-offset-4">{part}</a> : part)}</p>;
 }
 
 export function SeasonalPage({ page }: { page: SeasonalPageData }) {

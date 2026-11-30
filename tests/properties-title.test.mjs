@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 import { getPlace, placeMetadata } from "../src/data/places.ts";
+import { canonical } from "../src/lib/site.ts";
 import { getProperty } from "../src/data/properties.ts";
 
 const title = "Midway and Park City, Utah Vacation Rentals | Roamstead";
@@ -14,7 +15,7 @@ function sourceMetadata(path) {
   const match = source.match(/export const metadata(?:\s*:\s*Metadata)? = (\{[\s\S]*?\n\});/);
   assert.ok(match, `missing metadata in ${path}`);
   return vm.runInNewContext(`(${match[1]})`, {
-    socialImage: "", siteUrl: "", launchIndexingEnabled: false, googleVerification: undefined,
+    canonical, socialImage: "", siteUrl: "", launchIndexingEnabled: false, googleVerification: undefined,
   });
 }
 
@@ -24,16 +25,16 @@ for (const meta of [metadata, metadata.openGraph, metadata.twitter]) {
   assert.equal(meta.description, description);
 }
 
-const unchangedTitles = [
+const expectedTitles = [
   ["/park-city", "Park City Mountain Base Rentals | The Lowell and Powder Room"],
   ["/midway", "Midway, Utah Vacation Rentals | Hygge House and Granary"],
-  ["/properties/lowell", "The Lowell Park City | 2BR Condo at Park City Mountain Base"],
+  ["/properties/lowell", "2-Bedroom Condo at The Lowell | Park City Mountain Base"],
   ["/properties/powder-room", "Powder Room | Studio at Park City Mountain Base, Utah"],
   ["/properties/hygge-house", "Hygge House | 4-Bedroom Midway Utah Vacation Rental | Roamstead"],
   ["/properties/granary", "Granary | 1-Bedroom Condo in Midway Utah | Roamstead"],
   ["/", "Roamstead Collective | Wasatch Back stays in Midway & Park City"],
 ];
-for (const [route, expected] of unchangedTitles) {
+for (const [route, expected] of expectedTitles) {
   if (route.startsWith("/properties/")) {
     assert.equal(getProperty(route.split("/").at(-1)).seo.title, expected);
   } else if (route !== "/") {
@@ -60,9 +61,23 @@ if (process.env.SEO_RENDERED_HTML === "1") {
   assert.ok(html.includes(`<meta property="og:title" content="${title}"`));
   assert.ok(html.includes(`<meta name="twitter:title" content="${title}"`));
   const decode = text => text.replaceAll("&amp;", "&").replaceAll("&#x27;", "'").replaceAll("&quot;", '"');
-  for (const [route, expected] of unchangedTitles) {
+  for (const [route, expected] of expectedTitles) {
     const otherHtml = read(`.next/server/app${route === "/" ? "/index" : route}.html`);
     assert.equal(decode(otherHtml.match(/<title>(.*?)<\/title>/)[1]), expected, route);
   }
 }
-console.log("PASS: properties titles and description; other page titles unchanged");
+console.log("PASS: properties titles and descriptions; Lowell retitled and other titles preserved");
+
+const lowellDescription = "A Roamstead Collective 2-bedroom condo in The Lowell, at the Park City Mountain base. Sleeps 8, steam shower, heated pool and hot tub. Book direct.";
+assert.equal(getProperty("lowell").seo.description, lowellDescription);
+assert.equal([...propertyPage.matchAll(/description: property\.seo\.description/g)].length, 3);
+assert.equal(getProperty("lowell").hero.title, "The Lowell, Park City");
+if (process.env.SEO_RENDERED_HTML === "1") {
+  const html = read(".next/server/app/properties/lowell.html");
+  for (const attribute of ['property="og:title"', 'name="twitter:title"']) {
+    assert.ok(html.includes(`<meta ${attribute} content="${getProperty("lowell").seo.title}"`));
+  }
+  for (const attribute of ['name="description"', 'property="og:description"', 'name="twitter:description"']) {
+    assert.ok(html.includes(`<meta ${attribute} content="${lowellDescription}"`));
+  }
+}

@@ -63,7 +63,7 @@ export function vacationRentalJsonLd(property: Property) {
     latitude,
     longitude,
     geo: { "@type": "GeoCoordinates", latitude, longitude },
-    ...(property.slug === "powder-room" ? { additionalType: "https://schema.org/Apartment" } : {}),
+    additionalType: property.slug === "hygge-house" ? "https://schema.org/House" : "https://schema.org/Apartment",
     name: property.hero.title,
     url,
     description: property.seo.description,
@@ -187,5 +187,36 @@ export function seasonalPageJsonLd(page: { path: string; town: string; townPath:
         ],
       },
     ],
+  };
+}
+
+function servedCities() {
+  return ["Midway", "Park City"].map(name => ({
+    "@type": "City", name,
+    containedInPlace: { "@type": "State", name: "Utah" },
+  }));
+}
+
+export function organizationJsonLd() {
+  const origin = new URL(canonical("/")).origin;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": `${origin}#organization`,
+    name: "Roamstead Collective",
+    url: origin,
+    areaServed: servedCities(),
+  };
+}
+
+export function lodgingBusinessJsonLd() {
+  const organization = organizationJsonLd();
+  return {
+    "@context": "https://schema.org",
+    "@type": "LodgingBusiness",
+    name: organization.name,
+    url: organization.url,
+    parentOrganization: { "@id": organization["@id"] },
+    areaServed: servedCities(),
   };
 }
