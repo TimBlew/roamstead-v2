@@ -4,6 +4,7 @@ import nextConfig from "../next.config.js";
 
 const redirects = await nextConfig.redirects();
 const expected = {
+  "/listings/granary": "/properties/granary",
   "/listings/455631": "/properties/granary",
   "/listings/455635": "/properties/hygge-house",
   "/listings/455633": "/properties/powder-room",

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { Property } from "@/data/properties";
-import { socialImage } from "@/lib/site";
+import { canonical, socialImage } from "@/lib/site";
 
 export type PlaceSlug = "midway" | "park-city";
 
@@ -270,6 +270,7 @@ export function placeMetadata(place: Place): Metadata {
     title: place.seo.title,
     description: place.seo.description,
     openGraph: {
+      url: canonical(place.path),
       images: [socialImage],
       title: place.seo.title,
       description: place.seo.description,

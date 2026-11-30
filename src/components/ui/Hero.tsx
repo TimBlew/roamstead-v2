@@ -3,6 +3,7 @@ import Image from "next/image";
 
 interface HeroProps {
   backgroundImage: string;
+  alt: string;
   headline: string;
   description: string;
   headlineLines?: string[];
@@ -14,6 +15,7 @@ interface HeroProps {
 
 export const Hero: React.FC<HeroProps> = ({
   backgroundImage,
+  alt,
   headline,
   description,
   headlineLines,
@@ -25,7 +27,7 @@ export const Hero: React.FC<HeroProps> = ({
     <section className="relative flex min-h-[400px] w-full items-start justify-center overflow-hidden px-5 text-center md:h-[752px] md:px-6">
       <Image
         src={backgroundImage}
-        alt=""
+        alt={alt}
         fill
         priority
         fetchPriority="high"
