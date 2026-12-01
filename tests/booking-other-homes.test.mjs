@@ -20,12 +20,12 @@ test('parallel single-try lookup caches per listing/date range and handles cance
   const result=await lookupOtherHomes(input,cache,new AbortController().signal);
   assert.equal(calls.length,3);assert.ok(calls.every(url=>url.endsWith('startDate=2026-12-01&endDate=2026-12-03')));
   assert.deepEqual(availableOtherHomes(result,input).map(h=>h.slug),['hygge-house','powder-room']);
-  await lookupOtherHomes(input,cache,new AbortController().signal);assert.equal(calls.length,3);
+  await lookupOtherHomes(input,cache,new AbortController().signal);assert.equal(calls.length,4,'only the failed listing is looked up again');assert.equal(cache.size,2);
   const controller=new AbortController();controller.abort();
-  const cancelledCache=new Map();await lookupOtherHomes(input,cancelledCache,controller.signal);assert.equal(cancelledCache.size,0);assert.equal(calls.length,3);
+  const cancelledCache=new Map();await lookupOtherHomes(input,cancelledCache,controller.signal);assert.equal(cancelledCache.size,0);assert.equal(calls.length,4);
   globalThis.fetch=(_url,{signal})=>new Promise((resolve,reject)=>signal.addEventListener('abort',()=>reject(signal.reason),{once:true}));
   const timedCache=new Map();const timer=setTimeout(()=>{},100);
   const timed=await lookupOtherHomes(input,timedCache,AbortSignal.timeout(5));clearTimeout(timer);
-  assert.ok(timed.every(r=>r.days===null));assert.equal(timedCache.size,3);
+  assert.ok(timed.every(r=>r.days===null));assert.equal(timedCache.size,0,'timeouts are not cached');
  }finally{globalThis.fetch=prior;}
 });

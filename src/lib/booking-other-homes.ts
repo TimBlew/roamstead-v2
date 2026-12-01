@@ -22,8 +22,8 @@ export async function lookupOtherHomes(input: { currentListingId: number; checkI
         if (Array.isArray(payload?.days)) days = Object.fromEntries(payload.days.map((day: BookingDay) => [day.date, day]));
       }
     } catch { /* Failed lookups never imply availability. */ }
-    // A replaced selection must not poison the cache for its successor.
-    if (!signal.aborted || signal.reason?.name === "TimeoutError") cache.set(key, days);
+    // Cache only successful reads; failures, timeouts and replaced selections can be looked up again.
+    if (days !== null && !signal.aborted) cache.set(key, days);
     return days;
   }));
   return results.map((result, index) => ({ listingId: homes[index].listingId, days: result.status === "fulfilled" ? result.value : null }));

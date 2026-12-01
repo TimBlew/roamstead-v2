@@ -179,7 +179,7 @@ const { renderToStaticMarkup } = require('react-dom/server');
     } else if (otherMode==='closed') assert.match(interactive.html,/Our other homes are booked on those dates too\./);
     else assert.doesNotMatch(interactive.html,/Open on your dates|Our other homes are booked/);
     const count=interactive.requests.length; clickArrival(); await interactive.settle();
-    assert.equal(interactive.requests.length,count,'Same dates reuse cached results including failures');
+    if (otherMode==='failed') assert.ok(interactive.requests.length>count,'Failed lookups are tried again'); else assert.equal(interactive.requests.length,count,'Same dates reuse cached successful results');
   }
   for (const finish of ['replace','unmount','timeout']) {
     const pending=await mount('', {otherMode:'pending',timeoutTest:finish==='timeout',modify:day=>{if(day.date==='2026-11-30')day.available=false;}});
