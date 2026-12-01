@@ -21,7 +21,7 @@ Every booking event may include:
 | `property_slug` | Site slug, such as `hygge-house` or `granary`. |
 | `listing_id` | Hostaway listing id when the page has one. Hygge House is `455635`. Granary is `455631`. The Lowell is `455632`. Powder Room is `455633`. Omitted for The Heber Senator. |
 | `page_kind` | `property` or `book`. Only on `booking_page_view`. |
-| `nights` | Whole nights between the selected check-in and check-out. On dates selected, the guest step and checkout handoff. |
+| `nights` | Whole nights between the selected check-in and check-out. On dates selected, other-home clicks, the guest step and checkout handoff. |
 | `guests` | Adults plus children. A count, not a name. Only on the guest step and checkout handoff. |
 | `funnel_ref` | Opaque random UUID for this browser tab. It is not derived from the guest. |
 | `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term` | Present only when the landing query had a safe value. |
@@ -31,7 +31,7 @@ Every booking event may include:
 
 Not sent: guest name, email, phone, full referrer URL, raw query string, stay dates, or payment details.
 
-Events have a hard cap of 10 custom properties. If needed, drop `utm_term`, then `utm_content`, then `landing_path`, `referrer_host`, and lower-priority campaign fields until within the cap. Allowlisted `reason` and numeric `alternatives` survive the cap.
+Events have a hard cap of 10 custom properties. If needed, drop `utm_term`, then `utm_content`, then `landing_path`, `referrer_host`, and lower-priority campaign fields until within the cap. Allowlisted `reason`, numeric `other_homes_available`, and allowlisted `target_slug` survive the cap.
 
 ## Events
 
@@ -86,20 +86,28 @@ The client retries each failed calendar chunk once after 800 ms for rejected fet
 
 ### `booking_date_selection_blocked`
 
-A refused guest click emits this expected selection outcome, never an error. `reason` is `min_stay`, `max_stay`, `unavailable` (booked/closed or missing night), `departure_closed`, or `no_checkout` (no valid departure in loaded data). Numeric `alternatives` is 0–3. Identical actions are deduped for 1 second.
+A refused guest click emits this expected selection outcome after the other-home lookups settle or time out, never an error. `reason` is `min_stay`, `max_stay`, `unavailable` (booked/closed or missing night), `departure_closed`, or `no_checkout` (no valid departure in loaded data). Numeric `other_homes_available` is 0–3, including 0 when all lookups fail. Identical actions are deduped for 1 second. The old `alternatives` property is removed.
 
-Nearest stays use only already-loaded data and the existing departure validator, searching the same arrival first, then later/earlier arrivals at increasing distance, never before today. Each candidate uses the larger of requested nights and its arrival minimum; without requested nights it uses that arrival's minimum. Up to three ranges have no overlapping nights.
+Other homes always keep the guest's dates. For refused checkout clicks, use the chosen check-in and clicked check-out. For `no_checkout`, keep the check-in and request this home's arrival minimum stay (at least one night). Guests are adults plus children at the date step.
 
-New copy:
-- `Nearest open stays`
-- `That date isn't open for check-in. Try one of these nearby stays.`
-- Button format: `{Mon D} – {Mon D, YYYY} · {n} nights` (singular `1 night`).
+Only after a blocked selection, GET the existing availability route once per other home in parallel using `Promise.allSettled`; exclude the current home and The Heber Senator. Each request spans exactly check-in through check-out. The lookup has an 8-second client timeout and is aborted on replacement selection or unmount. Results are cached per listing/check-in/check-out for this component's lifetime. These lookups do not use calendar retries and emit no date-check attempt or outcome events. Failed lookups are excluded. Availability requires the existing departure validator and sufficient capacity from shared home metadata.
 
-The no-checkout arrival stays highlighted. When there are no alternatives, the existing message is retained: `Those dates cannot be booked together. Choose another check-out date.` Existing minimum, maximum, departure and fallback copy is unchanged.
+Cards appear in Hygge House, Granary, The Lowell, Powder Room order, excluding the current home. Each card links in the same tab to `/properties/<slug>?start=<checkIn>&end=<checkOut>&numberOfGuests=<guests>`, using existing prefill. Cards show the existing hero thumbnail, display name and town. While loading there is no extra UI. If some lookups succeed but no home qualifies, show the empty line. If all fail or time out, show only the original selection message. A replaced selection cannot display stale cards.
+
+Exact copy (draft, pending Tim's approval):
+- `That check-in date isn't open at this home.`
+- `Open on your dates`
+- `Our other homes are booked on those dates too.`
+
+The no-checkout arrival stays highlighted. Existing minimum, maximum, departure, “Those dates cannot be booked together. Choose another check-out date.” and fallback copy is unchanged. No shifted-date suggestions remain.
 
 ### `booking_dates_selected`
 
-Fires on a guest's valid checkout click or nearest-stay button click, with usual booking properties plus numeric `nights`; never stay dates. Does not fire on prefill or render. Same dates are deduped for 1 second. Attempt/success events count calendar loads, not guest date checks; this event measures actual date selection.
+Fires on a guest's valid checkout click, with usual booking properties plus numeric `nights`; never stay dates. Does not fire on prefill or render. Same dates are deduped for 1 second. Attempt/success events count calendar loads, not guest date checks; this event measures actual date selection.
+
+### `booking_other_home_click`
+
+Fires before native navigation when a suggested home card is clicked, through `trackBookingEvent` and the shared measurement gate. Includes the current home's usual booking properties, `nights`, and `target_slug`, allowlisted to `hygge-house`, `granary`, `lowell`, or `powder-room`. No dates or PII are sent. Identical card/date actions are deduped for 1 second. The keepalive transport described below applies to this link too.
 
 ### `booking_guest_step`
 

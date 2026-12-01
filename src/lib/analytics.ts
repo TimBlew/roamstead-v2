@@ -86,7 +86,8 @@ export function trackBookingEvent(
     guests?: number;
     nights?: number;
     reason?: AvailabilityReason | SelectionReason;
-    alternatives?: number;
+    other_homes_available?: number;
+    target_slug?: string;
     dedupe?: string[];
   },
 ) {

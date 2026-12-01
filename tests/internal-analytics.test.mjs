@@ -37,13 +37,15 @@ function check(suppressed) {
   exports.trackBookingEvent(booking.BOOKING_EVENTS.dateCheckAttempt, { propertySlug: 'granary' });
   exports.trackRoamsteadEvent('operator-test');
   exports.trackBookingEvent(booking.BOOKING_EVENTS.datesSelected, { propertySlug: 'granary', nights: 2, dedupe: [String(tick)] });
-  exports.trackBookingEvent(booking.BOOKING_EVENTS.dateSelectionBlocked, { propertySlug: 'granary', reason: 'no_checkout', alternatives: 3, dedupe: [String(tick)] });
+  exports.trackBookingEvent(booking.BOOKING_EVENTS.dateSelectionBlocked, { propertySlug: 'granary', reason: 'no_checkout', other_homes_available: 3, dedupe: [String(tick)] });
+  exports.trackBookingEvent(booking.BOOKING_EVENTS.otherHomeClick, { propertySlug: 'granary', target_slug: 'lowell', nights: 2, dedupe: [String(tick)] });
   exports.trackBookingEvent(booking.BOOKING_EVENTS.dateCheckError, { propertySlug: 'granary', reason: 'network' });
-  assert.equal(calls.length - before, suppressed ? 0 : 5);
+  assert.equal(calls.length - before, suppressed ? 0 : 6);
   if (!suppressed) {
-    assert.equal(calls.at(-3)[1].nights, 2);
-    assert.equal(calls.at(-2)[1].reason, 'no_checkout');
-    assert.equal(calls.at(-2)[1].alternatives, 3);
+    assert.equal(calls.at(-4)[1].nights, 2);
+    assert.equal(calls.at(-3)[1].reason, 'no_checkout');
+    assert.equal(calls.at(-3)[1].other_homes_available, 3);
+    assert.equal(calls.at(-2)[1].target_slug, 'lowell');
     assert.equal(calls.at(-1)[1].reason, 'network');
   }
 }

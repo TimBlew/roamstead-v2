@@ -1,3 +1,4 @@
+import { ROAMSTEAD_HOMES } from "@/lib/roamstead-homes";
 import { shouldSuppressPublicAnalytics } from "@/lib/analytics-traffic";
 /**
  * Pure booking-funnel analytics helpers.
@@ -11,6 +12,7 @@ export const BOOKING_EVENTS = {
   dateCheckSuccess: "booking_date_check_success",
   dateCheckUnavailable: "booking_date_check_unavailable",
   dateCheckError: "booking_date_check_error",
+  otherHomeClick: "booking_other_home_click",
   datesSelected: "booking_dates_selected",
   dateSelectionBlocked: "booking_date_selection_blocked",
   guestStep: "booking_guest_step",
@@ -292,7 +294,8 @@ export function composeBookingProperties(
     guests?: number;
     nights?: number;
     reason?: AvailabilityReason | SelectionReason;
-    alternatives?: number;
+    other_homes_available?: number;
+    target_slug?: string;
   },
   attribution: Attribution,
 ): Record<string, string | number> {
@@ -310,7 +313,8 @@ export function composeBookingProperties(
     properties.guests = context.guests;
   }
   if ([...AVAILABILITY_REASONS, "min_stay", "max_stay", "unavailable", "departure_closed", "no_checkout"].includes(context.reason ?? "")) properties.reason = context.reason!;
-  if (Number.isInteger(context.alternatives) && context.alternatives! >= 0 && context.alternatives! <= 3) properties.alternatives = context.alternatives!;
+  if (Number.isInteger(context.other_homes_available) && context.other_homes_available! >= 0 && context.other_homes_available! <= 3) properties.other_homes_available = context.other_homes_available!;
+  if (ROAMSTEAD_HOMES.some(home => home.slug === context.target_slug)) properties.target_slug = context.target_slug!;
   if (isOpaqueFunnelRef(attribution.funnel_ref)) properties.funnel_ref = attribution.funnel_ref.toLowerCase();
   for (const key of UTM_KEYS) {
     const value = sanitizeToken(attribution[key]);
