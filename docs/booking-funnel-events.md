@@ -4,6 +4,14 @@ Custom events go through the existing Vercel Web Analytics client (`track` from 
 
 Cross-domain completion is unverified. The Hostaway handoff does not receive a funnel reference. See the handoff section below.
 
+## Operator and QA exclusion
+
+Open https://www.roamstead-co.com/internal?rs_analytics=internal once per browser, or any production page with `?rs_analytics=internal`. This stores `rs_analytics_internal=1` in localStorage (plus sessionStorage and a memory fallback), persisting until cleared. Opt back in with the Resume button on `/internal` or a production page with `?rs_analytics=off`.
+
+The shared `shouldSuppressPublicAnalytics()` gate drops Vercel page views and custom events, including `booking_*`, for that flag, `navigator.webdriver`, any host other than exactly `www.roamstead-co.com` (including apex, `*.vercel.app` and localhost), and `/internal` plus descendants. The status page remains excluded after Resume, is noindex, and is absent from the sitemap. The queue-front `sanitizeAnalyticsEvent` remains the only beforeSend; no React prop is added because package injection can append it after queued events. Custom tracking also checks the gate before `track()`.
+
+This operator control is separate from draft PR #21's guest privacy opt-out. Preserve its future `isAnalyticsBlocked()` check alongside this gate at integration. Future GA4 must import `shouldSuppressPublicAnalytics` from `@/lib/analytics-traffic` before sending; no GA4 is added here. See [analytics refinement](analytics-refinement/README.md) for details and historical reporting limits.
+
 ## Shared event properties
 
 Every booking event may include:
@@ -162,6 +170,6 @@ Property pages and `/book/[slug]` send `booking_page_view`. The shared calendar 
 
 ## Crawler exclusion
 
-The existing internal-traffic suppression also matches user agents containing Googlebot, Google-InspectionTool, AdsBot-Google, Mediapartners-Google, bingbot, HeadlessChrome, or a generic `bot|crawler|spider` token (case-insensitive). Explicit `?rs_analytics=internal`, its persisted marker, and `navigator.webdriver` retain their behavior. This suppresses analytics only; calendars and pages render normally. DNT/GPC and first-touch behavior are unchanged.
+The existing internal-traffic suppression also matches user agents containing Googlebot, Google-InspectionTool, AdsBot-Google, Mediapartners-Google, bingbot, HeadlessChrome, or a generic `bot|crawler|spider` token (case-insensitive). Explicit `?rs_analytics=internal`, its persisted marker, and `navigator.webdriver` retain their behavior. Crawler detection runs in the shared public measurement gate before operator opt-out processing. It does not read, write or clear operator storage, including on crawler requests carrying `rs_analytics=internal` or `rs_analytics=off`. This suppresses analytics only; calendars and pages render normally. DNT/GPC and first-touch behavior are unchanged.
 
 Production context supplied for November 24–December 1: 38 of 40 errors were mirrored Linux/Android sessions clustered around Search Console inspection/indexing activity. Robots blocking `/api/` explains renderer fetch rejections; the supplied runtime logs had no upstream availability failures and no unavailable events. Automatic calendar loads, missing date-selection instrumentation, single-night gaps under a two-night minimum, and missing beyond-window checkout context were separate sources of measurement ambiguity and guest friction.

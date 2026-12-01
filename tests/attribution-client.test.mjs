@@ -4,7 +4,7 @@ import { BOOKING_EVENTS, hostawayCheckoutHref } from "../src/lib/booking-analyti
 const local = new Map(), session = new Map();
 let writes = 0, reads = 0;
 globalThis.window = {
-  location: { pathname: "/properties/granary", search: "?googleVR=1&utm_source=gohebervalley&utm_medium=email&utm_campaign=castlehead_sprint1", hostname: "roamstead-co.com" },
+  location: { pathname: "/properties/granary", search: "?googleVR=1&utm_source=gohebervalley&utm_medium=email&utm_campaign=castlehead_sprint1", hostname: "www.roamstead-co.com" },
   localStorage: { getItem: key => { reads++; return local.get(key); }, setItem(key, value) { writes++; local.set(key, value); } },
   sessionStorage: { getItem: key => session.get(key), setItem: (key, value) => session.set(key, value) },
 };
