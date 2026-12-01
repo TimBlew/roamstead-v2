@@ -157,9 +157,9 @@ const { renderToStaticMarkup } = require('react-dom/server');
     const checksBefore=interactive.events.filter(([name])=>name.startsWith('booking_date_check_')).length;
     const clickArrival=()=>interactive.click(node => node.type==='button' && node.props['aria-label']?.startsWith('Nov 29, 2026'));
     clickArrival();
-    assert.doesNotMatch(interactive.html, /Open on your dates/,'No extra UI during lookup');
+    assert.doesNotMatch(interactive.html, /Other homes open on your dates/,'No extra UI during lookup');
     await interactive.settle();
-    assert.match(interactive.html, /That check-in date isn(?:'|&#x27;|&#39;)t open at this home\./);
+    assert.match(interactive.html, /That check-in date is booked at this home\./);
     assert.doesNotMatch(interactive.html, /Nearest open stays|Try one of these nearby stays/);
     assert.equal(interactive.slots[7], '2026-11-29');
     assert.equal(interactive.slots[8], null);
@@ -169,15 +169,16 @@ const { renderToStaticMarkup } = require('react-dom/server');
     assert.equal(blockedEvent[1].alternatives,undefined);
     const cards=interactive.nodes().filter(node=>node.type==='a' && node.props.href?.startsWith('/properties/'));
     if (!otherMode) {
-      assert.match(interactive.html,/Open on your dates/);
+      assert.match(interactive.html,/Other homes open on your dates/);
+      assert.match(interactive.html,/That check-in date is booked at this home\./);
       assert.deepEqual(cards.map(node=>node.props.href),['hygge-house','lowell','powder-room'].map(slug=>`/properties/${slug}?start=2026-11-29&end=2026-12-01&numberOfGuests=2`));
       cards[0].props.onClick();
       const event=interactive.events.at(-1);
       assert.equal(event[0],analytics.BOOKING_EVENTS.otherHomeClick); assert.equal(event[1].target_slug,'hygge-house'); assert.equal(event[1].nights,2);
       const properties=analytics.composeBookingProperties(event[1],{});
       assert.ok(!JSON.stringify(properties).includes('2026-')); assert.equal(properties.property_slug,'granary');
-    } else if (otherMode==='closed') assert.match(interactive.html,/Our other homes are booked on those dates too\./);
-    else assert.doesNotMatch(interactive.html,/Open on your dates|Our other homes are booked/);
+    } else if (otherMode==='closed') { assert.match(interactive.html,/Those dates are currently unavailable\. Try other dates or <a href="mailto:chris@roamstead-co\.com"[^>]*>reach out to us directly<\/a>\./); assert.doesNotMatch(interactive.html,/all our homes|our other homes/i); }
+    else assert.doesNotMatch(interactive.html,/Other homes open on your dates|Those dates are currently unavailable/);
     const count=interactive.requests.length; clickArrival(); await interactive.settle();
     if (otherMode==='failed') assert.ok(interactive.requests.length>count,'Failed lookups are tried again'); else assert.equal(interactive.requests.length,count,'Same dates reuse cached successful results');
   }
@@ -191,7 +192,7 @@ const { renderToStaticMarkup } = require('react-dom/server');
     else await new Promise(resolve=>setTimeout(resolve,15));
     await pending.settle();
     assert.ok(requests.every(({options})=>options.signal.aborted));
-    assert.doesNotMatch(pending.html,/Open on your dates|Our other homes are booked/);
+    assert.doesNotMatch(pending.html,/Other homes open on your dates|Those dates are currently unavailable/);
     assert.equal(pending.events.filter(([name])=>name===analytics.BOOKING_EVENTS.dateSelectionBlocked).length,1);
   }
   const short=await mount('?numberOfGuests=3',{otherMode:'one-night'});

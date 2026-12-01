@@ -95,9 +95,9 @@ Only after a blocked selection, GET the existing availability route once per oth
 Cards appear in Hygge House, Granary, The Lowell, Powder Room order, excluding the current home. Each card links in the same tab to `/properties/<slug>?start=<checkIn>&end=<checkOut>&numberOfGuests=<guests>`, using existing prefill. Cards show the existing hero thumbnail, display name and town. While loading there is no extra UI. If some lookups succeed but no home qualifies, show the empty line. If all fail or time out, show only the original selection message. A replaced selection cannot display stale cards.
 
 Exact copy (draft, pending Tim's approval):
-- `That check-in date isn't open at this home.`
-- `Open on your dates`
-- `Our other homes are booked on those dates too.`
+- `That check-in date is booked at this home.` (Tim-approved Dec 1 2026)
+- `Other homes open on your dates` (Tim-approved Dec 1 2026)
+- `Those dates are currently unavailable. Try other dates or reach out to us directly.` (Tim-approved Dec 1 2026; "reach out to us directly" links to the existing booking contact mailto, `BOOKING_CONTACT_EMAIL`)
 
 The no-checkout arrival stays highlighted. Existing minimum, maximum, departure, “Those dates cannot be booked together. Choose another check-out date.” and fallback copy is unchanged. No shifted-date suggestions remain.
 

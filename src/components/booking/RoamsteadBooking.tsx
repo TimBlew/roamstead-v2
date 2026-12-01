@@ -193,7 +193,7 @@ export function RoamsteadBooking({ listingId, propertySlug, guide = false }: { l
       setCheckIn(value); setCheckOut(null); setMessage(""); clearOtherHomes();
       if (selectionBlockedReason(data, value) === "no_checkout") {
         void blocked(value);
-        setMessage("That check-in date isn't open at this home.");
+        setMessage("That check-in date is booked at this home.");
       }
       return;
     }
@@ -305,12 +305,12 @@ export function RoamsteadBooking({ listingId, propertySlug, guide = false }: { l
         </div>
         {message && <p role="status" className="mt-[12px] font-body text-[13px] text-[#8C5641]">{message}</p>}
         {message && otherHomes && (otherHomes.homes.length > 0 ? <div className="mt-[12px] space-y-[8px]">
-          <h3 className="font-body text-[14px] font-medium text-[#1F3125]">Open on your dates</h3>
+          <h3 className="font-body text-[14px] font-medium text-[#1F3125]">Other homes open on your dates</h3>
           {otherHomes.homes.map(home => <a key={home.listingId} href={`/properties/${home.slug}?start=${otherHomes.checkIn}&end=${otherHomes.checkOut}&numberOfGuests=${otherHomes.guests}`} onClick={() => trackBookingEvent(BOOKING_EVENTS.otherHomeClick, { propertySlug, listingId, target_slug: home.slug, nights: bookingNights(otherHomes.checkIn, otherHomes.checkOut), dedupe: [home.slug, otherHomes.checkIn, otherHomes.checkOut] })} className="flex min-h-[44px] items-center gap-[12px] rounded-[8px] border border-[#D8CCC4] bg-[#FFFCFB] p-[8px] transition-colors hover:border-[#9CAD9E] hover:bg-[#F4EFEC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57]">
             <Image src={home.thumbnail} alt={home.name} width={64} height={64} className="h-[64px] w-[64px] rounded-[8px] object-cover" />
             <span><span className="block font-body text-[15px] font-medium text-[#1F3125]">{home.name}</span><span className="block font-body text-[13px] text-[#786D65]">{home.town}</span></span>
           </a>)}
-        </div> : <p className="mt-[12px] font-body text-[13px] text-[#786D65]">Our other homes are booked on those dates too.</p>)}
+        </div> : <p className="mt-[12px] font-body text-[13px] text-[#786D65]">Those dates are currently unavailable. Try other dates or <a href={`mailto:${BOOKING_CONTACT_EMAIL}`} className="font-medium text-[#4A6E57] underline decoration-[#4A6E57]/40 underline-offset-4 transition-colors hover:text-[#1F3125] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57]">reach out to us directly</a>.</p>)}
         <div className="mt-[8px] flex flex-col items-center gap-0 sm:flex-row sm:items-center md:gap-[8px]">
           <button type="button" disabled={!checkOut || loading} onClick={() => { if (checkOut && !loading) { trackBookingEvent(BOOKING_EVENTS.guestStep, { propertySlug, listingId, nights: stayNights, guests: adults + children, dedupe: [checkIn ?? "", checkOut] }); setStep(1); } }}
             className={`inline-flex min-h-[44px] w-full flex-1 items-center justify-center whitespace-nowrap rounded-[8px] bg-[#4A6E57] px-[12px] text-center font-body text-[13px] md:min-h-[50px] md:px-[24px] md:text-[15px] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_4px_13px_rgba(31,49,37,0.11)] transition-[background-color,box-shadow] duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57] ${!checkOut || loading ? "cursor-not-allowed opacity-50" : "hover:bg-[#3C6049] hover:shadow-[0_6px_17px_rgba(31,49,37,0.16)]"}`}>{dateStepButtonLabel(guide)}</button>
