@@ -1,3 +1,4 @@
+import { shouldSuppressPublicAnalytics } from "@/lib/analytics-traffic";
 import { track } from "@vercel/analytics";
 import {
   captureFirstTouch,
@@ -23,7 +24,7 @@ let memoryAttribution: Attribution = {};
 export function trackRoamsteadEvent(name: string, data?: AnalyticsDetails) {
   if (typeof window === "undefined") return;
   try {
-    if (isAdminPath(window.location.pathname)) return;
+    if (isAdminPath(window.location.pathname) || shouldSuppressPublicAnalytics()) return;
     registerAnalyticsSanitizer(window, sanitizeAnalyticsEvent);
     const fields = getFirstTouchAttribution();
     const attribution: AnalyticsDetails = {};
@@ -87,7 +88,7 @@ export function trackBookingEvent(
 ) {
   if (typeof window === "undefined") return;
   try {
-    if (isAdminPath(window.location.pathname)) return;
+    if (isAdminPath(window.location.pathname) || shouldSuppressPublicAnalytics()) return;
     registerAnalyticsSanitizer(window, sanitizeAnalyticsEvent);
     const attribution = captureLandingAttribution();
     const properties = composeBookingProperties(input, attribution);

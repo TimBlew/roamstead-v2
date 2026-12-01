@@ -4,6 +4,14 @@ Custom events go through the existing Vercel Web Analytics client (`track` from 
 
 Cross-domain completion is unverified. The Hostaway handoff does not receive a funnel reference. See the handoff section below.
 
+## Operator and QA exclusion
+
+Open https://www.roamstead-co.com/internal?rs_analytics=internal once per browser, or any production page with `?rs_analytics=internal`. This stores `rs_analytics_internal=1` in localStorage (plus sessionStorage and a memory fallback), persisting until cleared. Opt back in with the Resume button on `/internal` or a production page with `?rs_analytics=off`.
+
+The shared `shouldSuppressPublicAnalytics()` gate drops Vercel page views and custom events, including `booking_*`, for that flag, `navigator.webdriver`, any host other than exactly `www.roamstead-co.com` (including apex, `*.vercel.app` and localhost), and `/internal` plus descendants. The status page remains excluded after Resume, is noindex, and is absent from the sitemap. The queue-front `sanitizeAnalyticsEvent` remains the only beforeSend; no React prop is added because package injection can append it after queued events. Custom tracking also checks the gate before `track()`.
+
+This operator control is separate from draft PR #21's guest privacy opt-out. Preserve its future `isAnalyticsBlocked()` check alongside this gate at integration. Future GA4 must import `shouldSuppressPublicAnalytics` from `@/lib/analytics-traffic` before sending; no GA4 is added here. See [analytics refinement](analytics-refinement/README.md) for details and historical reporting limits.
+
 ## Shared event properties
 
 Every booking event may include:
