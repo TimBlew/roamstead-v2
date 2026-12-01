@@ -179,7 +179,7 @@ export function RoamsteadBooking({ listingId, propertySlug, guide = false }: { l
       setCheckIn(value); setCheckOut(null); setMessage(""); setAlternatives([]);
       if (selectionBlockedReason(data, value) === "no_checkout") {
         const stays = blocked(value);
-        setMessage(stays.length ? "That check-in date has no open check-out. Choose one of the nearest open stays below, or pick other dates." : "Those dates cannot be booked together. Choose another check-out date.");
+        setMessage(stays.length ? "That date isn't open for check-in. Try one of these nearby stays." : "Those dates cannot be booked together. Choose another check-out date.");
       }
       return;
     }

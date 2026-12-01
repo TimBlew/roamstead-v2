@@ -92,7 +92,7 @@ Nearest stays use only already-loaded data and the existing departure validator,
 
 New copy:
 - `Nearest open stays`
-- `That check-in date has no open check-out. Choose one of the nearest open stays below, or pick other dates.`
+- `That date isn't open for check-in. Try one of these nearby stays.`
 - Button format: `{Mon D} – {Mon D, YYYY} · {n} nights` (singular `1 night`).
 
 The no-checkout arrival stays highlighted. When there are no alternatives, the existing message is retained: `Those dates cannot be booked together. Choose another check-out date.` Existing minimum, maximum, departure and fallback copy is unchanged.
