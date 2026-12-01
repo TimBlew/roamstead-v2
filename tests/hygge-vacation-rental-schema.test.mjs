@@ -18,6 +18,7 @@ function requireType(value, type, label) {
 function validateHygge(data) {
   assert.equal(data["@context"], "https://schema.org");
   assert.equal(data["@type"], "VacationRental");
+  assert.equal(data.additionalType, "House");
   requireType(data.identifier, "string", "identifier");
   requireType(data.name, "string", "name");
   requireType(data.url, "string", "url");
@@ -38,6 +39,7 @@ function validateHygge(data) {
 
   const place = data.containsPlace;
   assert.equal(place["@type"], "Accommodation");
+  assert.equal(place.additionalType, "EntirePlace");
   assert.equal(place.occupancy["@type"], "QuantitativeValue");
   assert.equal(place.occupancy.value, 10);
   assert.equal(place.occupancy.maxValue, 10);
@@ -129,7 +131,7 @@ for (const [slug, [latitude, longitude, count, amenities]] of Object.entries(exp
     assert.equal(rental.containsPlace.petsAllowed, undefined);
   }
   if (slug === "powder-room") {
-    assert.equal(rental.additionalType, "https://schema.org/Apartment");
+    assert.equal(rental.additionalType, "Apartment");
     assert.equal(rental.containsPlace.numberOfBedrooms, undefined);
     assert.equal(rental.containsPlace.occupancy.maxValue, 4);
     assert.ok(!JSON.stringify(rental).includes('"Hotel"'));

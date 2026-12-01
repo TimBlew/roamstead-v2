@@ -93,11 +93,111 @@ export const seasonalPages = {
       },
     ],
   },
+  snowLeague: {
+    path: "/park-city/snow-league",
+    town: "Park City",
+    townPath: "/park-city",
+    title: "The Snow League at Park City Mountain | The Lowell",
+    description: "The Snow League is scheduled for January 21 to 23, 2027 at Park City Mountain. Stay at The Lowell, a 2-bedroom condo at the base. Check dates and book direct.",
+    heading: "The Snow League at Park City Mountain",
+    intro: "The Snow League is scheduled for January 21 to 23, 2027 at Park City Mountain. The Lowell is a Roamstead Collective 2-bedroom condo at the Park City Mountain base. Dates are listed by the organizer and are subject to change. Confirm them on the official event page, then check dates on the calendar and book direct.",
+    slugs: ["lowell"],
+    image: "/images/lowell/exterior.jpg",
+    sections: [
+      {
+        heading: "The event",
+        paragraphs: [
+          "The Snow League, Season Two Event Two, is scheduled for Thursday, January 21 through Saturday, January 23, 2027 at Park City Mountain in Park City, Utah.",
+          "The organizer lists qualifying on January 21, quarterfinals on January 22, and semifinals and finals on January 23, in snowboard and freeski halfpipe.",
+          "Roamstead Collective is not affiliated with, and is not a sponsor of, The Snow League or Park City Mountain. Event tickets, schedules, and venue access are handled by the organizer.",
+        ],
+        sourceLabel: "The Snow League Park City event page",
+        sourceHref: "https://thesnowleague.com/events/s2-park-city-2027/",
+      },
+      {
+        heading: "The Lowell",
+        paragraphs: [
+          "The Lowell is a 2-bedroom condo at the Park City Mountain base. It sleeps 8, with a steam shower and bathtub in the condo, plus the building's heated outdoor pool, hot tub, and fitness center.",
+          "Check dates on the calendar, or see The Lowell.",
+        ],
+        listingId: 455632, slug: "lowell", cta: "Check dates at The Lowell",
+      },
+      {
+        heading: "Booking",
+        paragraphs: [
+          "Pick your dates here, then finish payment securely with our booking partner.",
+          "More Park City planning, including Christmas and New Year's, is on the Park City page.",
+        ],
+      },
+    ],
+    faq: [
+      { question: "Are these dates final?", answer: "Dates are listed by The Snow League and are subject to change. Confirm them on the official event page before you travel." },
+      { question: "Is Roamstead Collective part of the event?", answer: "No. We offer a stay at The Lowell, at the Park City Mountain base. We are not affiliated with The Snow League or Park City Mountain." },
+    ],
+  },
+  midwayJanuary: {
+    path: "/midway/january",
+    town: "Midway",
+    townPath: "/midway",
+    title: "Midway Winter Classic and Soldier Hollow JNQ | Granary",
+    description: "The Midway Winter Classic is January 22 to 23, 2027, and the Soldier Hollow JNQ is January 23 to 24. Stay at Granary in Midway. Check dates and book direct.",
+    heading: "January events in Midway, Utah",
+    intro: "Two public events are scheduled in Midway and nearby Heber City in late January 2027: the Midway Winter Classic and the Intermountain Division JNQ #1 Super Qualifier at Soldier Hollow. Granary is a Roamstead Collective 1-bedroom condo in Midway. Dates are listed by each organizer and are subject to change. Confirm them on the official pages, then check dates on the calendar and book direct.",
+    slugs: ["granary"],
+    image: "/images/granary/exterior.jpg",
+    sections: [
+      {
+        heading: "Midway Winter Classic",
+        paragraphs: [
+          "The 2nd annual Midway Winter Classic Series is scheduled for January 22 and 23, 2027. The Park City Pioneers host the Breckenridge Vipers.",
+          "The organizer lists a Friday, January 22 game at 7 p.m. at Black Rock Event Center in Heber City, Utah, and a Saturday, January 23 outdoor game at 2 p.m. at Midway Ice Rink in Midway, Utah.",
+          "Roamstead Collective is not affiliated with, and is not a sponsor of, the Park City Pioneers, the Breckenridge Vipers, or this series. Tickets and event details are handled by the organizer.",
+        ],
+        sourceLabel: "Park City Pioneers Midway Winter Classic announcement",
+        sourceHref: "https://www.parkcitypioneers.com/post/pioneers-set-to-host-2nd-annual-midway-winter-classic-game",
+      },
+      {
+        heading: "Soldier Hollow JNQ #1 Super Qualifier",
+        paragraphs: [
+          "The Intermountain Division JNQ #1 Super Qualifier is scheduled for January 23 and 24, 2027 at Soldier Hollow Nordic Center in Midway, Utah.",
+          "The organizer lists a freestyle sprint on January 23 and a classic individual start on January 24.",
+          "Roamstead Collective is not affiliated with, and is not a sponsor of, Intermountain Division or Soldier Hollow. Race entry, spectator information, and venue access are handled by the organizer.",
+        ],
+        sourceLabel: "Intermountain Division JNQ #1 Super Qualifier page",
+        sourceHref: "https://www.intermountainxc.com/new-events/2027/1/23/jnq-1-uper-qualifier",
+      },
+      {
+        heading: "Granary",
+        paragraphs: [
+          "Granary is a renovated ground-floor 1-bedroom condo in Midway, with a gas fireplace, a full kitchen, mountain views, and an in-unit washer and dryer. It sleeps 4, with a king bed plus a pull-out couch, and is a walk to Midway's restaurants and shops.",
+          "Check dates on the calendar, or see the Midway page for other Midway stays.",
+        ],
+        listingId: 455631, slug: "granary", cta: "Check dates at Granary",
+      },
+      {
+        heading: "Soldier Hollow",
+        paragraphs: ["Soldier Hollow Nordic Center is in Midway. Nordic skiing and tubing there are snow-dependent. Check the Soldier Hollow FAQ for current operating status before you go. Tickets and activities are booked with Soldier Hollow. A stay at Granary does not include admission, gear, or a reserved time."],
+        sourceLabel: "Soldier Hollow FAQ",
+        sourceHref: "https://utaholympiclegacy.org/faq/soldier-hollow/",
+      },
+      {
+        heading: "January dates",
+        paragraphs: [
+          "Use the calendars to see which nights are open and what minimum stay applies.",
+          "More Midway planning, including official links to the Soldier Hollow FAQ and the Homestead Crater page, is on the Midway page.",
+        ],
+      },
+    ],
+    faq: [
+      { question: "Are these dates final?", answer: "Dates are listed by each organizer and are subject to change. Confirm them on the official event pages before you travel." },
+      { question: "Is Roamstead Collective part of these events?", answer: "No. We offer a stay at Granary in Midway. We are not affiliated with the Midway Winter Classic, Intermountain Division, or Soldier Hollow." },
+    ],
+  },
 };
 
 export type SeasonalPageData = {
   path: string; town: string; townPath: string; title: string; description: string;
   heading: string; intro: string; slugs: string[]; image: string;
-  sections: { heading?: string; paragraphs?: string[]; listingId?: number; slug?: string; cta?: string }[];
+  sections: { heading?: string; paragraphs?: string[]; listingId?: number; slug?: string; cta?: string; sourceLabel?: string; sourceHref?: string }[];
   faq?: { question: string; answer: string }[];
 };

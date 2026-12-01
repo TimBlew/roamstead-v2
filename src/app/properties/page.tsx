@@ -74,6 +74,10 @@ export default function PropertiesPage() {
               <a href="/midway/december" className="underline underline-offset-4">Plan a December stay in Midway</a>
               <span aria-hidden="true"> · </span>
               <a href="/park-city/christmas-new-year" className="underline underline-offset-4">Plan Christmas and New Year's at Park City Mountain</a>
+              <span aria-hidden="true"> · </span>
+              <a href="/park-city/snow-league" className="underline underline-offset-4">Plan a stay for The Snow League at Park City Mountain</a>
+              <span aria-hidden="true"> · </span>
+              <a href="/midway/january" className="underline underline-offset-4">Plan a January stay in Midway</a>
             </p>
           </div>
 

@@ -25,7 +25,7 @@ export function vacationRentalJsonLd(property: Property) {
   const bedrooms = statNumber(property, ["bedroom", "bedrooms"]);
   const bathrooms = statNumber(property, ["bath", "baths"]);
 
-  const accommodation: Record<string, unknown> = { "@type": "Accommodation", name: property.hero.title };
+  const accommodation: Record<string, unknown> = { "@type": "Accommodation", additionalType: "EntirePlace", name: property.hero.title };
   if (occupancy) {
     accommodation.occupancy = { "@type": "QuantitativeValue", value: occupancy, maxValue: occupancy };
   }
@@ -63,7 +63,7 @@ export function vacationRentalJsonLd(property: Property) {
     latitude,
     longitude,
     geo: { "@type": "GeoCoordinates", latitude, longitude },
-    additionalType: property.slug === "hygge-house" ? "https://schema.org/House" : "https://schema.org/Apartment",
+    additionalType: property.slug === "hygge-house" ? "House" : "Apartment",
     name: property.hero.title,
     url,
     description: property.seo.description,
