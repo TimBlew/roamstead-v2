@@ -5,6 +5,8 @@ import {
   sanitizeFirstTouchFields,
   type Attribution,
   type BookingEventName,
+  type AvailabilityReason,
+  type SelectionReason,
   acceptFunnelEvent,
   composeBookingProperties,
   mergeAttribution,
@@ -82,6 +84,8 @@ export function trackBookingEvent(
     pageKind?: "property" | "book";
     guests?: number;
     nights?: number;
+    reason?: AvailabilityReason | SelectionReason;
+    alternatives?: number;
     dedupe?: string[];
   },
 ) {

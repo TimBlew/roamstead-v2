@@ -11,6 +11,8 @@ export const BOOKING_EVENTS = {
   dateCheckSuccess: "booking_date_check_success",
   dateCheckUnavailable: "booking_date_check_unavailable",
   dateCheckError: "booking_date_check_error",
+  datesSelected: "booking_dates_selected",
+  dateSelectionBlocked: "booking_date_selection_blocked",
   guestStep: "booking_guest_step",
   checkoutHandoff: "hostaway_checkout_click",
 } as const;
@@ -168,8 +170,20 @@ export function classifyAvailabilityResponse(input: {
 }): "ignore" | "success" | "unavailable" | "error" {
   if (input.aborted) return "ignore";
   if (input.ok && input.status === 200 && input.hasDays) return "success";
-  if (input.status === 502 || input.status === 503) return "unavailable";
+  if (input.status === 429 || input.status === 502 || input.status === 503) return "unavailable";
   return "error";
+}
+
+export const AVAILABILITY_REASONS = ["invalid_input", "rate_limited", "not_configured", "upstream_error", "bad_response", "network"] as const;
+export type AvailabilityReason = (typeof AVAILABILITY_REASONS)[number];
+export type SelectionReason = "min_stay" | "max_stay" | "unavailable" | "departure_closed" | "no_checkout";
+export function availabilityReason(status: number, payload?: { reason?: unknown; configured?: boolean }): AvailabilityReason {
+  if (AVAILABILITY_REASONS.includes(payload?.reason as AvailabilityReason)) return payload!.reason as AvailabilityReason;
+  if (status === 0) return "network";
+  if (status === 400) return "invalid_input";
+  if (status === 429) return "rate_limited";
+  if (status === 503 && payload?.configured === false) return "not_configured";
+  return status >= 500 ? "upstream_error" : "bad_response";
 }
 
 /**
@@ -277,6 +291,8 @@ export function composeBookingProperties(
     pageKind?: "property" | "book";
     guests?: number;
     nights?: number;
+    reason?: AvailabilityReason | SelectionReason;
+    alternatives?: number;
   },
   attribution: Attribution,
 ): Record<string, string | number> {
@@ -293,6 +309,8 @@ export function composeBookingProperties(
   if (typeof context.guests === "number" && Number.isInteger(context.guests) && context.guests >= 1 && context.guests <= 30) {
     properties.guests = context.guests;
   }
+  if ([...AVAILABILITY_REASONS, "min_stay", "max_stay", "unavailable", "departure_closed", "no_checkout"].includes(context.reason ?? "")) properties.reason = context.reason!;
+  if (Number.isInteger(context.alternatives) && context.alternatives! >= 0 && context.alternatives! <= 3) properties.alternatives = context.alternatives!;
   if (isOpaqueFunnelRef(attribution.funnel_ref)) properties.funnel_ref = attribution.funnel_ref.toLowerCase();
   for (const key of UTM_KEYS) {
     const value = sanitizeToken(attribution[key]);
@@ -307,7 +325,7 @@ export function composeBookingProperties(
   if (host) properties.referrer_host = host;
   const path = sanitizeLandingPath(attribution.landing_path);
   if (path) properties.landing_path = path;
-  for (const key of ["utm_term", "utm_content", "landing_path", "referrer_host"]) {
+  for (const key of ["utm_term", "utm_content", "landing_path", "referrer_host", "utm_campaign", "utm_medium", "utm_source", "source", "googleVR"]) {
     if (Object.keys(properties).length > 10) delete properties[key];
   }
   return properties;

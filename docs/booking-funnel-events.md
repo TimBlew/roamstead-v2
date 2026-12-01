@@ -13,7 +13,7 @@ Every booking event may include:
 | `property_slug` | Site slug, such as `hygge-house` or `granary`. |
 | `listing_id` | Hostaway listing id when the page has one. Hygge House is `455635`. Granary is `455631`. The Lowell is `455632`. Powder Room is `455633`. Omitted for The Heber Senator. |
 | `page_kind` | `property` or `book`. Only on `booking_page_view`. |
-| `nights` | Whole nights between the selected check-in and check-out. Only on the guest step and checkout handoff. |
+| `nights` | Whole nights between the selected check-in and check-out. On dates selected, the guest step and checkout handoff. |
 | `guests` | Adults plus children. A count, not a name. Only on the guest step and checkout handoff. |
 | `funnel_ref` | Opaque random UUID for this browser tab. It is not derived from the guest. |
 | `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term` | Present only when the landing query had a safe value. |
@@ -23,7 +23,7 @@ Every booking event may include:
 
 Not sent: guest name, email, phone, full referrer URL, raw query string, stay dates, or payment details.
 
-Events have a hard cap of 10 custom properties. If needed, drop `utm_term`, then `utm_content`, then `landing_path` until within the cap.
+Events have a hard cap of 10 custom properties. If needed, drop `utm_term`, then `utm_content`, then `landing_path`, `referrer_host`, and lower-priority campaign fields until within the cap. Allowlisted `reason` and numeric `alternatives` survive the cap.
 
 ## Events
 
@@ -51,11 +51,47 @@ Fires when that same request returns HTTP 200 and a `days` array. An empty array
 
 ### `booking_date_check_unavailable`
 
-Fires when that request returns HTTP 502 or 503. Those are the live-calendar-unavailable and Hostaway-not-configured responses. It does not fire for a single blocked night inside a loaded calendar.
+Fires when that request returns HTTP 429, 502 or 503 after retries. Those are the live-calendar-unavailable and Hostaway-not-configured responses. It does not fire for a single blocked night inside a loaded calendar.
 
 ### `booking_date_check_error`
 
-Fires when the request fails any other way: network error, HTTP 400, or a 200 response without a `days` array. An aborted request does not fire this event.
+Fires when the request fails any other way after retries: network error, HTTP 400, other 5xx (including 504), or a 200 response without a `days` array or with unparseable JSON. An aborted request does not fire this event.
+
+### Outcome reasons and retries
+
+Error and unavailable events include only an allowlisted `reason`, never a raw error message or URL:
+
+| Condition | Reason | Event outcome |
+| --- | --- | --- |
+| HTTP 400 | `invalid_input` | error |
+| HTTP 429 | `rate_limited` | unavailable |
+| HTTP 503 with `configured: false` | `not_configured` | unavailable |
+| Other 5xx | `upstream_error` | unavailable for 502/503; error otherwise |
+| HTTP 200 without a `days` array, or unparseable JSON | `bad_response` | error for 200; otherwise status-based |
+| Rejected fetch, including offline or robots blocking | `network` | error |
+
+The client prefers an allowlisted server reason, otherwise derives it from status. The route returns `{ error, reason }` (plus `configured: false` when appropriate). Final upstream 429 becomes HTTP 429; other upstream failures become HTTP 502. Aborts emit no outcome. A completed attempt emits exactly one outcome across all chunks and retries.
+
+Token requests and read-only calendar GETs retry network errors, timeouts, 429 and 5xx at most twice, with 300/900 ms backoff and Retry-After honored up to 2 seconds. Other 4xx are not retried, except calendar 401/403 invalidates the cached token and permits one fresh-token attempt. Tokens with `expires_in` are cached until 60 seconds before expiration. A shared 14-second deadline bounds upstream work, with individual fetch timeouts up to 3.5 seconds. Logs contain only reason and status.
+
+The client retries each failed calendar chunk once after 800 ms for rejected fetch, 429 or 5xx, within the same calendar-load attempt. It never retries HTTP 400 automatically. Visible calendar data includes 14 extra days for checkout context, capped at the existing 12-month boundary and chunked into at most 75 days. Only the existing months render.
+
+### `booking_date_selection_blocked`
+
+A refused guest click emits this expected selection outcome, never an error. `reason` is `min_stay`, `max_stay`, `unavailable` (booked/closed or missing night), `departure_closed`, or `no_checkout` (no valid departure in loaded data). Numeric `alternatives` is 0–3. Identical actions are deduped for 1 second.
+
+Nearest stays use only already-loaded data and the existing departure validator, searching the same arrival first, then later/earlier arrivals at increasing distance, never before today. Each candidate uses the larger of requested nights and its arrival minimum; without requested nights it uses that arrival's minimum. Up to three ranges have no overlapping nights.
+
+New copy:
+- `Nearest open stays`
+- `That check-in date has no open check-out. Choose one of the nearest open stays below, or pick other dates.`
+- Button format: `{Mon D} – {Mon D, YYYY} · {n} nights` (singular `1 night`).
+
+The no-checkout arrival stays highlighted. When there are no alternatives, the existing message is retained: `Those dates cannot be booked together. Choose another check-out date.` Existing minimum, maximum, departure and fallback copy is unchanged.
+
+### `booking_dates_selected`
+
+Fires on a guest's valid checkout click or nearest-stay button click, with usual booking properties plus numeric `nights`; never stay dates. Does not fire on prefill or render. Same dates are deduped for 1 second. Attempt/success events count calendar loads, not guest date checks; this event measures actual date selection.
 
 ### `booking_guest_step`
 
@@ -68,6 +104,8 @@ Does not fire on render, on an unavailable calendar, or on a second click inside
 Fires when the guest clicks the handoff link and the documented checkout URL is ready. The link leaves roamstead-co.com for payment. This is the checkout start. It is not a confirmed booking, not a paid reservation, and not revenue.
 
 Does not fire when the link is disabled. A second click inside 1 second for the same dates and guest count is dropped. Changing the guest count and clicking again counts as a new handoff tap.
+
+Transport inspection (December 1, 2026): installed `@vercel/analytics` 2.0.1 synchronously calls `window.va("event", ...)`. The hosted `https://www.roamstead-co.com/_vercel/insights/script.js` sends events through `fetch` with `method: "POST"` and `keepalive: true`. The handoff handler records the event before native navigation. No navigation delay is needed for this transport; the real href, parameter order, modifier clicks and native link behavior remain unchanged. Keepalive does not prove server receipt, and an unloaded hosted script can still leave an event queued.
 
 ## Automatic page views
 
@@ -121,3 +159,9 @@ Campaign-level reservation attribution would need Hostaway booking-engine analyt
 ## Where this runs
 
 Property pages and `/book/[slug]` send `booking_page_view`. The shared calendar sends the date-check, guest, and handoff events for every home that uses it, including The Lowell and Powder Room. This tracking change does not change their booking screens. The Heber Senator still uses its own Cloudbeds link and only gets `booking_page_view` with its slug.
+
+## Crawler exclusion
+
+The existing internal-traffic suppression also matches user agents containing Googlebot, Google-InspectionTool, AdsBot-Google, Mediapartners-Google, bingbot, HeadlessChrome, or a generic `bot|crawler|spider` token (case-insensitive). Explicit `?rs_analytics=internal`, its persisted marker, and `navigator.webdriver` retain their behavior. This suppresses analytics only; calendars and pages render normally. DNT/GPC and first-touch behavior are unchanged.
+
+Production context supplied for November 24–December 1: 38 of 40 errors were mirrored Linux/Android sessions clustered around Search Console inspection/indexing activity. Robots blocking `/api/` explains renderer fetch rejections; the supplied runtime logs had no upstream availability failures and no unavailable events. Automatic calendar loads, missing date-selection instrumentation, single-night gaps under a two-night minimum, and missing beyond-window checkout context were separate sources of measurement ambiguity and guest friction.

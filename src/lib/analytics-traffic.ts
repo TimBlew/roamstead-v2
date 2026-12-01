@@ -1,5 +1,6 @@
 /** Explicit operator opt-out; never infer internal traffic from unfamiliar source names. */
-export function isInternalAnalyticsSession(context: { webdriver?: boolean; search?: string; storage?: Pick<Storage, 'getItem' | 'setItem'> | null }): boolean {
+export function isInternalAnalyticsSession(context: { webdriver?: boolean; userAgent?: string; search?: string; storage?: Pick<Storage, 'getItem' | 'setItem'> | null }): boolean {
+  if (/Googlebot|Google-InspectionTool|AdsBot-Google|Mediapartners-Google|bingbot|HeadlessChrome|\b(?:bot|crawler|spider)\b/i.test(context.userAgent || "")) return true;
   if (context.webdriver === true) return true;
   try {
     if (new URLSearchParams(context.search || '').get('rs_analytics') === 'internal') {
@@ -15,7 +16,7 @@ export function suppressInternalAnalytics(): boolean {
   if (internal) return true;
   let storage: Storage | null = null;
   try { storage = window.sessionStorage; } catch { /* URL and webdriver still work. */ }
-  internal = isInternalAnalyticsSession({ webdriver: navigator.webdriver, search: window.location.search, storage });
+  internal = isInternalAnalyticsSession({ webdriver: navigator.webdriver, userAgent: navigator.userAgent, search: window.location.search, storage });
   return internal;
 }
 let internal = false;
