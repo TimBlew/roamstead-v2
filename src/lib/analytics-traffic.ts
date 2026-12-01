@@ -1,9 +1,11 @@
 const INTERNAL_KEY = "rs_analytics_internal";
 let internal = false;
+const isCrawler = (userAgent: string | undefined) => /Googlebot|Google-InspectionTool|AdsBot-Google|Mediapartners-Google|bingbot|HeadlessChrome|\b(?:bot|crawler|spider)\b/i.test(userAgent || "");
 type AnalyticsStorage = Pick<Storage, "getItem" | "setItem"> & Partial<Pick<Storage, "removeItem">>;
 
 /** Explicit operator opt-out; never infer internal traffic from source names. */
-export function isInternalAnalyticsSession(context: { webdriver?: boolean; search?: string; storage?: AnalyticsStorage | null }): boolean {
+export function isInternalAnalyticsSession(context: { webdriver?: boolean; userAgent?: string; search?: string; storage?: AnalyticsStorage | null }): boolean {
+  if (isCrawler(context.userAgent)) return true;
   const choice = new URLSearchParams(context.search || "").get("rs_analytics");
   try {
     if (choice === "internal") context.storage?.setItem(INTERNAL_KEY, "1");
@@ -55,6 +57,8 @@ export function isInternalAnalyticsOptedOut(): boolean {
  */
 export function shouldSuppressPublicAnalytics(): boolean {
   if (typeof window === "undefined") return false;
+  // Crawler suppression is measurement-only: do not consume operator URL choices or touch storage.
+  if (isCrawler(navigator.userAgent)) return true;
   const optedOut = isInternalAnalyticsOptedOut();
   return optedOut || navigator.webdriver === true
     || window.location.hostname !== "www.roamstead-co.com"

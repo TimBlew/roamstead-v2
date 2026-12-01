@@ -1,12 +1,19 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getFirstTouchAttribution, trackBookingEvent } from "@/lib/analytics";
-import { BOOKING_EVENTS, classifyAvailabilityResponse, hostawayCheckoutHref } from "@/lib/booking-analytics";
+import { BOOKING_EVENTS, availabilityReason, classifyAvailabilityResponse, hostawayCheckoutHref } from "@/lib/booking-analytics";
 import { BOOKING_CONTACT_EMAIL, BOOKING_CONTACT_PHONE_HREF, BOOKING_CONTACT_PHONE_LABEL, GUIDE_HANDOFF_NOTE, calendarFailureLead, dateStepButtonLabel, dateStepNote, guideStatusCopy } from "@/lib/booking-path";
 import { parseBookingPrefill, validBookingDeparture, type BookingDay as Day, type BookingPrefill } from "@/lib/booking-prefill";
 
-type CalendarResponse = { days?: Day[]; configured?: boolean; error?: string };
+import { bookingNights, requestedCheckout, selectionBlockedReason } from "@/lib/booking-alternatives";
+import { fetchBookingCalendar } from "@/lib/booking-calendar-request";
+
+import { ROAMSTEAD_HOMES, type RoamsteadHome } from "@/lib/roamstead-homes";
+import { availableOtherHomes, lookupOtherHomes, type HomeCalendar } from "@/lib/booking-other-homes";
+
+type CalendarResponse = { days?: Day[]; configured?: boolean; error?: string; reason?: unknown };
 const monthText = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 const dateText = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 function key(date: Date) { return date.toISOString().slice(0, 10); }
@@ -32,6 +39,11 @@ export function RoamsteadBooking({ listingId, propertySlug, guide = false }: { l
   const [step, setStep] = useState(0);
   const [adults, setAdults] = useState(2);
   const [children, setChildren] = useState(0);
+  const [otherHomes, setOtherHomes] = useState<{ homes: RoamsteadHome[]; checkIn: string; checkOut: string; guests: number } | null>(null);
+  const homeCache = useRef(new Map<string, HomeCalendar | null>());
+  const homeRequest = useRef<AbortController | null>(null);
+  const clearOtherHomes = () => { homeRequest.current?.abort(); setOtherHomes(null); };
+  useEffect(() => () => homeRequest.current?.abort(), []);
   let hostawayCheckoutUrl = "";
   if (checkIn && checkOut) {
     try {
@@ -40,7 +52,7 @@ export function RoamsteadBooking({ listingId, propertySlug, guide = false }: { l
       hostawayCheckoutUrl = "";
     }
   }
-  const maxGuests = ({ 455635: 10, 455631: 4, 455632: 8, 455633: 4 } as Record<number, number>)[listingId] ?? 4;
+  const maxGuests = ROAMSTEAD_HOMES.find(home => home.listingId === listingId)?.capacity ?? 4;
   const stayNights = checkIn && checkOut ? Math.round((parse(checkOut).getTime() - parse(checkIn).getTime()) / 86400000) : 0;
   const lastMonth = shift(startMonth(today), 11);
   const prefillInitialized = useRef(false);
@@ -62,7 +74,9 @@ export function RoamsteadBooking({ listingId, propertySlug, guide = false }: { l
     const prefill = pendingPrefill.current;
     const isPrefillMonth = !!prefill?.start && key(startMonth(parse(prefill.start))) === startDate;
     // Fetch every night for longer itineraries too, while retaining the normal two-month window.
-    const windowEnd = key(addDays(shift(month, 2), -1));
+    const limitEnd = key(addDays(shift(startMonth(today), 12), -1));
+    const extendedEnd = key(addDays(shift(month, 2), 13));
+    const windowEnd = extendedEnd < limitEnd ? extendedEnd : limitEnd;
     const endDate = isPrefillMonth && prefill?.end && prefill.end > windowEnd ? prefill.end : windowEnd;
     const requestAttempt = attempt;
     setLoading(true);
@@ -77,10 +91,11 @@ export function RoamsteadBooking({ listingId, propertySlug, guide = false }: { l
       for (let cursor = startDate; cursor <= endDate;) {
         const chunkEnd = key(addDays(parse(cursor), 74));
         const until = chunkEnd < endDate ? chunkEnd : endDate;
-        const response = await fetch(`/api/hostaway/availability?listingId=${listingId}&startDate=${cursor}&endDate=${until}`, { signal: controller.signal, cache: "no-store" });
-        if (!response.ok) return response;
-        const payload = await response.json() as CalendarResponse;
-        if (!Array.isArray(payload.days)) return Response.json({}, { status: 500 });
+        const response = await fetchBookingCalendar(`/api/hostaway/availability?listingId=${listingId}&startDate=${cursor}&endDate=${until}`, controller.signal);
+        if (!response.ok || response.status !== 200) return response;
+        let payload: CalendarResponse;
+        try { payload = (await response.json() as CalendarResponse) ?? {}; } catch { return Response.json({ reason: "bad_response" }); }
+        if (!payload || !Array.isArray(payload.days)) return Response.json({ reason: "bad_response" });
         days.push(...payload.days);
         cursor = key(addDays(parse(until), 1));
       }
@@ -90,9 +105,9 @@ export function RoamsteadBooking({ listingId, propertySlug, guide = false }: { l
       .then(async (response) => {
         let payload: CalendarResponse = {};
         try {
-          payload = await response.json() as CalendarResponse;
+          payload = (await response.json() as CalendarResponse) ?? {};
         } catch {
-          payload = {};
+          payload = { reason: "bad_response" };
         }
         if (controller.signal.aborted) return;
         const days = Array.isArray(payload.days) ? payload.days : null;
@@ -107,12 +122,13 @@ export function RoamsteadBooking({ listingId, propertySlug, guide = false }: { l
           trackBookingEvent(kind === "unavailable" ? BOOKING_EVENTS.dateCheckUnavailable : BOOKING_EVENTS.dateCheckError, {
             propertySlug,
             listingId,
+            reason: availabilityReason(response.status, payload),
             dedupe: [String(requestAttempt), startDate, endDate],
           });
           if (isPrefillMonth) pendingPrefill.current = null;
           setFailureKind(kind);
           setMode("unavailable");
-          setMessage("");
+          setMessage(""); clearOtherHomes();
           return;
         }
         trackBookingEvent(BOOKING_EVENTS.dateCheckSuccess, {
@@ -131,34 +147,59 @@ export function RoamsteadBooking({ listingId, propertySlug, guide = false }: { l
         }
         setData(previous => ({ ...previous, ...next }));
         setMode("custom");
-        setMessage("");
+        setMessage(""); clearOtherHomes();
       })
       .catch(() => {
         if (controller.signal.aborted) return;
         trackBookingEvent(BOOKING_EVENTS.dateCheckError, {
           propertySlug,
           listingId,
+          reason: "network",
           dedupe: [String(requestAttempt), startDate, endDate],
         });
         if (isPrefillMonth) pendingPrefill.current = null;
         setFailureKind("error");
         setMode("unavailable");
-        setMessage("");
+        setMessage(""); clearOtherHomes();
       })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [listingId, propertySlug, month, attempt]);
   const validDeparture = (start: string, end: string) => validBookingDeparture(data, start, end);
+  const chooseStay = (start: string, end: string) => {
+    setCheckIn(start); setCheckOut(end); setMessage(""); clearOtherHomes();
+    trackBookingEvent(BOOKING_EVENTS.datesSelected, { propertySlug, listingId, nights: bookingNights(start, end), dedupe: [start, end] });
+  };
+  const blocked = async (start: string, end?: string) => {
+    const reason = selectionBlockedReason(data, start, end);
+    if (!reason) return;
+    const checkOut = requestedCheckout(data, start, end), guests = adults + children;
+    const controller = new AbortController();
+    homeRequest.current = controller;
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]);
+    const results = await lookupOtherHomes({ currentListingId: listingId, checkIn: start, checkOut }, homeCache.current, signal);
+    const homes = availableOtherHomes(results, { currentListingId: listingId, checkIn: start, checkOut, guests });
+    trackBookingEvent(BOOKING_EVENTS.dateSelectionBlocked, { propertySlug, listingId, reason, other_homes_available: homes.length, dedupe: [start, checkOut, reason] });
+    if (controller.signal.aborted) return;
+    if (results.some(result => result.days !== null)) setOtherHomes({ homes, checkIn: start, checkOut, guests });
+  };
   const selectDate = (value: string) => {
     pendingPrefill.current = null;
+    clearOtherHomes();
     const day = data[value];
     if (!day) return;
     if (!checkIn || checkOut || value <= checkIn) {
       if (!day.available || !day.arrivalAllowed) return;
-      setCheckIn(value); setCheckOut(null); setMessage(""); return;
+      setCheckIn(value); setCheckOut(null); setMessage(""); clearOtherHomes();
+      if (selectionBlockedReason(data, value) === "no_checkout") {
+        void blocked(value);
+        setMessage("That check-in date is booked at this home.");
+      }
+      return;
     }
-    if (validDeparture(checkIn, value)) { setCheckOut(value); setMessage(""); }
+    if (validDeparture(checkIn, value)) { chooseStay(checkIn, value); }
     else {
+      void blocked(checkIn, value);
       const minimum = Math.max(1, data[checkIn]?.minimumStay || 1);
       const nights = Math.round((parse(value).getTime() - parse(checkIn).getTime()) / 86400000);
       const maximum = data[checkIn]?.maximumStay;
@@ -203,7 +244,7 @@ export function RoamsteadBooking({ listingId, propertySlug, guide = false }: { l
         <a href={`mailto:${BOOKING_CONTACT_EMAIL}`} className="font-medium text-[#4A6E57] underline decoration-[#4A6E57]/40 underline-offset-4 transition-colors hover:text-[#1F3125] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57]">contact us</a>
         {" "}and we will help with dates.
       </p>
-      <button type="button" onClick={() => { setMessage(""); setMode("checking"); setAttempt((current) => current + 1); }} className="mt-[16px] inline-flex h-[44px] min-h-[44px] items-center justify-center rounded-[8px] bg-[#4A6E57] px-[24px] font-body text-[14px] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_4px_13px_rgba(31,49,37,0.11)] transition-[background-color,box-shadow] duration-200 hover:bg-[#3C6049] hover:shadow-[0_6px_17px_rgba(31,49,37,0.16)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57]">Try again</button>
+      <button type="button" onClick={() => { setMessage(""); clearOtherHomes(); setMode("checking"); setAttempt((current) => current + 1); }} className="mt-[16px] inline-flex h-[44px] min-h-[44px] items-center justify-center rounded-[8px] bg-[#4A6E57] px-[24px] font-body text-[14px] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_4px_13px_rgba(31,49,37,0.11)] transition-[background-color,box-shadow] duration-200 hover:bg-[#3C6049] hover:shadow-[0_6px_17px_rgba(31,49,37,0.16)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57]">Try again</button>
       {guide ? <div className="mt-[12px] flex w-full max-w-[320px] flex-col gap-[8px]">
         <a href={`mailto:${BOOKING_CONTACT_EMAIL}`} className="inline-flex min-h-[44px] items-center justify-center rounded-[8px] border border-[#D8CCC4] bg-[#FFFCFB] px-[16px] font-body text-[14px] font-medium text-[#3C6049] transition-colors hover:border-[#9CAD9E] hover:bg-[#F4EFEC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57]">{BOOKING_CONTACT_EMAIL}</a>
         <a href={BOOKING_CONTACT_PHONE_HREF} className="inline-flex min-h-[44px] items-center justify-center rounded-[8px] border border-[#D8CCC4] bg-[#FFFCFB] px-[16px] font-body text-[14px] font-medium text-[#3C6049] transition-colors hover:border-[#9CAD9E] hover:bg-[#F4EFEC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57]">{BOOKING_CONTACT_PHONE_LABEL}</a>
@@ -263,10 +304,17 @@ export function RoamsteadBooking({ listingId, propertySlug, guide = false }: { l
           ))}
         </div>
         {message && <p role="status" className="mt-[12px] font-body text-[13px] text-[#8C5641]">{message}</p>}
+        {message && otherHomes && (otherHomes.homes.length > 0 ? <div className="mt-[12px] space-y-[8px]">
+          <h3 className="font-body text-[14px] font-medium text-[#1F3125]">Other homes open on your dates</h3>
+          {otherHomes.homes.map(home => <a key={home.listingId} href={`/properties/${home.slug}?start=${otherHomes.checkIn}&end=${otherHomes.checkOut}&numberOfGuests=${otherHomes.guests}`} onClick={() => trackBookingEvent(BOOKING_EVENTS.otherHomeClick, { propertySlug, listingId, target_slug: home.slug, nights: bookingNights(otherHomes.checkIn, otherHomes.checkOut), dedupe: [home.slug, otherHomes.checkIn, otherHomes.checkOut] })} className="flex min-h-[44px] items-center gap-[12px] rounded-[8px] border border-[#D8CCC4] bg-[#FFFCFB] p-[8px] transition-colors hover:border-[#9CAD9E] hover:bg-[#F4EFEC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57]">
+            <Image src={home.thumbnail} alt={home.name} width={64} height={64} className="h-[64px] w-[64px] rounded-[8px] object-cover" />
+            <span><span className="block font-body text-[15px] font-medium text-[#1F3125]">{home.name}</span><span className="block font-body text-[13px] text-[#786D65]">{home.town}</span></span>
+          </a>)}
+        </div> : <p className="mt-[12px] font-body text-[13px] text-[#786D65]">Those dates are currently unavailable. Try other dates or <a href={`mailto:${BOOKING_CONTACT_EMAIL}`} className="font-medium text-[#4A6E57] underline decoration-[#4A6E57]/40 underline-offset-4 transition-colors hover:text-[#1F3125] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57]">reach out to us directly</a>.</p>)}
         <div className="mt-[8px] flex flex-col items-center gap-0 sm:flex-row sm:items-center md:gap-[8px]">
           <button type="button" disabled={!checkOut || loading} onClick={() => { if (checkOut && !loading) { trackBookingEvent(BOOKING_EVENTS.guestStep, { propertySlug, listingId, nights: stayNights, guests: adults + children, dedupe: [checkIn ?? "", checkOut] }); setStep(1); } }}
             className={`inline-flex min-h-[44px] w-full flex-1 items-center justify-center whitespace-nowrap rounded-[8px] bg-[#4A6E57] px-[12px] text-center font-body text-[13px] md:min-h-[50px] md:px-[24px] md:text-[15px] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_4px_13px_rgba(31,49,37,0.11)] transition-[background-color,box-shadow] duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57] ${!checkOut || loading ? "cursor-not-allowed opacity-50" : "hover:bg-[#3C6049] hover:shadow-[0_6px_17px_rgba(31,49,37,0.16)]"}`}>{dateStepButtonLabel(guide)}</button>
-          <button type="button" onClick={() => { setCheckIn(null); setCheckOut(null); setMessage(""); }} className="min-h-[44px] rounded-[8px] px-[20px] font-body text-[13px] font-medium text-[#4A6E57] transition-colors hover:bg-[#F4EFEC] hover:text-[#1F3125] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57] md:text-[14px]">Clear dates</button>
+          <button type="button" onClick={() => { setCheckIn(null); setCheckOut(null); setMessage(""); clearOtherHomes(); }} className="min-h-[44px] rounded-[8px] px-[20px] font-body text-[13px] font-medium text-[#4A6E57] transition-colors hover:bg-[#F4EFEC] hover:text-[#1F3125] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57] md:text-[14px]">Clear dates</button>
         </div>
         <p className={`mt-0.5 text-center font-body text-[12px] leading-5 md:mt-[8px] md:text-[14px] ${guide ? "text-[#5F534B]" : "text-[#786D65]"}`}>{dateStepNote(guide)}</p>
       </>}

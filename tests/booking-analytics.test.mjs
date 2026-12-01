@@ -30,6 +30,9 @@ assert.deepEqual(BOOKING_EVENTS, {
   dateCheckSuccess: "booking_date_check_success",
   dateCheckUnavailable: "booking_date_check_unavailable",
   dateCheckError: "booking_date_check_error",
+  otherHomeClick: "booking_other_home_click",
+  datesSelected: "booking_dates_selected",
+  dateSelectionBlocked: "booking_date_selection_blocked",
   guestStep: "booking_guest_step",
   checkoutHandoff: "hostaway_checkout_click",
 });

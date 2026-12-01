@@ -36,9 +36,44 @@ function check(suppressed) {
   const before = calls.length;
   exports.trackBookingEvent(booking.BOOKING_EVENTS.dateCheckAttempt, { propertySlug: 'granary' });
   exports.trackRoamsteadEvent('operator-test');
-  assert.equal(calls.length - before, suppressed ? 0 : 2);
+  exports.trackBookingEvent(booking.BOOKING_EVENTS.datesSelected, { propertySlug: 'granary', nights: 2, dedupe: [String(tick)] });
+  exports.trackBookingEvent(booking.BOOKING_EVENTS.dateSelectionBlocked, { propertySlug: 'granary', reason: 'no_checkout', other_homes_available: 3, dedupe: [String(tick)] });
+  exports.trackBookingEvent(booking.BOOKING_EVENTS.otherHomeClick, { propertySlug: 'granary', target_slug: 'lowell', nights: 2, dedupe: [String(tick)] });
+  exports.trackBookingEvent(booking.BOOKING_EVENTS.dateCheckError, { propertySlug: 'granary', reason: 'network' });
+  assert.equal(calls.length - before, suppressed ? 0 : 6);
+  if (!suppressed) {
+    assert.equal(calls.at(-4)[1].nights, 2);
+    assert.equal(calls.at(-3)[1].reason, 'no_checkout');
+    assert.equal(calls.at(-3)[1].other_homes_available, 3);
+    assert.equal(calls.at(-2)[1].target_slug, 'lowell');
+    assert.equal(calls.at(-1)[1].reason, 'network');
+  }
 }
 check(false);
+// Crawlers bypass operator-choice processing, including internal/off URLs, without storage access.
+const originalLocal = window.localStorage, originalSession = window.sessionStorage;
+for (const marker of [null, '1']) {
+  const accesses = [];
+  const untouched = {
+    getItem: () => { accesses.push('read'); return marker; },
+    setItem: () => { accesses.push('write'); },
+    removeItem: () => { accesses.push('clear'); },
+  };
+  window.localStorage = untouched; window.sessionStorage = untouched;
+  for (const userAgent of ['Googlebot', 'Google-InspectionTool', 'AdsBot-Google', 'Mediapartners-Google', 'bingbot', 'HeadlessChrome', 'Example bot/1', 'crawler', 'SPIDER']) {
+    navigator.userAgent = userAgent;
+    for (const search of ['', '?rs_analytics=internal', '?rs_analytics=off']) {
+      window.location.search = search;
+      check(true);
+      assert.equal(traffic.isInternalAnalyticsSession({ userAgent, search, storage: untouched }), true);
+    }
+  }
+  assert.deepEqual(accesses, [], 'Crawler measurement gate must not read, write or clear operator storage');
+}
+window.localStorage = originalLocal; window.sessionStorage = originalSession;
+navigator.userAgent = 'Mozilla/5.0 Chrome/130.0 Safari/537.36';
+window.location.search = '';
+check(false); // Crawler detection must not latch an operator opt-out in memory.
 window.location.search = '?rs_analytics=internal';
 check(true);
 assert.equal(local.getItem(key), '1');

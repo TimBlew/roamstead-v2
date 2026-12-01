@@ -1,3 +1,4 @@
+import { ROAMSTEAD_HOMES } from "@/lib/roamstead-homes";
 import { shouldSuppressPublicAnalytics } from "@/lib/analytics-traffic";
 /**
  * Pure booking-funnel analytics helpers.
@@ -11,6 +12,9 @@ export const BOOKING_EVENTS = {
   dateCheckSuccess: "booking_date_check_success",
   dateCheckUnavailable: "booking_date_check_unavailable",
   dateCheckError: "booking_date_check_error",
+  otherHomeClick: "booking_other_home_click",
+  datesSelected: "booking_dates_selected",
+  dateSelectionBlocked: "booking_date_selection_blocked",
   guestStep: "booking_guest_step",
   checkoutHandoff: "hostaway_checkout_click",
 } as const;
@@ -168,8 +172,20 @@ export function classifyAvailabilityResponse(input: {
 }): "ignore" | "success" | "unavailable" | "error" {
   if (input.aborted) return "ignore";
   if (input.ok && input.status === 200 && input.hasDays) return "success";
-  if (input.status === 502 || input.status === 503) return "unavailable";
+  if (input.status === 429 || input.status === 502 || input.status === 503) return "unavailable";
   return "error";
+}
+
+export const AVAILABILITY_REASONS = ["invalid_input", "rate_limited", "not_configured", "upstream_error", "bad_response", "network"] as const;
+export type AvailabilityReason = (typeof AVAILABILITY_REASONS)[number];
+export type SelectionReason = "min_stay" | "max_stay" | "unavailable" | "departure_closed" | "no_checkout";
+export function availabilityReason(status: number, payload?: { reason?: unknown; configured?: boolean }): AvailabilityReason {
+  if (AVAILABILITY_REASONS.includes(payload?.reason as AvailabilityReason)) return payload!.reason as AvailabilityReason;
+  if (status === 0) return "network";
+  if (status === 400) return "invalid_input";
+  if (status === 429) return "rate_limited";
+  if (status === 503 && payload?.configured === false) return "not_configured";
+  return status >= 500 ? "upstream_error" : "bad_response";
 }
 
 /**
@@ -277,6 +293,9 @@ export function composeBookingProperties(
     pageKind?: "property" | "book";
     guests?: number;
     nights?: number;
+    reason?: AvailabilityReason | SelectionReason;
+    other_homes_available?: number;
+    target_slug?: string;
   },
   attribution: Attribution,
 ): Record<string, string | number> {
@@ -293,6 +312,9 @@ export function composeBookingProperties(
   if (typeof context.guests === "number" && Number.isInteger(context.guests) && context.guests >= 1 && context.guests <= 30) {
     properties.guests = context.guests;
   }
+  if ([...AVAILABILITY_REASONS, "min_stay", "max_stay", "unavailable", "departure_closed", "no_checkout"].includes(context.reason ?? "")) properties.reason = context.reason!;
+  if (Number.isInteger(context.other_homes_available) && context.other_homes_available! >= 0 && context.other_homes_available! <= 3) properties.other_homes_available = context.other_homes_available!;
+  if (ROAMSTEAD_HOMES.some(home => home.slug === context.target_slug)) properties.target_slug = context.target_slug!;
   if (isOpaqueFunnelRef(attribution.funnel_ref)) properties.funnel_ref = attribution.funnel_ref.toLowerCase();
   for (const key of UTM_KEYS) {
     const value = sanitizeToken(attribution[key]);
@@ -307,7 +329,7 @@ export function composeBookingProperties(
   if (host) properties.referrer_host = host;
   const path = sanitizeLandingPath(attribution.landing_path);
   if (path) properties.landing_path = path;
-  for (const key of ["utm_term", "utm_content", "landing_path", "referrer_host"]) {
+  for (const key of ["utm_term", "utm_content", "landing_path", "referrer_host", "utm_campaign", "utm_medium", "utm_source", "source", "googleVR"]) {
     if (Object.keys(properties).length > 10) delete properties[key];
   }
   return properties;
