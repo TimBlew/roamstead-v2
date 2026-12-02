@@ -4,12 +4,13 @@ import type { SeasonalItem } from "@/data/seasonal-items";
 import { SeasonalCardLink, type SeasonalCardPlacement } from "./SeasonalCardLink";
 import styles from "./SeasonalMiniCards.module.css";
 
-export function SeasonalMiniCards({ items, heading = "More this winter", headingLevel: Heading, columns, placement }: {
+export function SeasonalMiniCards({ items, heading = "More this winter", headingLevel: Heading, columns, placement, showHomes = true }: {
   items: SeasonalItem[];
   heading?: string;
   headingLevel: "h2" | "h3";
   columns: 1 | 2 | 3;
   placement: SeasonalCardPlacement;
+  showHomes?: boolean;
 }) {
   if (items.length === 0) return null;
 
@@ -25,7 +26,7 @@ export function SeasonalMiniCards({ items, heading = "More this winter", heading
             <div className={styles.content}>
               <p className={styles.label}>{item.whenLabel} · {item.town}</p>
               <h3 className="font-heading">{item.title}</h3>
-              <p className={styles.homes}>{item.homes.map(slug => seasonalHomeName(slug)).join(" · ")}</p>
+              {showHomes && <p className={styles.homes}>{item.homes.map(slug => seasonalHomeName(slug)).join(" · ")}</p>}
             </div>
           </SeasonalCardLink>
         ))}

@@ -1,4 +1,6 @@
-export const seasonalPages = {
+import { seasonalLayouts, type SeasonalLayout } from "@/data/seasonal-layouts";
+
+const existingPages = {
   parkCity: {
     path: "/park-city/christmas-new-year",
     town: "Park City",
@@ -195,7 +197,15 @@ export const seasonalPages = {
   },
 };
 
+export const seasonalPages = {
+  parkCity: { ...existingPages.parkCity, layout: seasonalLayouts.parkCity },
+  midway: { ...existingPages.midway, layout: seasonalLayouts.midway },
+  snowLeague: { ...existingPages.snowLeague, layout: seasonalLayouts.snowLeague },
+  midwayJanuary: { ...existingPages.midwayJanuary, layout: seasonalLayouts.midwayJanuary },
+};
+
 export type SeasonalPageData = {
+  layout: SeasonalLayout;
   path: string; town: string; townPath: string; title: string; description: string;
   heading: string; intro: string; slugs: string[]; image: string;
   sections: { heading?: string; paragraphs?: string[]; listingId?: number; slug?: string; cta?: string; sourceLabel?: string; sourceHref?: string }[];
