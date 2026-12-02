@@ -76,7 +76,7 @@ export default function BookPage() {
                   </div>
                 </a>
                 <div className="flex flex-1 flex-col px-[20px] pb-[20px] pt-[18px] md:px-[24px] md:pb-[24px] md:pt-[22px] lg:px-[28px] lg:pb-[26px] lg:pt-[23px]">
-                  <p className="font-body text-[12px] leading-5 text-[#8F7E73] lg:text-[13px]">
+                  <p className="font-body text-[12px] leading-5 text-[#6D6057] lg:text-[13px]">
                     {placePath ? (
                       <a href={placePath} className="underline-offset-2 hover:text-[#4A6E57] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57]">
                         {placePath === "/midway" ? "Midway, Utah vacation rentals" : property.hero.locationLabel.replace(", Utah", "")}

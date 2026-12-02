@@ -39,7 +39,7 @@ export const PrimaryProperty: React.FC<PrimaryPropertyProps> = ({
       </a>
 
       <div className="flex min-w-0 flex-1 flex-col items-start md:gap-2">
-        <p className="font-body text-[13px] font-medium leading-5 tracking-[-0.26px] text-[#8F7E73] md:w-full md:text-[16px] md:leading-6 md:tracking-[-0.32px] md:text-[#6D6057]">
+        <p className="font-body text-[13px] font-medium leading-5 tracking-[-0.26px] text-[#6D6057] md:w-full md:text-[16px] md:leading-6 md:tracking-[-0.32px] md:text-[#6D6057]">
           {location.replace(", Utah", "")}
         </p>
         <h3

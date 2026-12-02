@@ -33,7 +33,7 @@ export const seasonalItems: readonly SeasonalItem[] = [
     imageAlt: "Heated outdoor pool and hot tub at The Lowell",
     line: "Fireworks at Canyons Village on December 18, torches down the mountain on Christmas Eve. In between, the pool and hot tub are heated.",
     ctaLabel: "Plan the holidays",
-    accent: "cream",
+    accent: "stone",
     sources: [{
       label: "Park City Mountain 2026-27 season announcement",
       url: "https://news.vailresorts.com/park-city-mountain-kicks-off-its-2026-27-season-with-new-lifts-snowmaking-and-more",
@@ -53,7 +53,7 @@ export const seasonalItems: readonly SeasonalItem[] = [
     imageAlt: "Gas fireplace in the Granary living room",
     line: "Soldier Hollow opens to day-pass skiers on December 12. Come home to a gas fireplace.",
     ctaLabel: "Plan December",
-    accent: "stone",
+    accent: "sage",
     sources: [{
       label: "Soldier Hollow FAQ, Utah Olympic Legacy Foundation",
       url: "https://utaholympiclegacy.org/faq/soldier-hollow/",
@@ -73,7 +73,7 @@ export const seasonalItems: readonly SeasonalItem[] = [
     imageAlt: "Park City Mountain base area near the Powder Room",
     line: "Halfpipe heats Thursday, finals Saturday, free après sets outside Legacy Lodge.",
     ctaLabel: "Plan the weekend",
-    accent: "sage",
+    accent: "sageDeep",
     sources: [{
       label: "The Snow League Park City event page",
       url: "https://thesnowleague.com/events/s2-park-city-2027/",
@@ -93,7 +93,7 @@ export const seasonalItems: readonly SeasonalItem[] = [
     imageAlt: "Wasatch mountains above the Heber Valley in winter",
     line: "Outdoor hockey on Town Square, junior Nordic racing at Soldier Hollow.",
     ctaLabel: "Plan late January",
-    accent: "sageDeep",
+    accent: "cream",
     sources: [
       {
         label: "Park City Pioneers Midway Winter Classic announcement",

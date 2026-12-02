@@ -49,7 +49,7 @@ export default async function BookingPropertyPage({ params }: { params: Promise<
               <Image src={slug === "hygge-house" ? "https://d2ol7oe51mr4n9.cloudfront.net/user_3JhtTKjJmo2R3mPhsBJElt2FRYV/8d444f85-ede6-407c-ae17-93e38999bdff.jpg" : property.hero.image.src} alt="" fill unoptimized={slug === "hygge-house"} sizes="120px" className="object-cover" />
             </div>
             <div className="min-w-0">
-              <p className="font-body text-[11px] font-medium uppercase tracking-[0.08em] text-[#8F7E73] md:text-[12px]">Your selected stay</p>
+              <p className="font-body text-[11px] font-medium uppercase tracking-[0.08em] text-[#6D6057] md:text-[12px]">Your selected stay</p>
               <h1 className="mt-0.5 font-heading text-[25px] font-medium leading-tight tracking-[-0.04em] text-[#1F3125] sm:text-[30px]">{property.hero.title}</h1>
               <p className="mt-0.5 font-body text-[12px] text-[#6D6057] sm:text-[13px]">{property.hero.locationLabel.replace(", Utah", "")}</p>
             </div>

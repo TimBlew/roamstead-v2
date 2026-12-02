@@ -20,7 +20,7 @@ function ComparisonStay({ stay }: { stay: PlaceComparisonStay }) {
 
   return (
     <article className="flex h-full flex-col rounded-[18px] border border-[#E7DFDB] bg-[#FFFCFB] p-5 sm:p-7 md:rounded-[24px] md:p-8">
-      <p className="font-body text-[12px] font-medium uppercase leading-5 tracking-[0.08em] text-[#8F7E73] md:text-[13px]">
+      <p className="font-body text-[12px] font-medium uppercase leading-5 tracking-[0.08em] text-[#6D6057] md:text-[13px]">
         {stay.kind}
       </p>
       <h3
@@ -110,7 +110,7 @@ export function PlaceHubDetails({ place }: { place: Place }) {
       {place.comparison ? (
         <section aria-labelledby="stay-comparison" className="bg-[#F4EFEC] px-4 py-10 md:px-8 md:py-16 lg:px-12">
           <div className="mx-auto max-w-[1280px]">
-            <p className="font-body text-[13px] font-medium uppercase leading-[18px] tracking-[0.08em] text-[#8F7E73]">Compare</p>
+            <p className="font-body text-[13px] font-medium uppercase leading-[18px] tracking-[0.08em] text-[#6D6057]">Compare</p>
             <h2
               id="stay-comparison"
               className="mt-2 max-w-[640px] font-heading text-[32px] font-medium leading-[1.1] tracking-[-0.04em] text-[#1F3125] md:text-[46px]"
@@ -133,7 +133,7 @@ export function PlaceHubDetails({ place }: { place: Place }) {
       {place.planning ? (
         <section aria-labelledby="activity-planning" className="bg-[#FFFCFB] px-4 py-10 md:px-8 md:py-16 lg:px-12">
           <div className="mx-auto max-w-[1280px]">
-            <p className="font-body text-[13px] font-medium uppercase leading-[18px] tracking-[0.08em] text-[#8F7E73]">Activities</p>
+            <p className="font-body text-[13px] font-medium uppercase leading-[18px] tracking-[0.08em] text-[#6D6057]">Activities</p>
             <h2
               id="activity-planning"
               className="mt-2 max-w-[640px] font-heading text-[32px] font-medium leading-[1.1] tracking-[-0.04em] text-[#1F3125] md:text-[46px]"

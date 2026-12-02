@@ -18,7 +18,7 @@ export function SeasonalPage({ page }: { page: SeasonalPageData }) {
       <section className="bg-[#F4EFEC] px-5 py-12 md:px-8 md:py-20">
         <div className="mx-auto grid max-w-[1180px] items-center gap-8 lg:grid-cols-2 lg:gap-14">
           <div>
-            <a href={page.townPath} className="font-body text-[13px] uppercase tracking-[0.08em] text-[#8F7E73] underline-offset-4 hover:underline">{page.town}, Utah</a>
+            <a href={page.townPath} className="font-body text-[13px] uppercase tracking-[0.08em] text-[#6D6057] underline-offset-4 hover:underline">{page.town}, Utah</a>
             <h1 className="mt-4 font-heading text-[40px] font-medium leading-[1.05] tracking-[-0.04em] text-[#1F3125] md:text-[56px]">{page.heading}</h1>
             <Paragraph text={page.intro} />
           </div>
