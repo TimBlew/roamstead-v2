@@ -1,3 +1,5 @@
+import { SeasonalMiniCards } from "@/components/seasonal/SeasonalMiniCards";
+import { getVisibleSeasonalItems } from "@/lib/seasonal-items";
 import copy from "@/data/admin-copy.json";
 import { canonical, socialImage } from "@/lib/site";
 import Image from "next/image";
@@ -5,6 +7,8 @@ import { SenatorBand } from "@/components/sections/SenatorBand";
 import { CommunityCTA } from "@/components/sections/CommunityCTA";
 import { placePathForLabel } from "@/data/places";
 import { properties } from "@/data/properties";
+
+export const revalidate = 3600;
 
 const order = ["hygge-house", "granary", "lowell", "powder-room"];
 
@@ -17,6 +21,7 @@ export const metadata = {
 };
 
 export default function PropertiesPage() {
+  const seasonalItems = getVisibleSeasonalItems(new Date()).slice(0, 4);
   const collection = order
     .map((slug) => properties.find((property) => property.slug === slug))
     .filter(Boolean);
@@ -69,15 +74,6 @@ export default function PropertiesPage() {
             </h2>
             <p className="mt-2 max-w-[42ch] font-body text-[14.5px] font-normal leading-[21px] tracking-[-0.29px] text-[#6D6057] md:mt-2 md:max-w-[820px] md:text-[18px] md:leading-[1.45] md:tracking-[-0.36px]">
               {copy.properties.intro}
-            </p>
-            <p className="mt-3 font-body text-[15px] leading-6 text-[#4A6E57] md:text-[18px]">
-              <a href="/midway/december" className="underline underline-offset-4">Plan a December stay in Midway</a>
-              <span aria-hidden="true"> · </span>
-              <a href="/park-city/christmas-new-year" className="underline underline-offset-4">Plan Christmas and New Year's at Park City Mountain</a>
-              <span aria-hidden="true"> · </span>
-              <a href="/park-city/snow-league" className="underline underline-offset-4">Plan a stay for The Snow League at Park City Mountain</a>
-              <span aria-hidden="true"> · </span>
-              <a href="/midway/january" className="underline underline-offset-4">Plan a January stay in Midway</a>
             </p>
           </div>
 
@@ -151,6 +147,14 @@ export default function PropertiesPage() {
           </div>
         </div>
       </section>
+
+      {seasonalItems.length > 0 && (
+        <section className="bg-[#F4EFEC] px-2 py-16 md:px-8 md:py-20 lg:px-10">
+          <div className="mx-auto max-w-[1440px]">
+            <SeasonalMiniCards items={seasonalItems} headingLevel="h2" columns={seasonalItems.length === 4 ? 2 : 3} placement="properties" />
+          </div>
+        </section>
+      )}
 
       <SenatorBand campaign="properties-page" />
       <CommunityCTA />

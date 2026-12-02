@@ -1,3 +1,5 @@
+import { SeasonalMiniCards } from "@/components/seasonal/SeasonalMiniCards";
+import { getVisibleSeasonalItems } from "@/lib/seasonal-items";
 import Image from "next/image";
 import { PlaceHubDetails } from "@/components/places/PlaceHubDetails";
 import { CommunityCTA } from "@/components/sections/CommunityCTA";
@@ -144,17 +146,11 @@ export function PlacePage({ place }: { place: Place }) {
         </div>
       </section>
 
-      <p className="mx-auto max-w-[1280px] px-5 pt-6 font-body text-[16px] text-[#4A6E57] md:px-8">
-        <a className="underline underline-offset-4" href={place.slug === "midway" ? "/midway/december" : "/park-city/christmas-new-year"}>
-          {place.slug === "midway" ? "Plan a December stay in Midway" : "Plan Christmas and New Year's at Park City Mountain"}
-        </a>
-      </p>
-
-      <p className="mx-auto max-w-[1280px] px-5 pt-6 font-body text-[16px] text-[#4A6E57] md:px-8">
-        <a className="underline underline-offset-4" href={place.slug === "midway" ? "/midway/january" : "/park-city/snow-league"}>
-          {place.slug === "midway" ? "Plan a January stay in Midway" : "Plan a stay for The Snow League at Park City Mountain"}
-        </a>
-      </p>
+      <div className="px-5 md:px-8 lg:px-12">
+        <div className="mx-auto max-w-[1280px]">
+          <SeasonalMiniCards items={getVisibleSeasonalItems(new Date()).filter(item => item.town === place.title)} headingLevel="h2" columns={2} placement="place" />
+        </div>
+      </div>
 
       <PlaceHubDetails place={place} />
 

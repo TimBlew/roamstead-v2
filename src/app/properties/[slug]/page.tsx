@@ -1,3 +1,5 @@
+import { SeasonalMiniCards } from "@/components/seasonal/SeasonalMiniCards";
+import { getVisibleSeasonalItems } from "@/lib/seasonal-items";
 import { canonical, socialImage } from "@/lib/site";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -12,6 +14,8 @@ import { propertyImageQuality } from "@/lib/property-image-quality";
 import { placeLinkLabel, placePathForLabel } from "@/data/places";
 import { getProperty, properties } from "@/data/properties";
 import { jsonLdString, vacationRentalJsonLd } from "@/lib/structured-data";
+
+export const revalidate = 3600;
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -305,20 +309,6 @@ export default async function PropertyPage({ params }: PageProps) {
               {location.paragraphs.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
-              {listingId && placePath ? (
-                <p className="pt-1 text-[#4A6E57]">
-                  <a href={placePath === "/midway" ? "/midway/december" : "/park-city/christmas-new-year"} className="underline underline-offset-4">
-                    {placePath === "/midway" ? "Plan a December stay in Midway" : "Plan Christmas and New Year's at Park City Mountain"}
-                  </a>
-                </p>
-              ) : null}
-              {slug === "lowell" || slug === "granary" ? (
-                <p className="pt-1 text-[#4A6E57]">
-                  <a href={slug === "lowell" ? "/park-city/snow-league" : "/midway/january"} className="underline underline-offset-4">
-                    {slug === "lowell" ? "Plan a stay for The Snow League at Park City Mountain" : "Plan a January stay in Midway"}
-                  </a>
-                </p>
-              ) : null}
               {placePath && placeLabel ? (
                 <p className="pt-1">
                   <a href={placePath} className="font-medium text-[#4A6E57] underline-offset-[3px] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57]">
@@ -327,6 +317,7 @@ export default async function PropertyPage({ params }: PageProps) {
                 </p>
               ) : null}
             </div>
+            <SeasonalMiniCards items={getVisibleSeasonalItems(new Date()).filter(item => item.homes.includes(slug)).slice(0, 2)} headingLevel="h3" columns={1} placement="property" />
           </div>
 
           <iframe
