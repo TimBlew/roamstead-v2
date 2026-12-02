@@ -304,7 +304,7 @@ assert.match(component, /placement="seasonal"/);
       assert.ok(item, path);
       assert.ok(card.includes(item.homes.map(seasonalHomeName).join(" · ")), `${page.path}: homes on ${path}`);
     }
-    if (page.path !== "/midway/january") assert.ok(!content.replaceAll("%2F", "/").includes("about/local-by-nature.jpg"));
+    if (page.path !== "/midway/january") assert.ok(!ownContent.replaceAll("%2F", "/").includes("about/local-by-nature.jpg"));
     if (page.path === "/park-city/snow-league") assert.equal((ownContent.match(/not affiliated/g) ?? []).length, 1);
 
   }

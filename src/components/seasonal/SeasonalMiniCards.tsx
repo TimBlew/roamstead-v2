@@ -20,7 +20,7 @@ export function SeasonalMiniCards({ items, heading = "More this winter", heading
         {items.map(item => (
           <SeasonalCardLink key={item.id} path={item.path} placement={placement} className={styles.card}>
             <div className={styles.photo}>
-              <Image src={placement === "seasonal" && item.id === "midway-january" ? "/images/granary/dining.jpg" : item.image} alt={placement === "seasonal" && item.id === "midway-january" ? "" : item.imageAlt} width={96} height={96} sizes="96px" className={styles.image} />
+              <Image src={item.image} alt={item.imageAlt} width={96} height={96} sizes="96px" className={styles.image} />
             </div>
             <div className={styles.content}>
               <p className={styles.label}>{item.whenLabel} · {item.town}</p>
