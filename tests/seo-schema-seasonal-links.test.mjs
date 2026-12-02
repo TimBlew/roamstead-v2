@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { seasonalItems } from "../src/data/seasonal-items.ts";
+import { getVisibleSeasonalItems } from "../src/lib/seasonal-items.ts";
 import { getProperty } from "../src/data/properties.ts";
 import { getPlace, placeMetadata } from "../src/data/places.ts";
 import { seasonalPages } from "../src/data/seasonal-pages.ts";
@@ -48,14 +50,11 @@ for (const page of Object.values(seasonalPages)) {
   assert.equal(seasonalMetadata(page).robots, undefined);
   assert.equal(placeMetadata(getPlace(page.townPath.slice(1))).robots, undefined);
   assert.ok(read("src/app/sitemap.ts").includes(`"${page.path}"`));
-  for (const source of ["src/app/properties/page.tsx", "src/app/properties/[slug]/page.tsx", "src/components/places/PlacePage.tsx"]) {
-    assert.ok(read(source).includes(`"${page.path}"`), `${source}: ${page.path}`);
-  }
 }
 assert.doesNotMatch(read("src/app/properties/[slug]/page.tsx"), /noindex|robots:/);
 assert.doesNotMatch(read("src/app/properties/page.tsx"), /noindex|robots:/);
 
-if (process.env.SEO_RENDERED_HTML === "1") {
+{
   const htmlFor = route => read(`.next/server/app${route}.html`);
   const assertIndexable = route => {
     const html = htmlFor(route);
@@ -66,22 +65,37 @@ if (process.env.SEO_RENDERED_HTML === "1") {
   assertIndexable("/properties");
   for (const page of Object.values(seasonalPages)) {
     assertIndexable(page.path);
-    const hub = assertIndexable(page.townPath);
-    for (const html of [hub, htmlFor("/properties"), ...page.slugs.map(slug => assertIndexable(`/properties/${slug}`))]) {
-      assert.ok(html.includes(`href="${page.path}"`), `missing link to ${page.path}`);
-    }
-  }
-  for (const slug of ["powder-room", "hygge-house"]) {
-    const html = htmlFor(`/properties/${slug}`);
-    for (const path of ["/park-city/snow-league", "/midway/january"]) {
-      assert.ok(!html.includes(`href="${path}"`));
-    }
+    assertIndexable(page.townPath);
   }
   for (const item of cases) {
-    const html = htmlFor(`/properties/${item[0]}`);
+    const html = assertIndexable(`/properties/${item[0]}`);
     const schemas = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(match => JSON.parse(match[1]));
     validateRental(schemas.find(schema => schema["@type"] === "VacationRental"), item);
     assert.ok(html.includes('href="#availability"'));
   }
 }
+
+const visible = getVisibleSeasonalItems(new Date());
+function assertSeasonalLinks(route, expected) {
+  const html = read(`.next/server/app${route}.html`);
+  const actual = seasonalItems.filter(item => html.includes(`href="${item.path}"`)).map(item => item.path).sort();
+  assert.deepEqual(actual, expected.map(item => item.path).sort(), route);
+}
+assertSeasonalLinks("/properties", visible);
+for (const slug of [...cases.map(item => item[0]), "senator"]) {
+  assertSeasonalLinks(`/properties/${slug}`, visible.filter(item => item.homes.includes(slug)).slice(0, 2));
+}
+for (const [route, town] of [["/midway", "Midway"], ["/park-city", "Park City"]]) {
+  assertSeasonalLinks(route, visible.filter(item => item.town === town));
+}
+const oldLabels = ["Plan a December stay in Midway", "Plan Christmas and New Year's at Park City Mountain", "Plan a stay for The Snow League at Park City Mountain", "Plan a January stay in Midway"];
+for (const root of ["src", ".next/server/app"]) {
+  for (const file of fs.readdirSync(root, { recursive: true })) {
+    const path = `${root}/${file}`;
+    if (!fs.statSync(path).isFile() || (root !== "src" && !file.endsWith(".html"))) continue;
+    const content = read(path).replaceAll("&#x27;", "'").replaceAll("&#39;", "'").replaceAll("&apos;", "'");
+    for (const label of oldLabels) assert.ok(!content.includes(label), `${path}: ${label}`);
+  }
+}
+
 console.log("PASS: all rental addresses/occupancies, Deer Valley copy, seasonal links and indexability");

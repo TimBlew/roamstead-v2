@@ -184,4 +184,6 @@ Production context supplied for November 24–December 1: 38 of 40 errors were m
 
 ## Seasonal cards
 
-`seasonal_card_click` fires on a homepage seasonal card click through `trackRoamsteadEvent`. Its only properties are `target_path` (the card's seasonal path) and `placement` (`home_featured` or `home_list`). Paths come directly from `src/data/seasonal-items.ts`. The existing sanitizer preserves custom properties, so no allowlist or suppression-gate change is needed. Internal traffic, DNT/GPC and webdriver retain their existing suppression behavior. Native link navigation is unchanged.
+`seasonal_card_click` fires on a seasonal card click through `trackRoamsteadEvent`. Its only properties are `target_path` (the card's seasonal path) and `placement` (`home_featured`, `home_list`, `properties`, `property`, or `place`). Paths come directly from `src/data/seasonal-items.ts`. The existing sanitizer preserves custom properties, so no allowlist or suppression-gate change is needed. Internal traffic, DNT/GPC and webdriver retain their existing suppression behavior. Native link navigation is unchanged.
+
+Mini cards use `properties` on the collection, `property` below a home’s Location block, and `place` on town pages. These routes revalidate every 3600 seconds so expired cards drop within the hour.
