@@ -1,0 +1,55 @@
+import { seasonalItems, type SeasonalItem } from "@/data/seasonal-items";
+
+export const SEASONAL_REVALIDATE_SECONDS = 3600;
+
+const denverFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Denver",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+export function denverDateKey(now: Date): string {
+  const parts = denverFormatter.formatToParts(now);
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find(p => p.type === type)!.value;
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
+export function isSeasonalItemVisible(item: SeasonalItem, now: Date): boolean {
+  return denverDateKey(now) <= item.showUntil;
+}
+
+export function getVisibleSeasonalItems(now: Date, items: readonly SeasonalItem[] = seasonalItems): SeasonalItem[] {
+  return items.filter(item => isSeasonalItemVisible(item, now))
+    .sort((a, b) => a.startDate.localeCompare(b.startDate) || a.id.localeCompare(b.id));
+}
+
+export function getSeasonalModule(now: Date, items: readonly SeasonalItem[] = seasonalItems): {
+  featured: SeasonalItem | null;
+  featuredIsUpcoming: boolean;
+  others: SeasonalItem[];
+} {
+  const visible = getVisibleSeasonalItems(now, items);
+  const today = denverDateKey(now);
+  const upcoming = visible.find(item => item.startDate > today);
+  const featured = upcoming ?? visible[0] ?? null;
+  return {
+    featured,
+    featuredIsUpcoming: upcoming !== undefined,
+    others: visible.filter(item => item !== featured).slice(0, 3),
+  };
+}
+
+export function getRelatedSeasonalItems({ now, town, slug, excludePath, limit = 3 }: {
+  now: Date;
+  town?: SeasonalItem["town"];
+  slug?: string;
+  excludePath?: string;
+  limit?: number;
+}): SeasonalItem[] {
+  const rank = (item: SeasonalItem) => slug && item.homes.includes(slug) ? 0 : item.town === town ? 1 : 2;
+  return getVisibleSeasonalItems(now)
+    .filter(item => item.path !== excludePath)
+    .sort((a, b) => rank(a) - rank(b))
+    .slice(0, Math.max(0, limit));
+}
