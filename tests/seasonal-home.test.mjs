@@ -26,7 +26,7 @@ function visit(node) {
 visit(tree);
 assert.match(source, /getSeasonalModule\(new Date\(\)\)/);
 assert.match(source, /if \(!featured\) return null/);
-assert.match(source, /getProperty\(slug\)/);
+assert.match(source, /item\.homes\.map\(seasonalHomeName\)/);
 assert.match(read("docs/booking-funnel-events.md"), /## Seasonal cards[\s\S]*seasonal_card_click/);
 assert.match(read("src/components/seasonal/SeasonalCardLink.tsx"), /trackRoamsteadEvent\("seasonal_card_click", \{ target_path: path, placement \}\)/);
 console.log("PASS: seasonal home tokens, copy, revalidation and event contract");

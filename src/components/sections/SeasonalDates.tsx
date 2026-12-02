@@ -1,8 +1,7 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
-import { getProperty } from "@/data/properties";
 import type { SeasonalItem } from "@/data/seasonal-items";
-import { getSeasonalModule } from "@/lib/seasonal-items";
+import { getSeasonalModule, seasonalHomeName } from "@/lib/seasonal-items";
 import { SeasonalCardLink } from "@/components/seasonal/SeasonalCardLink";
 import styles from "./SeasonalDates.module.css";
 
@@ -21,7 +20,7 @@ function Card({ item, featured = false, upcoming = false }: { item: SeasonalItem
         <p className={styles.when}>{item.whenLabel}<span className="rs-band-secondary">{item.town}</span></p>
         <h3>{item.title}</h3>
         <p className={`${styles.line} rs-band-body`}>{item.line}</p>
-        <p className={`${styles.fits} rs-band-secondary`}>Fits: <span>{item.homes.map(slug => getProperty(slug)?.hero.title).join(" · ")}</span></p>
+        <p className={`${styles.fits} rs-band-secondary`}>Fits: <span>{item.homes.map(seasonalHomeName).join(" · ")}</span></p>
         <div className={styles.action}><span className={styles.cta}>{item.ctaLabel}{" →"}</span></div>
       </div>
     </SeasonalCardLink>
