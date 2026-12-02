@@ -5,7 +5,11 @@ import { ValueStatement } from "@/components/sections/ValueStatement";
 import { ValueCards } from "@/components/sections/ValueCards";
 import { FeaturedHomes } from "@/components/sections/FeaturedHomes";
 import { SenatorBand } from '@/components/sections/SenatorBand';
+import { SeasonalDates } from "@/components/sections/SeasonalDates";
 import { CommunityCTA } from "@/components/sections/CommunityCTA";
+
+// SEASONAL_REVALIDATE_SECONDS; Next requires a literal route segment value.
+export const revalidate = 3600;
 
 export const metadata = {
   title: "Roamstead Collective | Wasatch Back stays in Midway & Park City",
@@ -22,13 +26,8 @@ export default function Home() {
       <ValueStatement />
       <ValueCards />
       <FeaturedHomes />
-      <div className="mx-auto max-w-[1180px] space-y-3 px-5 py-8 font-body text-[16px] leading-relaxed md:px-8">
-        <p><a href="/midway/december" className="text-[#4A6E57] underline underline-offset-4">Plan a December stay in Midway</a></p>
-        <p><a href="/park-city/christmas-new-year" className="text-[#4A6E57] underline underline-offset-4">Plan Christmas and New Year's at Park City Mountain</a></p>
-        <p><a href="/park-city/snow-league" className="text-[#4A6E57] underline underline-offset-4">Plan a stay for The Snow League at Park City Mountain</a></p>
-        <p><a href="/midway/january" className="text-[#4A6E57] underline underline-offset-4">Plan a January stay in Midway</a></p>
-      </div>
       <SenatorBand campaign='senator-band' />
+      <SeasonalDates />
       <CommunityCTA />
     </>
   );

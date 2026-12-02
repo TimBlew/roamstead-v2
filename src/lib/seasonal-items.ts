@@ -1,6 +1,11 @@
 import { seasonalItems, type SeasonalItem } from "@/data/seasonal-items";
+import { getProperty } from "@/data/properties";
 
 export const SEASONAL_REVALIDATE_SECONDS = 3600;
+
+export function seasonalHomeName(slug: string): string {
+  return getProperty(slug)?.hero.title.replace(/,\s*[^,]+$/, "") ?? slug;
+}
 
 const denverFormatter = new Intl.DateTimeFormat("en-CA", {
   timeZone: "America/Denver",

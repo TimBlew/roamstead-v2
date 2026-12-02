@@ -6,6 +6,8 @@ import { getPlace, placeMetadata } from "../src/data/places.ts";
 import { organizationJsonLd, lodgingBusinessJsonLd, vacationRentalJsonLd } from "../src/lib/structured-data.ts";
 import { canonical } from "../src/lib/site.ts";
 
+import { getVisibleSeasonalItems } from "../src/lib/seasonal-items.ts";
+
 const read = path => fs.readFileSync(path, "utf8");
 const origin = new URL(canonical("/")).origin;
 const noAddress = /streetAddress|695 East|30 South 700|Unit 104|1415 Lowell/i;
@@ -68,14 +70,21 @@ if (process.env.SEO_RENDERED_HTML === "1") {
   const home = read(".next/server/app/index.html");
   checkBusiness(schemas(home).find(schema => schema["@type"] === "LodgingBusiness"), "LodgingBusiness", "https://www.roamstead-co.com");
   assert.ok(home.includes(`alt="${alt}"`));
-  for (const [path, label] of [
-    ["/park-city/snow-league", "Plan a stay for The Snow League at Park City Mountain"],
-    ["/midway/january", "Plan a January stay in Midway"],
-    ["/midway/december", "Plan a December stay in Midway"],
-    ["/park-city/christmas-new-year", "Plan Christmas and New Year's at Park City Mountain"],
-  ]) {
-    assert.ok(home.includes(`href="${path}"`));
-    assert.ok(home.replaceAll("&#x27;", "'").includes(label));
+  for (const item of getVisibleSeasonalItems(new Date())) {
+    assert.ok(home.includes(`href="${item.path}"`));
+    assert.ok(home.replaceAll("&#x27;", "'").includes(item.title));
+  }
+  for (const label of ["Plan a December stay in Midway", "Plan Christmas and New Year's at Park City Mountain", "Plan a stay for The Snow League at Park City Mountain", "Plan a January stay in Midway"]) {
+    assert.ok(!home.replaceAll("&#x27;", "'").includes(label));
+  }
+  if (getVisibleSeasonalItems(new Date()).length) {
+    const moduleIndex = home.indexOf('aria-labelledby="seasonal-dates-heading"');
+    const sections = [...home.matchAll(/<section\b[^>]*>[\s\S]*?<\/section>/g)].map(match => match[0]);
+    const seasonalIndex = sections.findIndex(section => section.includes('aria-labelledby="seasonal-dates-heading"'));
+    assert.ok(seasonalIndex > 0);
+    assert.ok(sections[seasonalIndex - 1].includes('Stay at the Senator'));
+    assert.ok(sections[seasonalIndex + 1].includes('src="/roamstead-collective-logo.svg"'));
+    assert.ok(moduleIndex >= 0);
   }
   const sitemap = read(".next/server/app/sitemap.xml.body");
   assert.doesNotMatch(sitemap, /<loc>[^<]*\/book\/?<\/loc>/);

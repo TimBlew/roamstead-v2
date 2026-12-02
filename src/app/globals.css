@@ -35,6 +35,12 @@
   --space-8: 64px;
   --space-9: 72px;
   --space-10: 80px;
+  --space-12: 96px;
+
+  /* Green B: reusable textured bands; see docs/design-tokens.md. */
+  --rs-ink: #1F3125;
+  --rs-ink-gradient: radial-gradient(120% 140% at 12% 0%, #2C4636 0%, #1F3125 42%, #15221A 100%);
+  --rs-green-gradient: radial-gradient(120% 140% at 12% 0%, #4A6E57 0%, #41644F 50%, #365442 100%);
 
   --radius-1: 4px;
   --radius-2: 8px;
@@ -366,3 +372,16 @@ a {
 /* Private management view retains its own chrome; guest navigation stays unchanged elsewhere. */
 body:has(#admin-root) .site-nav, body:has(#admin-root) > footer, body:has(#admin-root) footer { display: none; }
 body:has(#admin-root) #main-content { padding-top: 0; }
+
+/* Green B band utilities. */
+.rs-ink-band, .rs-green-band { position: relative; isolation: isolate; background: var(--rs-ink-gradient); color: #E7ECE8; }
+.rs-ink-band::before, .rs-green-band::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .08; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+.rs-ink-band :is(h1,h2,h3,h4,h5,h6), .rs-green-band :is(h1,h2,h3,h4,h5,h6) { color: #FFFCFB; }
+.rs-ink-band .rs-eyebrow { color: #B6C5B9; }
+.rs-ink-band .rs-band-body { color: #DCE3DE; }
+.rs-ink-band .rs-band-secondary { color: #C9D3CB; }
+.rs-ink-band .rs-band-source { color: #B9C4BC; }
+.rs-green-band { background: var(--rs-green-gradient); }
+.rs-green-band::before { opacity: .07; }
+.rs-green-band, .rs-green-band * { color: #FFFCFB; }
+.rs-eyebrow { font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }

@@ -199,7 +199,7 @@ export default async function PropertyPage({ params }: PageProps) {
         <section id="availability" className="scroll-mt-[120px] bg-[#F4EFEC] px-4 pb-5 pt-5 md:px-6 md:py-11">
           <div className="mx-auto max-w-[620px]">
             <div className="mb-2.5 md:mb-4">
-              <p className="font-body text-[13px] font-medium uppercase leading-[18px] tracking-[0.08em] text-[#8F7E73]">
+              <p className="font-body text-[13px] font-medium uppercase leading-[18px] tracking-[0.08em] text-[#6D6057]">
                 Book direct
               </p>
               <h2
@@ -221,7 +221,7 @@ export default async function PropertyPage({ params }: PageProps) {
         <section className="bg-[#FFFCFB] px-3 pb-3 pt-4 sm:px-4 md:px-6 md:pb-8 md:pt-7">
           <div className="mx-auto max-w-[1280px]">
             <div className="mb-[20px] md:mb-[24px]">
-              <p className="font-body text-[13px] font-medium uppercase leading-[18px] tracking-[0.08em] text-[#8F7E73]">The stay</p>
+              <p className="font-body text-[13px] font-medium uppercase leading-[18px] tracking-[0.08em] text-[#6D6057]">The stay</p>
               <h2 className="mt-[12px] font-heading text-[32px] font-medium leading-[36px] tracking-[-1.28px] text-[#1F3125] md:text-[46px] md:leading-[50px] md:tracking-[-1.84px]" style={{ fontVariationSettings: '"opsz" 14, "wdth" 100' }}>Get a feel for the place.</h2>
             </div>
 
@@ -235,7 +235,7 @@ export default async function PropertyPage({ params }: PageProps) {
                     className={`flex items-center px-4 py-3.5 sm:px-5 sm:py-5 md:p-[40px] lg:px-[48px] lg:py-[44px] ${index % 2 === 1 ? "md:order-2" : ""}`}
                   >
                     <div className="w-full max-w-none md:max-w-[520px]">
-                      <p className="font-body text-[12px] font-medium uppercase leading-5 tracking-[0.08em] text-[#8F7E73]">
+                      <p className="font-body text-[12px] font-medium uppercase leading-5 tracking-[0.08em] text-[#6D6057]">
                         {story.eyebrow}
                       </p>
                       <h3
@@ -276,7 +276,7 @@ export default async function PropertyPage({ params }: PageProps) {
       <section className="bg-[#FFFCFB] px-4 pb-4 pt-5 md:px-6 md:py-16">
         <div className="mx-auto max-w-[1280px]">
           <div className="mb-2 md:mb-6">
-            <p className="font-body text-[13px] font-medium uppercase leading-[18px] tracking-[0.08em] text-[#8F7E73]">
+            <p className="font-body text-[13px] font-medium uppercase leading-[18px] tracking-[0.08em] text-[#6D6057]">
               Property details
             </p>
             <h2
@@ -298,7 +298,7 @@ export default async function PropertyPage({ params }: PageProps) {
       <section className="bg-[#FFFCFB] px-4 pb-6 pt-1 md:px-6 md:py-12">
         <div className="mx-auto grid max-w-[1180px] gap-3 md:gap-7 lg:grid-cols-[0.72fr_1.28fr] lg:items-start">
           <div>
-            <p className="font-body text-[13px] font-medium uppercase leading-[18px] tracking-[0.08em] text-[#8F7E73]">
+            <p className="font-body text-[13px] font-medium uppercase leading-[18px] tracking-[0.08em] text-[#6D6057]">
               Location
             </p>
             <div className="mt-1.5 space-y-2 font-body text-[16px] font-normal leading-[23px] tracking-[-0.36px] text-[#6D6057] md:mt-4 md:space-y-4 md:text-[18px] md:leading-7">

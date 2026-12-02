@@ -114,7 +114,7 @@ export default function PropertiesPage() {
                   </a>
 
                   <div className="flex min-w-0 flex-col px-4 pb-4 pt-3.5 md:justify-start md:px-0 md:pb-0 md:pt-3">
-                    <p className="font-body text-[12px] font-medium leading-4 tracking-[-0.24px] text-[#8F7E73] md:text-[14px] md:leading-[20px] md:tracking-[-0.1px]">
+                    <p className="font-body text-[12px] font-medium leading-4 tracking-[-0.24px] text-[#6D6057] md:text-[14px] md:leading-[20px] md:tracking-[-0.1px]">
                       {placePath ? (
                         <a href={placePath} className="underline-offset-2 hover:text-[#4A6E57] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57]">
                           {placePath === "/midway" ? "Midway, Utah vacation rentals" : property.hero.locationLabel.replace(", Utah", "")}

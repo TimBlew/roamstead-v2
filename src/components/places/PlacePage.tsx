@@ -29,7 +29,7 @@ function StayFeature({ stay, index }: { stay: PlaceStay; index: number }) {
     >
       <div className={`order-2 flex items-center px-5 py-6 sm:px-7 sm:py-8 md:p-10 lg:px-12 lg:py-12 ${reversed ? "md:order-2" : "md:order-1"}`}>
         <div className="w-full max-w-[520px]">
-          <p className="font-body text-[12px] font-medium uppercase leading-5 tracking-[0.08em] text-[#8F7E73] md:text-[13px]">
+          <p className="font-body text-[12px] font-medium uppercase leading-5 tracking-[0.08em] text-[#6D6057] md:text-[13px]">
             {property.hero.locationLabel}
           </p>
           <h3
@@ -161,7 +161,7 @@ export function PlacePage({ place }: { place: Place }) {
       <section id="stays" className="scroll-mt-[72px] bg-[#FFFCFB] px-4 pb-12 pt-10 md:px-8 md:pb-20 md:pt-14 lg:px-12">
         <div className="mx-auto max-w-[1280px]">
           <div className="mb-6 max-w-[640px] md:mb-8">
-            <p className="font-body text-[13px] font-medium uppercase leading-[18px] tracking-[0.08em] text-[#8F7E73]">The homes</p>
+            <p className="font-body text-[13px] font-medium uppercase leading-[18px] tracking-[0.08em] text-[#6D6057]">The homes</p>
             <h2
               className="mt-2 font-heading text-[32px] font-medium leading-[1.1] tracking-[-0.04em] text-[#1F3125] md:text-[46px]"
               style={headingStyle}
@@ -193,7 +193,7 @@ export function PlacePage({ place }: { place: Place }) {
             />
           </a>
           <div className="max-w-[520px]">
-            <p className="font-body text-[13px] font-medium uppercase leading-[18px] tracking-[0.08em] text-[#8F7E73]">Also in the collection</p>
+            <p className="font-body text-[13px] font-medium uppercase leading-[18px] tracking-[0.08em] text-[#6D6057]">Also in the collection</p>
             <h2
               className="mt-2 font-heading text-[36px] font-medium leading-[1.05] tracking-[-0.045em] text-[#1F3125] md:text-[52px]"
               style={headingStyle}
