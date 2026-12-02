@@ -1,9 +1,9 @@
 export type SeasonalLink = { label: string; href: string };
-export type SeasonalSlot = { time: string; title: string; body: string; place?: string; note?: string; source?: SeasonalLink; image?: string };
+export type SeasonalSlot = { time: string; title: string; body: string; place?: string; note?: string; source?: SeasonalLink; image?: string; panel?: { text: string; tone: 'sage' | 'sand' } };
 export type SeasonalLayout = {
   hero: { variant: 'collage' | 'inset' | 'split' | 'full'; label: string; dek: string; images: string[]; alt: string; caption?: string; primary: SeasonalLink; secondary?: SeasonalLink; facts?: { label: string; value: string }[] };
   signature: { variant: 'days' | 'timeline' | 'evening' | 'weekend'; id?: string; eyebrow?: string; heading: string; sub: string; groups: { label: string; slots: SeasonalSlot[] }[]; source?: { text: string; links: SeasonalLink[] } };
-  between?: { heading: string; items: { heading?: string; body: string }[]; image?: string };
+  between?: { heading: string; items: { heading?: string; body: string }[]; variant?: 'quote' };
   homes: { variant: 'pair' | 'lead' | 'compare'; heading: string; sub?: string; cards: { slug: string; label: string; fact: string; button: SeasonalLink; image: string }[] };
   faq: { question: string; answer: string }[];
   notice?: { text: string; showUntil: string; source: SeasonalLink };
@@ -29,7 +29,7 @@ export const seasonalLayouts: Record<string, SeasonalLayout> = {
       { heading: 'Evenings', body: 'The free après sets play outside Legacy Lodge. After that, the heated pool and hot tub in the building.' }
     ] },
     homes: { variant: 'pair', heading: 'Homes that fit this weekend', sub: 'Same building, two sizes. The buttons open each calendar with Thursday to Sunday already picked.', cards: [
-      { slug: 'lowell', label: 'Park City', image: '/images/lowell/exterior.jpg', fact: 'For a crew or two families. Steam shower and bathtub in the condo.', button: { label: 'Check Jan 21 – 24 at The Lowell', href: '/book/lowell' + snowDates } },
+      { slug: 'lowell', label: 'Park City', image: '/images/lowell/dining.jpg', fact: 'For a crew or two families. Steam shower and bathtub in the condo.', button: { label: 'Check Jan 21 – 24 at The Lowell', href: '/book/lowell' + snowDates } },
       { slug: 'powder-room', label: 'Park City', image: '/images/powder-room/bedroom.jpg', fact: 'For two, or a small family. Ski rental, tuning and storage on site through Park City Sport.', button: { label: 'Check Jan 21 – 24 at Powder Room', href: '/book/powder-room' + snowDates } }
     ] },
     faq: [{ question: 'Are these dates final?', answer: "They're the organizer's dates as of December 2, 2026. Check the official page before you travel." }, { question: 'Is the condo ski-in, ski-out?', answer: skiAnswer }]
@@ -40,22 +40,22 @@ export const seasonalLayouts: Record<string, SeasonalLayout> = {
       { label: 'Dec 18', slots: [{ time: '', title: 'Silver Sky Night', body: 'Live music, cocoa and fireworks after sunset.', place: 'Canyons Village' }] },
       { label: 'Dec 24', slots: [{ time: '', title: 'Christmas Eve torchlight', body: 'Torches down the mountain, with caroling, ice sculptures and fireworks.', place: 'Canyons Village' }] }
     ], source: { text: 'Park City Mountain dates from the Vail Resorts season release, Nov 25, 2026.', links: [{ label: 'Park City Mountain', href: 'https://news.vailresorts.com/park-city-mountain-kicks-off-its-2026-27-season-with-new-lifts-snowmaking-and-more' }] } },
-    between: { heading: 'Between the big nights', image: '/images/powder-room/pool.jpg', items: [{ body: 'Most of the holiday happens in the gaps. A slow morning, a few runs, the hot tub before dinner.' }, { body: "Canyons Village, where the torchlight and fireworks happen, is the resort's other base, so plan the trip across town on the busy nights." }] },
+    between: { heading: 'Between the big nights', variant: 'quote', items: [{ body: 'Most of the holiday happens in the gaps. A slow morning, a few runs, the hot tub before dinner.' }, { body: "Canyons Village, where the torchlight and fireworks happen, is the resort's other base, so plan the trip across town on the busy nights." }] },
     homes: { variant: 'lead', heading: 'Where to stay for the holidays', cards: [
       { slug: 'powder-room', label: 'Park City · for 2 to 4', image: '/images/powder-room/bedroom.jpg', fact: 'California King and a full/queen futon. Kitchenette, outdoor pool and hot tub, ski storage on site.', button: { label: 'Check holiday dates', href: '/book/powder-room' + holidayDates } },
-      { slug: 'lowell', label: 'Same building · need more room?', image: '/images/lowell/exterior.jpg', fact: 'Steam shower and bathtub', button: { label: 'Check holiday dates at The Lowell', href: '/book/lowell' + holidayDates } }
+      { slug: 'lowell', label: 'Same building · need more room?', image: '/images/lowell/dining.jpg', fact: 'Steam shower and bathtub', button: { label: 'Check holiday dates at The Lowell', href: '/book/lowell' + holidayDates } }
     ] }, faq: [{ question: 'Is it ski-in, ski-out?', answer: skiAnswer }]
   },
   midway: {
-    hero: { variant: 'collage', label: 'December', dek: 'A small Heber Valley town that does winter on its Town Square. Two of our homes are here, one for a couple and one for the whole group.', images: ['/images/granary/fireplace.jpg', '/images/hygge-house/backyard-sauna.jpg', '/images/granary/exterior.jpg'], alt: 'December in Midway, Utah', primary: { label: 'Check December dates', href: '#homes' } },
+    hero: { variant: 'collage', label: 'December', dek: 'A small Heber Valley town that does winter on its Town Square. Two of our homes are here, one for a couple and one for the whole group.', images: ['/images/granary/fireplace.jpg', '/images/hygge-house/kitchen.jpg', '/images/hygge-house/garage-gym.jpg'], alt: 'December in Midway, Utah', primary: { label: 'Check December dates', href: '#homes' } },
     signature: { variant: 'evening', heading: 'An evening in Midway', sub: 'How a December day tends to go when you stay in town.', groups: [{ label: '', slots: [
-      { time: '2 p.m.', title: 'Out to Soldier Hollow', body: "Nordic trails and tubing on the edge of town, when there's snow. Day passes and group lessons start December 12.", note: 'Snow-dependent.', source: soldierSource, image: '/images/about/local-by-nature.jpg' },
-      { time: '6 p.m.', title: 'Town Square', body: "Granary is a walk to Midway's restaurants." },
-      { time: '8 p.m.', title: 'Back by the fire', body: 'Gas fireplace at Granary. At Hygge House, the private sauna and the fire pit in the fenced yard.', image: '/images/granary/fireplace.jpg' }
+      { time: '2 p.m.', title: 'Out to Soldier Hollow', body: "Nordic trails and tubing on the edge of town, when there's snow. Day passes and group lessons start December 12.", note: 'Snow-dependent.', source: soldierSource, panel: { text: 'Soldier Hollow', tone: 'sage' } },
+      { time: '6 p.m.', title: 'Town Square', body: "Granary is a walk to Midway's restaurants.", panel: { text: 'Town Square', tone: 'sand' } },
+      { time: '8 p.m.', title: 'Back by the fire', body: 'Gas fireplace at Granary. At Hygge House, the private sauna and the fire pit in the fenced yard.', image: '/images/granary/dining.jpg' }
     ] }] },
     homes: { variant: 'compare', heading: 'Two homes, two sizes', sub: "Both are in Midway. Pick by who's coming.", cards: [
-      { slug: 'granary', label: 'For two to four', image: '/images/granary/fireplace.jpg', fact: 'Ground floor, gas fireplace, full kitchen with a Keurig, a dedicated workspace with fast Wi-Fi.', button: { label: 'Check December at Granary', href: '/book/granary' } },
-      { slug: 'hygge-house', label: 'For up to ten', image: '/images/hygge-house/backyard-sauna.jpg', fact: 'Private sauna, garage gym with ski storage, kitchen island that seats 8. Pets allowed.', button: { label: 'Check December at Hygge House', href: '/book/hygge-house' } }
+      { slug: 'granary', label: 'For two to four', image: '/images/granary/kitchen.jpg', fact: 'Ground floor, gas fireplace, full kitchen with a Keurig, a dedicated workspace with fast Wi-Fi.', button: { label: 'Check December at Granary', href: '/book/granary' } },
+      { slug: 'hygge-house', label: 'For up to ten', image: '/images/hygge-house/kitchen.jpg', fact: 'Private sauna, garage gym with ski storage, kitchen island that seats 8. Pets allowed.', button: { label: 'Check December at Hygge House', href: '/book/hygge-house' } }
     ] }, faq: []
   },
   midwayJanuary: {
@@ -65,7 +65,7 @@ export const seasonalLayouts: Record<string, SeasonalLayout> = {
       { label: 'Sat Jan 23', slots: [{ time: 'From 8 a.m.', title: 'Freestyle sprint', body: 'JNQ #1 Super Qualifier, junior Nordic heats.', place: 'Soldier Hollow Nordic Center' }, { time: '2 p.m.', title: 'Hockey outdoors', body: 'Game two, on the open-air rink.', place: 'Midway Ice Rink · Town Square' }] },
       { label: 'Sun Jan 24', slots: [{ time: 'Sunday', title: 'Classic individual start', body: 'Day two of the qualifier, wrapping up by 4 p.m.', place: 'Soldier Hollow Nordic Center' }] }
     ], source: { text: 'From the Park City Pioneers and Intermountain Division event pages, checked Dec 2, 2026. Dates can change.', links: [{ label: 'Park City Pioneers Midway Winter Classic announcement', href: 'https://www.parkcitypioneers.com/post/pioneers-set-to-host-2nd-annual-midway-winter-classic-game' }, { label: 'Intermountain Division JNQ #1 Super Qualifier page', href: 'https://www.intermountainxc.com/new-events/2027/1/23/jnq-1-uper-qualifier' }] } },
-    homes: { variant: 'lead', heading: 'Where to stay', cards: [{ slug: 'granary', label: 'Midway · for 2 to 4', image: '/images/granary/fireplace.jpg', fact: 'Gas fireplace, full kitchen, in-unit washer and dryer for the wet gear.', button: { label: 'Check Jan 22 – 24 at Granary', href: '/book/granary' + januaryDates } }] },
+    homes: { variant: 'lead', heading: 'Where to stay', cards: [{ slug: 'granary', label: 'Midway · for 2 to 4', image: '/images/granary/kitchen.jpg', fact: 'Gas fireplace, full kitchen, in-unit washer and dryer for the wet gear.', button: { label: 'Check Jan 22 – 24 at Granary', href: '/book/granary' + januaryDates } }] },
     faq: [{ question: 'Is Roamstead part of these events?', answer: "No. We're not affiliated with the Midway Winter Classic, Intermountain Division or Soldier Hollow." }]
   }
 };

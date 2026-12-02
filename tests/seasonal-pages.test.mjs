@@ -5,6 +5,8 @@ import { seasonalMetadata } from "../src/lib/seasonal-metadata.ts";
 import { seasonalPageJsonLd, parkCityCollectionJsonLd, jsonLdString } from "../src/lib/structured-data.ts";
 import { getPlace } from "../src/data/places.ts";
 import { getProperty } from "../src/data/properties.ts";
+import { seasonalItems } from "../src/data/seasonal-items.ts";
+import { seasonalHomeName } from "../src/lib/seasonal-items.ts";
 import { canonical } from "../src/lib/site.ts";
 
 const bannedNewCopy = /SuperTour|695 East|30 South 700|Unit 104|1415 Lowell|streetAddress|ski[- ]in|ski[- ]out|slopeside|open December nights|Dec(?:ember)?\s+\d|as of Nov|nights (?:may still be|are still) open|calmer|quieter December|close enough to Park City|1-night|2-night|\$\s*\d|discount|Sundance|Ice Castles|—/i;
@@ -281,8 +283,30 @@ assert.match(component, /placement="seasonal"/);
     }
     for (const item of page.layout.faq) { assert.ok(visible.includes(item.question)); assert.ok(visible.includes(item.answer)); }
     assert.ok(decoded.includes(`href="${page.townPath}"`));
-    // January never advertises Hygge House, including in related-card home lists.
-    if (page.path === "/midway/january") assert.doesNotMatch(decode(html.match(/<main[^>]*>([\s\S]*?)<\/main>/)[1]), /Hygge House/);
+    const content = main.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
+    const ownContent = content.split("More this winter")[0];
+    if (page.path === "/midway/january") assert.doesNotMatch(ownContent, /Hygge House/);
+    const forbiddenImages = ["granary/exterior.jpg", "hygge-house/backyard-sauna.jpg", "hygge-house/exterior.jpg", "lowell/exterior.jpg", "powder-room/exterior.jpg", "powder-room/pool.jpg", "hero-mountain-optimized.jpg", "about/four-season-living.jpg"];
+    for (const image of forbiddenImages) assert.ok(!content.replaceAll("%2F", "/").includes(image), `${page.path}: forbidden image ${image}`);
+    const sectionStack = [];
+    for (const match of content.matchAll(/<section\b[^>]*>|<\/section>/g)) {
+      if (!match[0].startsWith("</")) sectionStack.push(match.index + match[0].length);
+      else {
+        const body = content.slice(sectionStack.pop(), match.index);
+        assert.ok(body.replace(/<[^>]*>/g, "").trim() || /<(?:img|video|svg)\b/.test(body), `${page.path}: empty section`);
+      }
+    }
+    const related = content.slice(content.indexOf("More this winter"));
+    const cards = [...related.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
+    assert.equal(cards.length, 3, `${page.path}: three mini cards`);
+    for (const [, path, card] of cards) {
+      const item = seasonalItems.find(item => item.path === path);
+      assert.ok(item, path);
+      assert.ok(card.includes(item.homes.map(seasonalHomeName).join(" · ")), `${page.path}: homes on ${path}`);
+    }
+    if (page.path !== "/midway/january") assert.ok(!content.replaceAll("%2F", "/").includes("about/local-by-nature.jpg"));
+    if (page.path === "/park-city/snow-league") assert.equal((ownContent.match(/not affiliated/g) ?? []).length, 1);
+
   }
 }
 console.log("PASS: seasonal variants, date-prefilled links, omissions, Denver expiry and preserved SEO");
