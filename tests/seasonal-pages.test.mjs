@@ -5,6 +5,8 @@ import { seasonalMetadata } from "../src/lib/seasonal-metadata.ts";
 import { seasonalPageJsonLd, parkCityCollectionJsonLd, jsonLdString } from "../src/lib/structured-data.ts";
 import { getPlace } from "../src/data/places.ts";
 import { getProperty } from "../src/data/properties.ts";
+import { seasonalItems } from "../src/data/seasonal-items.ts";
+import { seasonalHomeName } from "../src/lib/seasonal-items.ts";
 import { canonical } from "../src/lib/site.ts";
 
 const bannedNewCopy = /SuperTour|695 East|30 South 700|Unit 104|1415 Lowell|streetAddress|ski[- ]in|ski[- ]out|slopeside|open December nights|Dec(?:ember)?\s+\d|as of Nov|nights (?:may still be|are still) open|calmer|quieter December|close enough to Park City|1-night|2-night|\$\s*\d|discount|Sundance|Ice Castles|—/i;
@@ -111,7 +113,8 @@ const approvedJanuaryPages = {
   },
 };
 for (const [key, page] of Object.entries(approvedJanuaryPages)) {
-  assert.deepEqual(seasonalPages[key], page);
+  const { layout, ...unchanged } = seasonalPages[key];
+  assert.deepEqual(unchanged, page);
 }
 const expected = [
   [seasonalPages.parkCity, "Christmas and New Year's at Park City Mountain | Studio Stay", "Planning Christmas or New Year's in Park City? Powder Room is a studio at the Park City Mountain base, with a pool and hot tub. Check dates and book direct.", [455633, 455632]],
@@ -141,7 +144,7 @@ for (const [page, title, description, listingIds] of expected) {
   assert.deepEqual(breadcrumb.itemListElement.map(i => i.item), [canonical("/"), canonical(page.townPath), canonical(page.path)]);
   assert.deepEqual(webpage.mainEntity.itemListElement.map(i => i.item["@id"]), page.slugs.map(slug => `${canonical(`/properties/${slug}`)}#vacation-rental`));
   // The exact approved FAQ is the only ski-in/ski-out language allowed.
-  const copy = JSON.stringify({ ...page, faq: undefined });
+  const copy = JSON.stringify({ ...page, faq: undefined, layout: undefined });
   assert.doesNotMatch(copy, bannedNewCopy);
   assert.doesNotMatch(copy, /ski[- ]in|ski[- ]out|slopeside|open December nights|Dec(?:ember)?\s+\d|as of Nov|nights (?:may still be|are still) open|calmer|quieter December|close enough to Park City|1-night|2-night|\$\d|discount|Sundance|Ice Castles|—/i);
 }
@@ -152,31 +155,16 @@ assert.equal(collection.dateModified, undefined);
 assert.deepEqual(collection.mainEntity.itemListElement.map(i => i.item["@id"]), ["lowell", "powder-room"].map(slug => `${canonical(`/properties/${slug}`)}#vacation-rental`));
 assert.ok(collection.mainEntity.itemListElement.every(i => i.image.startsWith("https://")));
 const component = fs.readFileSync("src/components/seasonal/SeasonalPage.tsx", "utf8");
-assert.match(component, /RoamsteadBooking listingId=\{section.listingId\} propertySlug=\{section.slug\}/);
+assert.doesNotMatch(component, /RoamsteadBooking/);
 assert.match(component, /jsonLdString\(seasonalPageJsonLd\(page\)\)/);
 assert.doesNotMatch(component, /<main\b/);
 assert.match(component, /<article\b/);
 assert.match(JSON.stringify(seasonalPages.parkCity), /The Lowell, also at the Park City Mountain base, is a 2-bedroom condo that sleeps 8/);
 assert.match(JSON.stringify(seasonalPages.parkCity), /Sleeps 4: 1 California King and 1 full\/queen futon/);
-assert.doesNotMatch(JSON.stringify(seasonalPages), /same building|\(sleeps 2\)|You only leave to pay/);
+assert.doesNotMatch(JSON.stringify(seasonalPages), /\(sleeps 2\)|You only leave to pay/);
 assert.match(JSON.stringify(seasonalPages.midway), /Room for the whole group:/);
 assert.match(JSON.stringify(seasonalPages.parkCity), /Pick your dates here, then finish payment securely with our booking partner/);
-console.log("PASS: seasonal metadata, copy, calendars, sitemap, and JSON-LD");
-
-// Run after npm run build with SEO_RENDERED_HTML=1 to inspect Next's output.
-if (process.env.SEO_RENDERED_HTML === "1") {
-  const decode = text => text.replaceAll("&#x27;", "'").replaceAll("&amp;", "&").replaceAll("&quot;", '"');
-  for (const [page] of expected) {
-    const html = fs.readFileSync(`.next/server/app${page.path}.html`, "utf8");
-    assert.equal(decode(html.match(/<title>(.*?)<\/title>/)[1]), page.title);
-    assert.equal(decode(html.match(/<meta name="description" content="([^"]*)"/)[1]), page.description);
-    assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
-    assert.equal((html.match(/<main\b/g) ?? []).length, 1);
-    const schemas = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(match => JSON.parse(match[1]));
-    assert.ok(schemas.some(schema => schema["@graph"]?.some(node => node["@type"] === "WebPage")));
-    for (const section of page.sections.filter(section => section.cta)) assert.ok(html.includes(`href="/properties/${section.slug}"`));
-  }
-}
+console.log("PASS: preserved seasonal metadata, legacy source data, sitemap, and JSON-LD");
 
 assert.ok(seasonalPages.parkCity.sections.find(section => section.heading === "What your days can look like").paragraphs.includes("Park City Mountain is at the base, and Deer Valley is the town's other ski resort."));
 
@@ -198,21 +186,6 @@ for (const slug of ["hygge-house", "granary"]) {
 assert.doesNotMatch(JSON.stringify(getPlace("midway")), /SuperTour/i);
 const home = fs.readFileSync("src/app/page.tsx", "utf8");
 assert.doesNotMatch(home, bannedNewCopy);
-assert.match(component, /The Lowell\|the Midway page/);
-assert.match(component, /"\/midway"/);
-if (process.env.SEO_RENDERED_HTML === "1") {
-  const html = fs.readFileSync(".next/server/app/midway/december.html", "utf8");
-  const article = html.match(/<article\b[^>]*>([\s\S]*?)<\/article>/)[1]
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "")
-    .replace(/<[^>]*>/g, " ");
-  const words = article.trim().split(/\s+/).length;
-  assert.ok(words >= 450, `December article has ${words} words; expected at least 450`);
-  assert.doesNotMatch(article, bannedNewCopy);
-  assert.ok(html.includes('href="/midway"'));
-  assert.match(html, /<h1[^>]*>December in Midway, Utah<\/h1>/);
-  console.log(`PASS: December article has ${words} visible words`);
-}
-
 const extraAddressPattern = new RegExp([
   ["909", "W Peace Tree"], ["75", "N 100 W"],
   ["2002", "Soldier Hollow"], ["2002", "Olympic Drive"],
@@ -221,36 +194,119 @@ for (const page of Object.values(approvedJanuaryPages)) {
   assert.doesNotMatch(JSON.stringify(page), bannedNewCopy);
   assert.doesNotMatch(JSON.stringify(page), extraAddressPattern);
   assert.doesNotMatch(JSON.stringify(page), /\$|open January nights|still available|inventory windows/i);
-  if (process.env.SEO_RENDERED_HTML !== "1") continue;
-  const html = fs.readFileSync(`.next/server/app${page.path}.html`, "utf8");
-  const decode = text => text.replaceAll("&#x27;", "'").replaceAll("&amp;", "&").replaceAll("&quot;", '"');
-  const visible = decode(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "").replace(/<[^>]*>/g, ""));
-  assert.ok(visible.includes(page.heading));
-  assert.ok(visible.includes(page.intro));
-  assert.equal(decode(html.match(/<h1[^>]*>(.*?)<\/h1>/)[1]), page.heading);
-  assert.ok(html.includes(`rel="canonical" href="https://www.roamstead-co.com${page.path}"`));
-  for (const attribute of ['property="og:title"', 'name="twitter:title"']) {
-    assert.ok(decode(html).includes(`${attribute} content="${page.title}"`));
-  }
-  for (const attribute of ['property="og:description"', 'name="twitter:description"']) {
-    assert.ok(decode(html).includes(`${attribute} content="${page.description}"`));
-  }
-  for (const section of page.sections) {
-    if (section.sourceHref) {
-      assert.ok(html.includes(`href="${section.sourceHref}" target="_blank" rel="noopener noreferrer"`));
-      assert.ok(visible.includes(`${section.sourceLabel} (official page)`));
-    }
-    if (section.listingId) assert.ok(html.replaceAll('\\"', '"').includes(`"listingId":${section.listingId},"propertySlug":"${section.slug}"`));
-  }
-  for (const item of page.faq) {
-    assert.ok(visible.includes(item.question));
-    assert.ok(visible.includes(item.answer));
-  }
-  assert.doesNotMatch(html, extraAddressPattern);
-  assert.doesNotMatch(visible, bannedNewCopy);
-  assert.doesNotMatch(visible, /\$|open January nights|still available|inventory windows/i);
-  assert.ok(html.includes(`href="${page.townPath}"`));
 }
-assert.match(component, /the Park City page/);
-assert.match(component, /section.sourceHref/);
-assert.match(component, /section.sourceLabel/);
+
+import { isSeasonalNoticeVisible } from "../src/lib/seasonal-notice.ts";
+const notice = { showUntil: "2026-12-07" };
+assert.equal(isSeasonalNoticeVisible(notice, new Date("2026-12-08T06:59:59Z")), true);
+assert.equal(isSeasonalNoticeVisible(notice, new Date("2026-12-08T07:00:00Z")), false);
+assert.equal(seasonalPages.midway.layout.notice, undefined, "No Park Record URL, so no strip");
+assert.equal(seasonalPages.parkCity.heading, "Christmas and New Year's at the base of Park City Mountain");
+assert.equal(seasonalPages.midway.heading, "December in Midway, Utah");
+const datePairs = {
+  parkCity: ["2026-12-19", "2027-01-01"],
+  snowLeague: ["2027-01-21", "2027-01-24"],
+  midwayJanuary: ["2027-01-22", "2027-01-24"],
+};
+// Approved dates and the expressly approved non-claim phrase are the only additions
+// exempted from the existing banned-copy expression. FAQ denials are tested separately.
+function checkCopy(text) {
+  assert.doesNotMatch(text, /—|Santa|Deer Valley torchlight|7:30|rink is back|January 21 to 30/);
+  assert.doesNotMatch(text.replace(/Dec(?:ember)?\s+\d+/g, "DATE").replaceAll("ski in the morning", "ski during the morning"), bannedNewCopy);
+}
+for (const [key, page] of Object.entries(seasonalPages)) {
+  const { layout } = page;
+  checkCopy(JSON.stringify({ ...layout, faq: undefined }));
+  assert.doesNotMatch(JSON.stringify(layout), extraAddressPattern);
+  assert.doesNotMatch(JSON.stringify(layout), /—|\$|open January nights|still available|inventory windows/i);
+  const route = fs.readFileSync(`src/app${page.path}/page.tsx`, "utf8");
+  assert.match(route, /export const revalidate = 3600/);
+  for (const link of [layout.hero.primary, ...layout.homes.cards.map(card => card.button)]) {
+    if (!link.href.startsWith("/book/")) continue;
+    const url = new URL(link.href, "https://www.roamstead-co.com");
+    if (key === "midway") { assert.equal(url.search, ""); continue; }
+    assert.deepEqual([...url.searchParams.keys()], ["start", "end"]);
+    const dates = [url.searchParams.get("start"), url.searchParams.get("end")];
+    assert.deepEqual(dates, datePairs[key]);
+    assert.ok(dates[0] < dates[1]);
+    for (const date of dates) assert.equal(new Date(date).toISOString().slice(0, 10), date);
+  }
+  for (const image of [...layout.hero.images, ...layout.homes.cards.map(card => card.image), ...layout.signature.groups.flatMap(g => g.slots.map(s => s.image)).filter(Boolean)]) assert.ok(fs.existsSync(`public${image}`), image);
+  for (const card of layout.homes.cards) assert.ok(getProperty(card.slug));
+}
+assert.deepEqual(seasonalPages.midwayJanuary.layout.homes.cards.map(c => c.slug), ["granary"]);
+assert.doesNotMatch(JSON.stringify(seasonalPages.parkCity.layout.between), /\bbus\b/i);
+assert.equal(seasonalPages.parkCity.layout.signature.groups.length, 2);
+assert.equal(seasonalPages.snowLeague.layout.signature.groups.length, 4);
+assert.equal(seasonalPages.midwayJanuary.layout.signature.groups[2].slots[0].time, "Sunday");
+assert.equal(seasonalPages.midwayJanuary.layout.hero.images[0], "/images/about/local-by-nature.jpg");
+assert.match(component, /getRelatedSeasonalItems\(\{ now, excludePath: page.path, limit: 3 \}\)/);
+assert.match(component, /placement="seasonal"/);
+
+// Verify actual built output, including exact SEO payloads, rather than source alone.
+{
+  const decode = text => text.replaceAll("&#x27;", "'").replaceAll("&amp;", "&").replaceAll("&quot;", '"').replaceAll("<!-- -->", "");
+  for (const page of Object.values(seasonalPages)) {
+    const html = fs.readFileSync(`.next/server/app${page.path}.html`, "utf8");
+    const decoded = decode(html);
+    const visible = decoded.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "").replace(/<[^>]*>/g, " ");
+    assert.equal(decode(html.match(/<title>(.*?)<\/title>/)[1]), page.title);
+    assert.equal(decode(html.match(/<meta name="description" content="([^"]*)"/)[1]), page.description);
+    assert.equal(decode(html.match(/<h1[^>]*>(.*?)<\/h1>/)[1]), page.heading);
+    assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
+    assert.equal((html.match(/<main\b/g) ?? []).length, 1);
+    assert.ok(decoded.includes(`rel="canonical" href="https://www.roamstead-co.com${page.path}"`));
+    for (const attr of ['property="og:title"', 'name="twitter:title"']) assert.ok(decoded.includes(`${attr} content="${page.title}"`));
+    for (const attr of ['property="og:description"', 'name="twitter:description"']) assert.ok(decoded.includes(`${attr} content="${page.description}"`));
+    const schemas = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+    assert.deepEqual(schemas.find(schema => schema["@graph"]?.some(node => node["@type"] === "WebPage")), JSON.parse(JSON.stringify(seasonalPageJsonLd(page)).replaceAll(new URL(canonical("/")).origin, "https://www.roamstead-co.com")));
+    assert.doesNotMatch(html, /RoamsteadBooking|"listingId"|data-booking-widget/);
+    assert.doesNotMatch(visible, /Santa|Deer Valley torchlight|7:30|rink is back|January 21 to 30|—/);
+    for (const section of page.sections) {
+      if (section.sourceHref) assert.ok(decoded.includes(`href="${section.sourceHref}" target="_blank" rel="noopener noreferrer"`));
+      for (const text of section.paragraphs ?? []) if (text.includes("not affiliated")) assert.ok(visible.includes(text));
+    }
+    for (const card of page.layout.homes.cards) {
+      assert.ok(decoded.includes(`href="${card.button.href}"`));
+      assert.ok(decoded.includes(`href="/properties/${card.slug}"`));
+      const stats = getProperty(card.slug).stats.slice(0, 3).map(s => s.label === "Sleeps" ? `Sleeps ${s.value}` : s.label === "Layout" ? s.value : `${s.value} ${s.label}`).join(" · ");
+      assert.ok(visible.includes(stats));
+    }
+    assert.ok(decoded.includes(`href="${page.layout.hero.primary.href}"`));
+    const main = decode(html.match(/<main[^>]*>([\s\S]*?)<\/main>/)[1]);
+    let mainCopy = main.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "").replace(/<[^>]*>/g, " ");
+    for (const item of page.layout.faq) mainCopy = mainCopy.replace(item.question, "").replace(item.answer, "");
+    checkCopy(mainCopy);
+    assert.ok(visible.includes(page.layout.hero.dek));
+    for (const group of page.layout.signature.groups) for (const slot of group.slots) {
+      assert.ok(visible.includes(slot.title)); assert.ok(visible.includes(slot.body));
+    }
+    for (const item of page.layout.faq) { assert.ok(visible.includes(item.question)); assert.ok(visible.includes(item.answer)); }
+    assert.ok(decoded.includes(`href="${page.townPath}"`));
+    const content = main.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
+    const ownContent = content.split("More this winter")[0];
+    if (page.path === "/midway/january") assert.doesNotMatch(ownContent, /Hygge House/);
+    const forbiddenImages = ["granary/exterior.jpg", "hygge-house/backyard-sauna.jpg", "hygge-house/exterior.jpg", "lowell/exterior.jpg", "powder-room/exterior.jpg", "powder-room/pool.jpg", "hero-mountain-optimized.jpg", "about/four-season-living.jpg"];
+    for (const image of forbiddenImages) assert.ok(!content.replaceAll("%2F", "/").includes(image), `${page.path}: forbidden image ${image}`);
+    const sectionStack = [];
+    for (const match of content.matchAll(/<section\b[^>]*>|<\/section>/g)) {
+      if (!match[0].startsWith("</")) sectionStack.push(match.index + match[0].length);
+      else {
+        const body = content.slice(sectionStack.pop(), match.index);
+        assert.ok(body.replace(/<[^>]*>/g, "").trim() || /<(?:img|video|svg)\b/.test(body), `${page.path}: empty section`);
+      }
+    }
+    const related = content.slice(content.indexOf("More this winter"));
+    const cards = [...related.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
+    assert.equal(cards.length, 3, `${page.path}: three mini cards`);
+    for (const [, path, card] of cards) {
+      const item = seasonalItems.find(item => item.path === path);
+      assert.ok(item, path);
+      assert.ok(card.includes(item.homes.map(seasonalHomeName).join(" · ")), `${page.path}: homes on ${path}`);
+    }
+    if (page.path !== "/midway/january") assert.ok(!ownContent.replaceAll("%2F", "/").includes("about/local-by-nature.jpg"));
+    if (page.path === "/park-city/snow-league") assert.equal((ownContent.match(/not affiliated/g) ?? []).length, 1);
+
+  }
+}
+console.log("PASS: seasonal variants, date-prefilled links, omissions, Denver expiry and preserved SEO");

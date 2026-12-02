@@ -45,3 +45,15 @@ test("January uses the winter photograph", () => {
   assert.equal(item.image, "/images/about/local-by-nature.jpg");
   assert.equal(item.imageAlt, "A photographer on a frosted stream below snowy peaks at dawn");
 });
+test("mini cards use each item's image and alt text in every placement", () => {
+  for (const placement of ["home_featured", "home_list", "properties", "property", "place", "seasonal"]) {
+    for (const item of seasonalItems) {
+      const html = renderToStaticMarkup(React.createElement(exports.SeasonalMiniCards, {
+        items: [item], headingLevel: "h2", columns: 3, placement,
+      }));
+      const image = html.match(/<img\b[^>]*>/)[0];
+      assert.ok(image.includes(`src="${item.image}"`), `${placement}: ${item.id} image`);
+      assert.ok(image.includes(`alt="${item.imageAlt}"`), `${placement}: ${item.id} alt`);
+    }
+  }
+});

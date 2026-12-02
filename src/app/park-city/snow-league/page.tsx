@@ -8,3 +8,5 @@ export const metadata = seasonalMetadata(page);
 export default function Page() {
   return <SeasonalPage page={page} />;
 }
+
+export const revalidate = 3600;
