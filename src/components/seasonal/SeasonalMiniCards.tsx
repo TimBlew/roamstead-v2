@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { getProperty } from "@/data/properties";
+import { seasonalHomeName } from "@/lib/seasonal-items";
 import type { SeasonalItem } from "@/data/seasonal-items";
 import { SeasonalCardLink, type SeasonalCardPlacement } from "./SeasonalCardLink";
 import styles from "./SeasonalMiniCards.module.css";
@@ -25,7 +25,7 @@ export function SeasonalMiniCards({ items, heading = "More this winter", heading
             <div className={styles.content}>
               <p className={styles.label}>{item.whenLabel} · {item.town}</p>
               <h3 className="font-heading">{item.title}</h3>
-              <p className={styles.homes}>{item.homes.map(slug => getProperty(slug)?.hero.title).join(" · ")}</p>
+              <p className={styles.homes}>{item.homes.map(slug => seasonalHomeName(slug)).join(" · ")}</p>
             </div>
           </SeasonalCardLink>
         ))}
