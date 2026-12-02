@@ -6,13 +6,21 @@ import { seasonalPages } from "../src/data/seasonal-pages.ts";
 import { getProperty } from "../src/data/properties.ts";
 import {
   denverDateKey, isSeasonalItemVisible, getVisibleSeasonalItems,
-  getSeasonalModule, getRelatedSeasonalItems, SEASONAL_REVALIDATE_SECONDS,
+  getSeasonalModule, getRelatedSeasonalItems, seasonalHomeName, SEASONAL_REVALIDATE_SECONDS,
 } from "../src/lib/seasonal-items.ts";
 
 const ids = items => items.map(item => item.id);
 const decemberIds = ["midway-december", "park-city-christmas"];
 const allIds = [...decemberIds, "park-city-snow-league", "midway-january"];
 const now = new Date("2026-12-02T12:00:00-07:00");
+
+test("seasonal home names omit town suffixes and fall back for missing homes", () => {
+  assert.equal(seasonalHomeName("lowell"), "The Lowell");
+  assert.equal(seasonalHomeName("powder-room"), "Powder Room");
+  assert.equal(seasonalHomeName("granary"), "Granary");
+  assert.equal(seasonalHomeName("hygge-house"), "Hygge House");
+  assert.equal(seasonalHomeName("unknown"), "unknown");
+});
 
 function strings(value) {
   if (typeof value === "string") return [value];
