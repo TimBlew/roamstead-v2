@@ -1,3 +1,4 @@
+import { SEASONAL_CONTENT_ENABLED } from "@/lib/feature-flags";
 import { seasonalItems, type SeasonalItem } from "@/data/seasonal-items";
 import { getProperty } from "@/data/properties";
 
@@ -25,6 +26,7 @@ export function isSeasonalItemVisible(item: SeasonalItem, now: Date): boolean {
 }
 
 export function getVisibleSeasonalItems(now: Date, items: readonly SeasonalItem[] = seasonalItems): SeasonalItem[] {
+  if (!SEASONAL_CONTENT_ENABLED) return [];
   return items.filter(item => isSeasonalItemVisible(item, now))
     .sort((a, b) => a.startDate.localeCompare(b.startDate) || a.id.localeCompare(b.id));
 }

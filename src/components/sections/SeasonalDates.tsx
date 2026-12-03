@@ -1,3 +1,4 @@
+import { SEASONAL_CONTENT_ENABLED } from "@/lib/feature-flags";
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import type { SeasonalItem } from "@/data/seasonal-items";
@@ -28,6 +29,7 @@ function Card({ item, featured = false, upcoming = false }: { item: SeasonalItem
 }
 
 export function SeasonalDates() {
+  if (!SEASONAL_CONTENT_ENABLED) return null;
   const { featured, featuredIsUpcoming, others } = getSeasonalModule(new Date());
   if (!featured) return null;
   return (

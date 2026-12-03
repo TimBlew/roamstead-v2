@@ -1,3 +1,4 @@
+import { SEASONAL_CONTENT_ENABLED } from "../src/lib/feature-flags.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
@@ -68,7 +69,7 @@ test("Denver date keys handle winter and daylight saving offsets", () => {
   assert.equal(denverDateKey(new Date("2026-07-01T06:00:00Z")), "2026-07-01");
 });
 
-test("December items expire only after the inclusive Denver end date", () => {
+test("December items expire only after the inclusive Denver end date", { skip: !SEASONAL_CONTENT_ENABLED && "Seasonal content is disabled by SEASONAL_CONTENT_ENABLED" }, () => {
   for (const timestamp of ["2026-12-31T23:30:00-07:00", "2027-01-01T06:00:00Z", "2026-12-31T23:59:59.999-07:00"]) {
     assert.deepEqual(ids(getVisibleSeasonalItems(new Date(timestamp))), allIds);
     for (const item of seasonalItems.filter(item => decemberIds.includes(item.id))) {
@@ -80,7 +81,7 @@ test("December items expire only after the inclusive Denver end date", () => {
   }
 });
 
-test("January expiry and empty module", () => {
+test("January expiry and empty module", { skip: !SEASONAL_CONTENT_ENABLED && "Seasonal content is disabled by SEASONAL_CONTENT_ENABLED" }, () => {
   assert.deepEqual(ids(getVisibleSeasonalItems(new Date("2027-01-24T23:59:59-07:00"))), ["midway-january"]);
   const expired = new Date("2027-01-25T00:00:00-07:00");
   assert.deepEqual(getVisibleSeasonalItems(expired), []);
@@ -90,7 +91,7 @@ test("January expiry and empty module", () => {
   assert.equal(SEASONAL_REVALIDATE_SECONDS, 3600);
 });
 
-test("module prefers the next strictly upcoming start, otherwise earliest visible", () => {
+test("module prefers the next strictly upcoming start, otherwise earliest visible", { skip: !SEASONAL_CONTENT_ENABLED && "Seasonal content is disabled by SEASONAL_CONTENT_ENABLED" }, () => {
   for (const [date, featured, upcoming, others] of [
     [now, "park-city-christmas", true, ["midway-december", "park-city-snow-league", "midway-january"]],
     [new Date("2026-12-20T12:00:00-07:00"), "park-city-snow-league", true, ["midway-december", "park-city-christmas", "midway-january"]],
@@ -103,7 +104,7 @@ test("module prefers the next strictly upcoming start, otherwise earliest visibl
   }
 });
 
-test("sorting uses start then id, accepts readonly input, and does not mutate it", () => {
+test("sorting uses start then id, accepts readonly input, and does not mutate it", { skip: !SEASONAL_CONTENT_ENABLED && "Seasonal content is disabled by SEASONAL_CONTENT_ENABLED" }, () => {
   const input = Object.freeze(seasonalItems.map(item => Object.freeze({ ...item, startDate: "2026-12-01" })));
   const before = ids(input);
   assert.deepEqual(ids(getVisibleSeasonalItems(now, input)), [...before].sort());
@@ -114,7 +115,7 @@ test("sorting uses start then id, accepts readonly input, and does not mutate it
   assert.equal(getSeasonalModule(now, many).others.length, 3);
 });
 
-test("related items prioritize home, then town, then date order with exclusion and limits", () => {
+test("related items prioritize home, then town, then date order with exclusion and limits", { skip: !SEASONAL_CONTENT_ENABLED && "Seasonal content is disabled by SEASONAL_CONTENT_ENABLED" }, () => {
   assert.deepEqual(ids(getRelatedSeasonalItems({ now, slug: "granary" })), ["midway-december", "midway-january", "park-city-christmas"]);
   assert.deepEqual(ids(getRelatedSeasonalItems({ now, town: "Park City", limit: 4 })), ["park-city-christmas", "park-city-snow-league", "midway-december", "midway-january"]);
   assert.deepEqual(ids(getRelatedSeasonalItems({ now, slug: "hygge-house", town: "Park City", limit: 4 })), ["midway-december", "park-city-christmas", "park-city-snow-league", "midway-january"]);

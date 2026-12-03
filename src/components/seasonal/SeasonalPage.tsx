@@ -1,3 +1,4 @@
+import { SEASONAL_CONTENT_ENABLED } from "@/lib/feature-flags";
 import type { SeasonalPageData } from '@/data/seasonal-pages';
 import { jsonLdString, seasonalPageJsonLd } from '@/lib/structured-data';
 import { getRelatedSeasonalItems } from '@/lib/seasonal-items';
@@ -11,6 +12,7 @@ import { SeasonalMiniCards } from './SeasonalMiniCards';
 import styles from './SeasonalPage.module.css';
 
 export function SeasonalPage({ page, now = new Date() }: { page: SeasonalPageData; now?: Date }) {
+  if (!SEASONAL_CONTENT_ENABLED) return null;
   const { layout } = page;
   const Hero = { collage: HeroCollage, inset: HeroInset, split: HeroSplit, full: HeroFull }[layout.hero.variant];
   const Signature = { days: DayColumns, timeline: HolidayTimeline, evening: EveningRhythm, weekend: WeekendItinerary }[layout.signature.variant];

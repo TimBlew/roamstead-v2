@@ -1,8 +1,10 @@
+import { SEASONAL_CONTENT_ENABLED } from "@/lib/feature-flags";
 import type { Metadata } from "next";
 import type { SeasonalPageData } from "@/data/seasonal-pages";
 import { canonical } from "@/lib/site";
 
 export function seasonalMetadata(page: SeasonalPageData): Metadata {
+  if (!SEASONAL_CONTENT_ENABLED) return {};
   const { title, description } = page;
   const images = [canonical(page.image)];
   return {

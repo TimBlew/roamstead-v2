@@ -1,3 +1,4 @@
+import { SEASONAL_CONTENT_ENABLED } from "../src/lib/feature-flags.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -16,6 +17,7 @@ const compiled = ts.transpileModule(source, { compilerOptions: { jsx: ts.JsxEmit
 const exports = {};
 runInNewContext(compiled, { exports, require: name => {
   if (name === "react/jsx-runtime") return require(name);
+  if (name === "@/lib/feature-flags") return { SEASONAL_CONTENT_ENABLED };
   if (name === "@/lib/seasonal-items") return { seasonalHomeName };
   if (name === "next/image") return { default: props => React.createElement("img", props) };
   if (name === "./SeasonalCardLink") return {
@@ -29,7 +31,7 @@ test("SeasonalMiniCards renders no markup or heading for an empty list", () => {
     items: [], headingLevel: "h2", columns: 3, placement: "properties",
   })), "");
 });
-test("mini card home lists omit town suffixes", () => {
+test("mini card home lists omit town suffixes", { skip: !SEASONAL_CONTENT_ENABLED && "Seasonal content is disabled by SEASONAL_CONTENT_ENABLED" }, () => {
   const html = renderToStaticMarkup(React.createElement(exports.SeasonalMiniCards, {
     items: seasonalItems, headingLevel: "h2", columns: 3, placement: "properties",
   }));
@@ -45,7 +47,7 @@ test("January uses the winter photograph", () => {
   assert.equal(item.image, "/images/about/local-by-nature.jpg");
   assert.equal(item.imageAlt, "A photographer on a frosted stream below snowy peaks at dawn");
 });
-test("mini cards use each item's image and alt text in every placement", () => {
+test("mini cards use each item's image and alt text in every placement", { skip: !SEASONAL_CONTENT_ENABLED && "Seasonal content is disabled by SEASONAL_CONTENT_ENABLED" }, () => {
   for (const placement of ["home_featured", "home_list", "properties", "property", "place", "seasonal"]) {
     for (const item of seasonalItems) {
       const html = renderToStaticMarkup(React.createElement(exports.SeasonalMiniCards, {
@@ -56,4 +58,10 @@ test("mini cards use each item's image and alt text in every placement", () => {
       assert.ok(image.includes(`alt="${item.imageAlt}"`), `${placement}: ${item.id} alt`);
     }
   }
+});
+
+test("disabled mini cards render nothing even with populated items", { skip: SEASONAL_CONTENT_ENABLED }, () => {
+  assert.equal(renderToStaticMarkup(React.createElement(exports.SeasonalMiniCards, {
+    items: seasonalItems, headingLevel: "h2", columns: 3, placement: "properties",
+  })), "");
 });

@@ -1,3 +1,5 @@
+import { SEASONAL_CONTENT_ENABLED } from "../src/lib/feature-flags.ts";
+import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { seasonalPages } from "../src/data/seasonal-pages.ts";
@@ -122,27 +124,29 @@ const expected = [
   ...Object.values(approvedJanuaryPages).map(page => [page, page.title, page.description, page.sections.filter(section => section.listingId).map(section => section.listingId)]),
 ];
 for (const [page, title, description, listingIds] of expected) {
-  const metadata = seasonalMetadata(page);
-  for (const meta of [metadata, metadata.openGraph, metadata.twitter]) {
-    assert.equal(meta.title, title);
-    assert.equal(meta.description, description);
-  }
-  assert.equal(metadata.alternates.canonical, canonical(page.path));
-  assert.equal(metadata.openGraph.url, canonical(page.path));
-  assert.deepEqual(metadata.openGraph.images, [canonical(page.image)]);
-  assert.deepEqual(metadata.twitter.images, [canonical(page.image)]);
-  assert.equal(metadata.twitter.card, "summary_large_image");
-  assert.ok(fs.readFileSync("src/app/sitemap.ts", "utf8").includes(`"${page.path}"`));
-  const route = fs.readFileSync(`src/app${page.path}/page.tsx`, "utf8");
-  assert.match(route, /seasonalMetadata\(page\)/);
-  assert.match(route, /<SeasonalPage page=\{page\}/);
-  assert.deepEqual(page.sections.filter(s => s.listingId).map(s => s.listingId), listingIds);
-  const schema = JSON.parse(jsonLdString(seasonalPageJsonLd(page)));
-  const [webpage, breadcrumb] = schema["@graph"];
-  assert.equal(webpage["@type"], "WebPage");
-  assert.equal(breadcrumb["@type"], "BreadcrumbList");
-  assert.deepEqual(breadcrumb.itemListElement.map(i => i.item), [canonical("/"), canonical(page.townPath), canonical(page.path)]);
-  assert.deepEqual(webpage.mainEntity.itemListElement.map(i => i.item["@id"]), page.slugs.map(slug => `${canonical(`/properties/${slug}`)}#vacation-rental`));
+  test(`enabled metadata: ${page.path}`, { skip: !SEASONAL_CONTENT_ENABLED && "Seasonal content is disabled by SEASONAL_CONTENT_ENABLED" }, () => {
+    const metadata = seasonalMetadata(page);
+    for (const meta of [metadata, metadata.openGraph, metadata.twitter]) {
+      assert.equal(meta.title, title);
+      assert.equal(meta.description, description);
+    }
+    assert.equal(metadata.alternates.canonical, canonical(page.path));
+    assert.equal(metadata.openGraph.url, canonical(page.path));
+    assert.deepEqual(metadata.openGraph.images, [canonical(page.image)]);
+    assert.deepEqual(metadata.twitter.images, [canonical(page.image)]);
+    assert.equal(metadata.twitter.card, "summary_large_image");
+    assert.ok(fs.readFileSync("src/app/sitemap.ts", "utf8").includes(`"${page.path}"`));
+    const route = fs.readFileSync(`src/app${page.path}/page.tsx`, "utf8");
+    assert.match(route, /seasonalMetadata\(page\)/);
+    assert.match(route, /<SeasonalPage page=\{page\}/);
+    assert.deepEqual(page.sections.filter(s => s.listingId).map(s => s.listingId), listingIds);
+    const schema = JSON.parse(jsonLdString(seasonalPageJsonLd(page)));
+    const [webpage, breadcrumb] = schema["@graph"];
+    assert.equal(webpage["@type"], "WebPage");
+    assert.equal(breadcrumb["@type"], "BreadcrumbList");
+    assert.deepEqual(breadcrumb.itemListElement.map(i => i.item), [canonical("/"), canonical(page.townPath), canonical(page.path)]);
+    assert.deepEqual(webpage.mainEntity.itemListElement.map(i => i.item["@id"]), page.slugs.map(slug => `${canonical(`/properties/${slug}`)}#vacation-rental`));
+  });
   // The exact approved FAQ is the only ski-in/ski-out language allowed.
   const copy = JSON.stringify({ ...page, faq: undefined, layout: undefined });
   assert.doesNotMatch(copy, bannedNewCopy);
@@ -244,7 +248,7 @@ assert.match(component, /getRelatedSeasonalItems\(\{ now, excludePath: page.path
 assert.match(component, /placement="seasonal"/);
 
 // Verify actual built output, including exact SEO payloads, rather than source alone.
-{
+test("enabled seasonal pages built HTML", { skip: !SEASONAL_CONTENT_ENABLED && "Seasonal content is disabled by SEASONAL_CONTENT_ENABLED" }, () => {
   const decode = text => text.replaceAll("&#x27;", "'").replaceAll("&amp;", "&").replaceAll("&quot;", '"').replaceAll("<!-- -->", "");
   for (const page of Object.values(seasonalPages)) {
     const html = fs.readFileSync(`.next/server/app${page.path}.html`, "utf8");
@@ -308,5 +312,5 @@ assert.match(component, /placement="seasonal"/);
     if (page.path === "/park-city/snow-league") assert.equal((ownContent.match(/not affiliated/g) ?? []).length, 1);
 
   }
-}
+});
 console.log("PASS: seasonal variants, date-prefilled links, omissions, Denver expiry and preserved SEO");

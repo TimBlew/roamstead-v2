@@ -1,3 +1,4 @@
+import { SEASONAL_CONTENT_ENABLED } from "@/lib/feature-flags";
 import type { Place } from "@/data/places";
 import { getProperty, type Property } from "@/data/properties";
 import { galleries } from "@/data/property-galleries";
@@ -163,6 +164,7 @@ function absoluteImage(src: string) {
 }
 
 export function seasonalPageJsonLd(page: { path: string; town: string; townPath: string; heading: string; description: string; slugs: string[]; image: string }) {
+  if (!SEASONAL_CONTENT_ENABLED) return null;
   return {
     "@context": "https://schema.org",
     "@graph": [

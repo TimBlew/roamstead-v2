@@ -1,3 +1,5 @@
+import { SEASONAL_CONTENT_ENABLED } from "../src/lib/feature-flags.ts";
+import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { seasonalItems } from "../src/data/seasonal-items.ts";
@@ -64,7 +66,7 @@ assert.doesNotMatch(read("src/app/properties/page.tsx"), /noindex|robots:/);
   };
   assertIndexable("/properties");
   for (const page of Object.values(seasonalPages)) {
-    assertIndexable(page.path);
+    test(`enabled seasonal indexability: ${page.path}`, { skip: !SEASONAL_CONTENT_ENABLED && "Seasonal content is disabled by SEASONAL_CONTENT_ENABLED" }, () => assertIndexable(page.path));
     assertIndexable(page.townPath);
   }
   for (const item of cases) {

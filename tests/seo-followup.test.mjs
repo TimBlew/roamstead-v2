@@ -1,3 +1,4 @@
+import { SEASONAL_CONTENT_ENABLED } from "../src/lib/feature-flags.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { spawnSync } from "node:child_process";
@@ -45,7 +46,7 @@ const sitemapResult = spawnSync(process.execPath, ["--import", "./tests/register
   'import sitemap from "./src/app/sitemap.ts"; console.log(JSON.stringify(sitemap().map(item => item.url)));'
 ], { encoding: "utf8", env: { ...process.env, ROAMSTEAD_SITE_URL: "https://www.roamstead-co.com", ROAMSTEAD_LAUNCH_APPROVED: "true" } });
 assert.equal(sitemapResult.status, 0, sitemapResult.stderr);
-const routes = ["/", "/properties", "/midway", "/park-city", ...slugs.map(slug => `/properties/${slug}`), "/midway/december", "/park-city/christmas-new-year", "/park-city/snow-league", "/midway/january"];
+const routes = ["/", "/properties", "/midway", "/park-city", ...slugs.map(slug => `/properties/${slug}`), ...(SEASONAL_CONTENT_ENABLED ? ["/midway/december", "/park-city/christmas-new-year", "/park-city/snow-league", "/midway/january"] : [])];
 assert.deepEqual(JSON.parse(sitemapResult.stdout).sort(), routes.map(route => new URL(route, "https://www.roamstead-co.com").href).sort());
 
 if (process.env.SEO_RENDERED_HTML === "1") {
