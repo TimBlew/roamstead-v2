@@ -78,9 +78,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 function DetailList({ heading, items }: { heading: string; items: string[] }) {
   return (
-    <div className="border-t border-[#D8CCC4] pt-2 md:pt-3">
+    <div className="border-t border-border-strong pt-2 md:pt-3">
       <h3
-        className="font-heading text-[26px] font-medium leading-[32px] tracking-[-1.04px] text-[#1F3125]"
+        className="font-heading text-[26px] font-medium leading-[32px] tracking-[-1.04px] text-brand-text"
         style={{ fontVariationSettings: '"opsz" 14, "wdth" 100' }}
       >
         {heading}
@@ -90,7 +90,7 @@ function DetailList({ heading, items }: { heading: string; items: string[] }) {
         {items.map((item) => (
           <li
             key={item}
-            className="flex min-h-[44px] items-center border-b border-[#E7DFDB] py-[8px] font-body text-[15px] font-normal leading-[22px] tracking-[-0.3px] text-[#4E433C] md:min-h-[48px] md:py-[8px]"
+            className="flex min-h-[44px] items-center border-b border-border-subtle py-[8px] font-body text-[15px] font-normal leading-[22px] tracking-[-0.3px] text-[#4E433C] md:min-h-[48px] md:py-[8px]"
           >
             {item}
           </li>
@@ -180,7 +180,7 @@ export default async function PropertyPage({ params }: PageProps) {
               <a
                 href={bookingHref}
                 {...(isSenator ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                className="group inline-flex h-[48px] w-full items-center justify-center gap-[8px] rounded-[8px] border border-white/70 bg-[#FFFCFB] px-[22px] font-body text-[14px] font-semibold leading-5 text-[#1F3125] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_4px_12px_rgba(0,0,0,0.12)] transition-[background-color,box-shadow] duration-200 hover:bg-white hover:shadow-[0_6px_17px_rgba(0,0,0,0.16)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:h-[50px] md:text-[15px]"
+                className="group inline-flex h-[48px] w-full items-center justify-center gap-[8px] rounded-[8px] border border-white/70 bg-bg-canvas px-[22px] font-body text-[14px] font-semibold leading-5 text-brand-text shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_4px_12px_rgba(0,0,0,0.12)] transition-[background-color,box-shadow] duration-200 hover:bg-white hover:shadow-[0_6px_17px_rgba(0,0,0,0.16)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:h-[50px] md:text-[15px]"
               >
                 Check dates
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-[17px] w-[17px] transition-transform group-hover:translate-x-[3px]"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
@@ -191,8 +191,8 @@ export default async function PropertyPage({ params }: PageProps) {
         </div>
       </section>
 
-      <section className="bg-[#FFFCFB] px-4 pb-2 pt-6 md:px-6 md:pb-1 md:pt-9">
-        <p className="mx-auto max-w-[1060px] font-body text-[16px] font-normal leading-6 tracking-[-0.32px] text-[#6D6057] md:text-[19px] md:leading-[1.65] md:tracking-[-0.4px]">
+      <section className="bg-bg-canvas px-4 pb-2 pt-6 md:px-6 md:pb-1 md:pt-9">
+        <p className="mx-auto max-w-[1060px] font-body text-[16px] font-normal leading-6 tracking-[-0.32px] text-text-secondary md:text-[19px] md:leading-[1.65] md:tracking-[-0.4px]">
           {property.intro}
         </p>
       </section>
@@ -200,21 +200,21 @@ export default async function PropertyPage({ params }: PageProps) {
       <PropertyGallery slug={slug} fallback={stories.map((story) => ({ src: story.image.src, alt: story.image.alt }))} />
 
       {listingId ? (
-        <section id="availability" className="scroll-mt-[120px] bg-[#F4EFEC] px-4 pb-5 pt-5 md:px-6 md:py-11">
+        <section id="availability" className="scroll-mt-[120px] bg-bg-surface px-4 pb-5 pt-5 md:px-6 md:py-11">
           <div className="mx-auto max-w-[620px]">
             <div className="mb-2.5 md:mb-4">
-              <p className="font-body text-[13px] font-medium uppercase leading-[18px] tracking-[0.08em] text-[#6D6057]">
+              <p className="font-body text-[13px] font-medium uppercase leading-[18px] tracking-[0.08em] text-text-secondary">
                 Book direct
               </p>
               <h2
-                className="mt-1 font-heading text-[32px] font-medium leading-[36px] tracking-[-1.28px] md:mt-1.5 text-[#1F3125] md:text-[46px] md:leading-[50px] md:tracking-[-1.84px]"
+                className="mt-1 font-heading text-[32px] font-medium leading-[36px] tracking-[-1.28px] md:mt-1.5 text-brand-text md:text-[46px] md:leading-[50px] md:tracking-[-1.84px]"
                 style={{ fontVariationSettings: '"opsz" 14, "wdth" 100' }}
               >
                 Find your dates
               </h2>
             </div>
 
-            <div className="rounded-[14px] border border-[#E1D7D1] bg-[#FFFCFB] px-3 pb-3 pt-3 shadow-[0_8px_24px_rgba(41,29,22,0.04)] sm:px-6 md:px-7 md:pb-6 md:pt-4">
+            <div className="rounded-[14px] border border-[#E1D7D1] bg-bg-canvas px-3 pb-3 pt-3 shadow-[0_8px_24px_rgba(41,29,22,0.04)] sm:px-6 md:px-7 md:pb-6 md:pt-4">
               <RoamsteadBooking listingId={listingId} propertySlug={slug} guide={guidedBooking} />
             </div>
           </div>
@@ -222,28 +222,28 @@ export default async function PropertyPage({ params }: PageProps) {
       ) : null}
 
       {stories.length > 0 ? (
-        <section className="bg-[#FFFCFB] px-3 pb-3 pt-4 sm:px-4 md:px-6 md:pb-8 md:pt-7">
+        <section className="bg-bg-canvas px-3 pb-3 pt-4 sm:px-4 md:px-6 md:pb-8 md:pt-7">
           <div className="mx-auto max-w-[1280px]">
             <div className="mb-[20px] md:mb-[24px]">
-              <p className="font-body text-[13px] font-medium uppercase leading-[18px] tracking-[0.08em] text-[#6D6057]">The stay</p>
-              <h2 className="mt-[12px] font-heading text-[32px] font-medium leading-[36px] tracking-[-1.28px] text-[#1F3125] md:text-[46px] md:leading-[50px] md:tracking-[-1.84px]" style={{ fontVariationSettings: '"opsz" 14, "wdth" 100' }}>Get a feel for the place.</h2>
+              <p className="font-body text-[13px] font-medium uppercase leading-[18px] tracking-[0.08em] text-text-secondary">The stay</p>
+              <h2 className="mt-[12px] font-heading text-[32px] font-medium leading-[36px] tracking-[-1.28px] text-brand-text md:text-[46px] md:leading-[50px] md:tracking-[-1.84px]" style={{ fontVariationSettings: '"opsz" 14, "wdth" 100' }}>Get a feel for the place.</h2>
             </div>
 
             <div className="space-y-[24px] md:space-y-[40px]">
               {stories.map((story, index) => (
                 <article
                   key={story.image.src}
-                  className="grid w-full overflow-hidden rounded-[18px] border border-[#E7DFDB] bg-[#FBF8F7] shadow-[0_14px_40px_rgba(41,29,22,0.045)] md:rounded-[24px] md:grid-cols-[0.92fr_1.08fr]"
+                  className="grid w-full overflow-hidden rounded-[18px] border border-border-subtle bg-bg-subtle shadow-[0_14px_40px_rgba(41,29,22,0.045)] md:rounded-[24px] md:grid-cols-[0.92fr_1.08fr]"
                 >
                   <div
                     className={`flex items-center px-4 py-3.5 sm:px-5 sm:py-5 md:p-[40px] lg:px-[48px] lg:py-[44px] ${index % 2 === 1 ? "md:order-2" : ""}`}
                   >
                     <div className="w-full max-w-none md:max-w-[520px]">
-                      <p className="font-body text-[12px] font-medium uppercase leading-5 tracking-[0.08em] text-[#6D6057]">
+                      <p className="font-body text-[12px] font-medium uppercase leading-5 tracking-[0.08em] text-text-secondary">
                         {story.eyebrow}
                       </p>
                       <h3
-                        className="mt-[10px] font-heading text-[27px] font-medium leading-[31px] tracking-[-1.2px] text-[#1F3125] md:text-[34px] md:leading-[38px] md:tracking-[-1.36px]"
+                        className="mt-[10px] font-heading text-[27px] font-medium leading-[31px] tracking-[-1.2px] text-brand-text md:text-[34px] md:leading-[38px] md:tracking-[-1.36px]"
                         style={{ fontVariationSettings: '"opsz" 14, "wdth" 100' }}
                       >
                         {story.title}
@@ -277,14 +277,14 @@ export default async function PropertyPage({ params }: PageProps) {
         </section>
       ) : null}
 
-      <section className="bg-[#FFFCFB] px-4 pb-4 pt-5 md:px-6 md:py-16">
+      <section className="bg-bg-canvas px-4 pb-4 pt-5 md:px-6 md:py-16">
         <div className="mx-auto max-w-[1280px]">
           <div className="mb-2 md:mb-6">
-            <p className="font-body text-[13px] font-medium uppercase leading-[18px] tracking-[0.08em] text-[#6D6057]">
+            <p className="font-body text-[13px] font-medium uppercase leading-[18px] tracking-[0.08em] text-text-secondary">
               Property details
             </p>
             <h2
-              className="mt-1.5 font-heading text-[31px] font-medium leading-[35px] tracking-[-1.44px] text-[#1F3125] md:text-[44px] md:leading-[48px] md:tracking-[-1.76px]"
+              className="mt-1.5 font-heading text-[31px] font-medium leading-[35px] tracking-[-1.44px] text-brand-text md:text-[44px] md:leading-[48px] md:tracking-[-1.76px]"
               style={{ fontVariationSettings: '"opsz" 14, "wdth" 100' }}
             >
               What to know before you stay
@@ -299,19 +299,19 @@ export default async function PropertyPage({ params }: PageProps) {
         </div>
       </section>
 
-      <section className="bg-[#FFFCFB] px-4 pb-6 pt-1 md:px-6 md:py-12">
+      <section className="bg-bg-canvas px-4 pb-6 pt-1 md:px-6 md:py-12">
         <div className="mx-auto grid max-w-[1180px] gap-3 md:gap-7 lg:grid-cols-[0.72fr_1.28fr] lg:items-start">
           <div>
-            <p className="font-body text-[13px] font-medium uppercase leading-[18px] tracking-[0.08em] text-[#6D6057]">
+            <p className="font-body text-[13px] font-medium uppercase leading-[18px] tracking-[0.08em] text-text-secondary">
               Location
             </p>
-            <div className="mt-1.5 space-y-2 font-body text-[16px] font-normal leading-[23px] tracking-[-0.36px] text-[#6D6057] md:mt-4 md:space-y-4 md:text-[18px] md:leading-7">
+            <div className="mt-1.5 space-y-2 font-body text-[16px] font-normal leading-[23px] tracking-[-0.36px] text-text-secondary md:mt-4 md:space-y-4 md:text-[18px] md:leading-7">
               {location.paragraphs.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
               {placePath && placeLabel ? (
                 <p className="pt-1">
-                  <a href={placePath} className="font-medium text-[#4A6E57] underline-offset-[3px] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57]">
+                  <a href={placePath} className="font-medium text-brand-default underline-offset-[3px] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57]">
                     {placeLabel}
                   </a>
                 </p>

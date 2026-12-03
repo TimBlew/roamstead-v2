@@ -51,9 +51,9 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
       </a>
 
       <div className="mt-3 flex w-full flex-1 flex-col items-start md:mt-4">
-        <p className="font-body text-[13px] font-medium leading-5 text-[#82766F] md:text-[14px]">
+        <p className="font-body text-[13px] font-medium leading-5 text-text-secondary md:text-[14px]">
           {locationHref ? (
-            <a href={locationHref} className="underline-offset-2 hover:text-[#4A6E57] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57]">
+            <a href={locationHref} className="inline-flex min-h-[24px] items-center underline-offset-2 hover:text-brand-default hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57]">
               {location.replace(", Utah", "")}
             </a>
           ) : (
@@ -61,25 +61,25 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
           )}
         </p>
         <h3
-          className="mt-0.5 font-heading text-[27px] font-medium leading-[1.12] tracking-[-1.1px] text-[#1F3125] md:text-[36px] md:tracking-[-1.3px]"
+          className="mt-0.5 font-heading text-[27px] font-medium leading-[1.12] tracking-[-1.1px] text-brand-text md:text-[36px] md:tracking-[-1.3px]"
           style={{ fontVariationSettings: '"opsz" 14, "wdth" 100' }}
         >
-          <a href={detailHref || href} className="transition-colors group-hover:text-[#4A6E57] hover:text-[#4A6E57] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57]">{name}</a>
+          <a href={detailHref || href} className="transition-colors group-hover:text-brand-default hover:text-brand-default focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57]">{name}</a>
         </h3>
         {hook ? (
-          <p className="mt-1.5 min-h-[40px] font-body text-[14px] leading-[1.4] text-[#6D6057] md:min-h-0 md:text-[16px]">
+          <p className="mt-1.5 min-h-[40px] font-body text-[14px] leading-[1.4] text-text-secondary md:min-h-0 md:text-[16px]">
             {hook}
           </p>
         ) : null}
-        <p className="mb-[20px] mt-2 font-body text-[13px] leading-5 text-[#6D6057] md:mb-0 md:mt-3 md:text-[14px]">
+        <p className="mb-[20px] mt-2 font-body text-[13px] leading-5 text-text-secondary md:mb-0 md:mt-3 md:text-[14px]">
           {featureHighlight ?? facts}
         </p>
         <a
           href={href}
-          className="group/cta mb-[2px] ml-[12px] mt-auto inline-flex h-[44px] w-[220px] max-w-[calc(100%-12px)] items-center justify-center gap-[10px] whitespace-nowrap rounded-[8px] border border-[#D8CCC4] bg-[#FFFCFB] px-[20px] font-body text-[14px] font-semibold text-[#253329] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_2px_5px_rgba(9,22,16,0.06),0_8px_20px_rgba(9,22,16,0.09)] transition-[transform,box-shadow,background-color,border-color] duration-300 hover:-translate-y-[2px] hover:border-[#B6C5B9] hover:bg-white hover:shadow-[inset_0_1px_0_rgba(255,255,255,1),0_5px_12px_rgba(9,22,16,0.09),0_12px_26px_rgba(9,22,16,0.14)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57] active:translate-y-0 md:mb-0 md:ml-0 md:mt-4 md:max-w-full"
+          className="group/cta mb-[2px] ml-[12px] mt-auto inline-flex h-[44px] w-[220px] max-w-[calc(100%-12px)] items-center justify-center gap-[10px] whitespace-nowrap rounded-[8px] border border-border-strong bg-bg-canvas px-[20px] font-body text-[14px] font-semibold text-[#253329] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_2px_5px_rgba(9,22,16,0.06),0_8px_20px_rgba(9,22,16,0.09)] transition-[transform,box-shadow,background-color,border-color] duration-300 hover:-translate-y-[2px] hover:border-[#B6C5B9] hover:bg-white hover:shadow-[inset_0_1px_0_rgba(255,255,255,1),0_5px_12px_rgba(9,22,16,0.09),0_12px_26px_rgba(9,22,16,0.14)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57] active:translate-y-0 md:mb-0 md:ml-0 md:mt-4 md:max-w-full"
         >
           <span>Check dates</span>
-          <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-[16px] w-[16px] shrink-0 text-[#4A6E57] transition-transform duration-300 group-hover/cta:translate-x-[3px]">
+          <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-[16px] w-[16px] shrink-0 text-brand-default transition-transform duration-300 group-hover/cta:translate-x-[3px]">
             <path d="M3.5 10h12m-5-5 5 5-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </a>

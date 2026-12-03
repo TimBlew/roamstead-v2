@@ -1,4 +1,5 @@
 import { jsonLdString, organizationJsonLd } from "@/lib/structured-data";
+import { seasonalBootScript, seasonalHeroStyles } from "@/lib/seasonal-theme";
 import type { Metadata } from "next";
 import { PublicAnalytics } from "@/components/analytics/PublicAnalytics";
 import "./globals.css";
@@ -21,8 +22,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="base">
+    <html lang="en" data-theme="base" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: seasonalBootScript }} />
+        <style dangerouslySetInnerHTML={{ __html: seasonalHeroStyles }} />
         <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" sizes="any" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

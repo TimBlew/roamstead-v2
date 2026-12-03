@@ -1,5 +1,6 @@
 import React from "react";
 import Image from "next/image";
+import { SeasonalBackdrop } from "@/components/seasonal/SeasonalBackdrop";
 
 interface HeroProps {
   backgroundImage: string;
@@ -11,6 +12,7 @@ interface HeroProps {
   ctaText: string;
   ctaHref: string;
   mobileSupplement?: string;
+  seasonal?: boolean;
 }
 
 export const Hero: React.FC<HeroProps> = ({
@@ -22,10 +24,11 @@ export const Hero: React.FC<HeroProps> = ({
   descriptionLines,
   ctaText,
   ctaHref,
+  seasonal = false,
 }) => {
   return (
     <section className="relative flex min-h-[400px] w-full items-start justify-center overflow-hidden px-5 text-center md:h-[752px] md:px-6">
-      <Image
+      {seasonal ? <SeasonalBackdrop /> : <Image
         src={backgroundImage}
         alt={alt}
         fill
@@ -33,7 +36,7 @@ export const Hero: React.FC<HeroProps> = ({
         fetchPriority="high"
         sizes="100vw"
         className="object-cover object-center scale-[1.12] translate-y-[22px] md:scale-100 md:translate-y-0"
-      />
+      />}
       <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/24 to-black/12 md:from-black/60 md:via-black/20 md:to-transparent" />
       <div className="absolute inset-x-0 top-[24%] h-[58%] bg-[radial-gradient(ellipse_at_center,rgba(12,22,18,0.39)_0%,rgba(12,22,18,0.15)_48%,transparent_78%)] md:hidden" />
 
@@ -51,7 +54,7 @@ export const Hero: React.FC<HeroProps> = ({
 
         <a
           href={ctaHref}
-          className="mt-[48px] inline-flex h-[48px] min-w-[154px] items-center justify-center rounded-[8px] border border-white/80 bg-[#FFFCFB] px-[28px] font-body text-[15px] font-semibold leading-none tracking-[-0.25px] text-[#253329] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_2px_5px_rgba(9,22,16,0.12),0_12px_30px_rgba(9,22,16,0.24)] transition-[transform,box-shadow,background-color] duration-300 hover:-translate-y-[2px] hover:bg-white hover:shadow-[inset_0_1px_0_rgba(255,255,255,1),0_5px_12px_rgba(9,22,16,0.15),0_16px_34px_rgba(9,22,16,0.28)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:translate-y-0 md:mt-8 md:h-[52px] md:min-w-[176px] md:px-[30px] md:text-[16px]"
+          className="mt-[48px] inline-flex h-[48px] min-w-[154px] items-center justify-center rounded-[8px] border border-white/80 bg-bg-canvas px-[28px] font-body text-[15px] font-semibold leading-none tracking-[-0.25px] text-[#253329] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_2px_5px_rgba(9,22,16,0.12),0_12px_30px_rgba(9,22,16,0.24)] transition-[transform,box-shadow,background-color] duration-300 hover:-translate-y-[2px] hover:bg-white hover:shadow-[inset_0_1px_0_rgba(255,255,255,1),0_5px_12px_rgba(9,22,16,0.15),0_16px_34px_rgba(9,22,16,0.28)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:translate-y-0 md:mt-8 md:h-[52px] md:min-w-[176px] md:px-[30px] md:text-[16px]"
         >
           {ctaText}
         </a>

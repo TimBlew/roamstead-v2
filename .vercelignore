@@ -1,2 +1,6 @@
-studio-roamstead-site/
-studio-roamstead-site/**
+node_modules
+.git
+.next
+.env*
+*.log
+# Do not exclude public/images/seasons: CLI previews include the private bundle.

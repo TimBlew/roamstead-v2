@@ -98,15 +98,6 @@
   --color-button-secondary-hover: #eee7e3;
 }
 
-[data-theme="winter"] {
-  --color-brand-subtle: #eaf2f9;
-  --color-brand-default: #3d5a75;
-  --color-brand-hover: #2f4b65;
-  --color-brand-active: #4b6984;
-  --color-brand-text: #172735;
-  --color-bg-second-surface: #1b3d54;
-}
-
 @media (max-width: 1024px) {
   :root {
     --text-display: 64px;
@@ -385,3 +376,65 @@ body:has(#admin-root) #main-content { padding-top: 0; }
 .rs-green-band::before { opacity: .07; }
 .rs-green-band, .rs-green-band * { color: #FFFCFB; }
 .rs-eyebrow { font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+
+/* Seasonal preview: reuses established Green B and warm-neutral colors. Original
+   four-theme brand packages remain a creative acceptance dependency. */
+:root {
+  --season-nav-bg: var(--color-bg-surface);
+  --season-nav-text: #1F3125;
+  --season-nav-border: #D8CCC4;
+  --season-selected-bg: #4A6E57;
+  --season-selected-text: #FFFCFB;
+}
+html[data-season="winter"] {
+  --color-bg-canvas: #FFFCFB;
+  --color-bg-subtle: #F4EFEC;
+  --color-bg-surface: #E7ECE8;
+  --color-bg-second-surface: #1F3125;
+  --color-border-subtle: #C9D3CB;
+  --color-border-default: #B6C5B9;
+  --color-border-strong: #9BB1A1;
+  --season-nav-bg: #1F3125;
+  --season-nav-text: #FFFCFB;
+  --season-nav-border: #9BB1A1;
+  --season-selected-bg: #FFFCFB;
+  --season-selected-text: #1F3125;
+}
+.site-nav { background: var(--season-nav-bg); border-color: var(--season-nav-border); }
+.site-nav__inner { grid-template-columns: minmax(0,1fr) auto auto; gap: 8px; }
+.site-nav__action--properties { display: none; }
+.site-nav__desktop-links { display: flex; }
+.site-nav__desktop-links a { color: var(--season-nav-text); font-size: 13px; padding: 0 8px; min-height: 44px; display: flex; align-items: center; }
+.site-nav__desktop-links a:hover { background: transparent; text-decoration: underline; }
+.site-nav__action--book { height: 44px; padding: 0 12px; }
+.site-nav__logo--winter { display: none; }
+html[data-season="winter"] .site-nav__logo--summer { display: none; }
+html[data-season="winter"] .site-nav__logo--winter { display: block; }
+.site-nav__action:focus-visible, .site-nav__desktop-links a:focus-visible, .site-nav__brand:focus-visible { outline: 2px solid var(--season-nav-text); outline-offset: 2px; }
+.season-selector { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--season-nav-border); border-radius: 28px; color: var(--season-nav-text); }
+.season-selector button { display: inline-flex; gap: 6px; justify-content: center; align-items: center; min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 24px; font-size: 13px; font-weight: 500; transition: background-color .25s, color .25s; }
+.season-selector svg { width: 17px; height: 17px; flex-shrink: 0; }
+.season-selector button:focus-visible { outline: 2px solid var(--season-nav-text); outline-offset: 4px; }
+html:not([data-season="winter"]) .season-selector [data-mode="summer"], html[data-season="winter"] .season-selector [data-mode="winter"] { background: var(--season-selected-bg); color: var(--season-selected-text); }
+.seasonal-backdrop { position: absolute; inset: 0; background-image: var(--season-hero); background-size: cover; background-position: center; view-transition-name: seasonal-landscape; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(seasonal-landscape), ::view-transition-new(seasonal-landscape) { animation-duration: 480ms; }
+html[data-season] :is(body, section, article, footer, .site-nav) { transition: background-color 350ms ease, border-color 350ms ease, color 350ms ease; }
+@media (max-width: 639px) {
+  .site-nav { height: 100px; }
+  #main-content { padding-top: 100px; }
+  .site-nav__inner { grid-template-columns: 1fr auto auto; grid-template-rows: 50px 50px; padding: 0 16px; gap: 0 12px; }
+  .site-nav__brand { grid-column: 1; grid-row: 1; }
+  .site-nav__desktop-links { grid-column: 2; grid-row: 1; }
+  .site-nav__action--book { grid-column: 3; grid-row: 1; }
+  .season-selector { grid-column: 1 / -1; grid-row: 2; justify-self: center; border: 0; padding: 0; gap: 4px; }
+  .season-selector button { min-height: 44px; padding: 0 20px; }
+}
+@media (min-width: 640px) {
+  .season-selector { padding: 0; border: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  html[data-season] *, html[data-season] *::before, html[data-season] *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

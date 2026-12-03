@@ -25,7 +25,7 @@ export const ValueCards: React.FC = () => {
   ];
 
   return (
-    <section className="bg-[#FFFCFB] px-4 pb-0 md:px-6 md:pb-0">
+    <section className="bg-bg-canvas px-4 pb-0 md:px-6 md:pb-0">
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-3 md:grid md:grid-cols-3 md:items-stretch md:gap-4">
         {values.map((value) => (
           <ValueCard key={value.title} {...value} />

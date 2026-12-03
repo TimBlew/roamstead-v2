@@ -1,19 +1,19 @@
 .property { margin-top: 32px; }
 .place { margin-top: 48px; }
-.heading { font-size: 32px; line-height: 36px; font-weight: 500; letter-spacing: -1px; color: #1F3125; }
+.heading { font-size: 32px; line-height: 36px; font-weight: 500; letter-spacing: -1px; color: var(--color-brand-text); }
 .property .heading { font-size: 24px; line-height: 28px; }
 .grid { display: grid; gap: 24px; margin-top: 32px; }
 .columns1 { grid-template-columns: minmax(0, 1fr); }
 .columns2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .columns3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.card { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: center; border: 1px solid #E3D9D2; border-radius: 16px; padding: 8px; background: #fff; min-height: 112px; }
+.card { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: center; border: 1px solid var(--color-border-default); border-radius: 16px; padding: 8px; background: #fff; min-height: 112px; }
 .card:hover { border-color: #B6C5B9; }
-.card:focus-visible { outline: 2px solid #4A6E57; outline-offset: 2px; }
+.card:focus-visible { outline: 2px solid var(--color-brand-default); outline-offset: 2px; }
 .photo { width: 96px; height: 96px; border-radius: 10px; overflow: hidden; }
 .image { width: 96px; height: 96px; object-fit: cover; }
-.label { font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #4A6E57; }
-.content h3 { font-size: 19px; line-height: 22px; font-weight: 500; letter-spacing: -.4px; margin-top: 4px; color: #1F3125; }
-.homes { font-size: 13px; line-height: 20px; color: #6D6057; margin-top: 4px; }
+.label { font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--color-brand-default); }
+.content h3 { font-size: 19px; line-height: 22px; font-weight: 500; letter-spacing: -.4px; margin-top: 4px; color: var(--color-brand-text); }
+.homes { font-size: 13px; line-height: 20px; color: var(--color-text-secondary); margin-top: 4px; }
 @media (prefers-reduced-motion: no-preference) {
   .image { transition: transform 200ms ease; }
   .card:hover .image { transform: scale(1.03); }
