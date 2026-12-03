@@ -1,3 +1,4 @@
+import { SEASONAL_CONTENT_ENABLED } from "@/lib/feature-flags";
 import { seasonalItems, type SeasonalItem } from "@/data/seasonal-items";
 import { getProperty } from "@/data/properties";
 
@@ -25,6 +26,11 @@ export function isSeasonalItemVisible(item: SeasonalItem, now: Date): boolean {
 }
 
 export function getVisibleSeasonalItems(now: Date, items: readonly SeasonalItem[] = seasonalItems): SeasonalItem[] {
+  if (!SEASONAL_CONTENT_ENABLED) return [];
+  return getUnexpiredSeasonalItems(now, items);
+}
+
+function getUnexpiredSeasonalItems(now: Date, items: readonly SeasonalItem[] = seasonalItems): SeasonalItem[] {
   return items.filter(item => isSeasonalItemVisible(item, now))
     .sort((a, b) => a.startDate.localeCompare(b.startDate) || a.id.localeCompare(b.id));
 }
@@ -53,7 +59,9 @@ export function getRelatedSeasonalItems({ now, town, slug, excludePath, limit = 
   limit?: number;
 }): SeasonalItem[] {
   const rank = (item: SeasonalItem) => slug && item.homes.includes(slug) ? 0 : item.town === town ? 1 : 2;
-  return getVisibleSeasonalItems(now)
+  // Only the four seasonal pages may cross-link while public discovery is disabled.
+  const onSeasonalPage = seasonalItems.some(item => item.path === excludePath);
+  return (onSeasonalPage ? getUnexpiredSeasonalItems(now) : getVisibleSeasonalItems(now))
     .filter(item => item.path !== excludePath)
     .sort((a, b) => rank(a) - rank(b))
     .slice(0, Math.max(0, limit));
