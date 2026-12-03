@@ -31,9 +31,9 @@ test("SeasonalMiniCards renders no markup or heading for an empty list", () => {
     items: [], headingLevel: "h2", columns: 3, placement: "properties",
   })), "");
 });
-test("mini card home lists omit town suffixes", { skip: !SEASONAL_CONTENT_ENABLED && "Seasonal content is disabled by SEASONAL_CONTENT_ENABLED" }, () => {
+test("mini card home lists omit town suffixes", () => {
   const html = renderToStaticMarkup(React.createElement(exports.SeasonalMiniCards, {
-    items: seasonalItems, headingLevel: "h2", columns: 3, placement: "properties",
+    items: seasonalItems, headingLevel: "h2", columns: 3, placement: "seasonal",
   }));
   const homeLists = [...html.matchAll(/<p class="homes">([^<]*)<\/p>/g)].map(match => match[1]);
   assert.equal(homeLists.length, seasonalItems.length);
@@ -47,12 +47,16 @@ test("January uses the winter photograph", () => {
   assert.equal(item.image, "/images/about/local-by-nature.jpg");
   assert.equal(item.imageAlt, "A photographer on a frosted stream below snowy peaks at dawn");
 });
-test("mini cards use each item's image and alt text in every placement", { skip: !SEASONAL_CONTENT_ENABLED && "Seasonal content is disabled by SEASONAL_CONTENT_ENABLED" }, () => {
+test("mini cards use each item's image and alt text in every placement", () => {
   for (const placement of ["home_featured", "home_list", "properties", "property", "place", "seasonal"]) {
     for (const item of seasonalItems) {
       const html = renderToStaticMarkup(React.createElement(exports.SeasonalMiniCards, {
         items: [item], headingLevel: "h2", columns: 3, placement,
       }));
+      if (!SEASONAL_CONTENT_ENABLED && placement !== "seasonal") {
+        assert.equal(html, "");
+        continue;
+      }
       const image = html.match(/<img\b[^>]*>/)[0];
       assert.ok(image.includes(`src="${item.image}"`), `${placement}: ${item.id} image`);
       assert.ok(image.includes(`alt="${item.imageAlt}"`), `${placement}: ${item.id} alt`);

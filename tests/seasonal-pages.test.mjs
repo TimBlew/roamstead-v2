@@ -124,8 +124,9 @@ const expected = [
   ...Object.values(approvedJanuaryPages).map(page => [page, page.title, page.description, page.sections.filter(section => section.listingId).map(section => section.listingId)]),
 ];
 for (const [page, title, description, listingIds] of expected) {
-  test(`enabled metadata: ${page.path}`, { skip: !SEASONAL_CONTENT_ENABLED && "Seasonal content is disabled by SEASONAL_CONTENT_ENABLED" }, () => {
+  test(`seasonal metadata: ${page.path}`, () => {
     const metadata = seasonalMetadata(page);
+    assert.deepEqual(metadata.robots, SEASONAL_CONTENT_ENABLED ? undefined : { index: false, follow: false, googleBot: { index: false, follow: false } });
     for (const meta of [metadata, metadata.openGraph, metadata.twitter]) {
       assert.equal(meta.title, title);
       assert.equal(meta.description, description);
@@ -248,7 +249,7 @@ assert.match(component, /getRelatedSeasonalItems\(\{ now, excludePath: page.path
 assert.match(component, /placement="seasonal"/);
 
 // Verify actual built output, including exact SEO payloads, rather than source alone.
-test("enabled seasonal pages built HTML", { skip: !SEASONAL_CONTENT_ENABLED && "Seasonal content is disabled by SEASONAL_CONTENT_ENABLED" }, () => {
+test("seasonal pages built HTML", () => {
   const decode = text => text.replaceAll("&#x27;", "'").replaceAll("&amp;", "&").replaceAll("&quot;", '"').replaceAll("<!-- -->", "");
   for (const page of Object.values(seasonalPages)) {
     const html = fs.readFileSync(`.next/server/app${page.path}.html`, "utf8");

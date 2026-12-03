@@ -4,11 +4,11 @@ import type { SeasonalPageData } from "@/data/seasonal-pages";
 import { canonical } from "@/lib/site";
 
 export function seasonalMetadata(page: SeasonalPageData): Metadata {
-  if (!SEASONAL_CONTENT_ENABLED) return {};
   const { title, description } = page;
   const images = [canonical(page.image)];
   return {
     title, description,
+    ...(!SEASONAL_CONTENT_ENABLED ? { robots: { index: false, follow: false, googleBot: { index: false, follow: false } } } : {}),
     alternates: { canonical: canonical(page.path) },
     openGraph: { title, description, url: canonical(page.path), images },
     twitter: { card: "summary_large_image", title, description, images },

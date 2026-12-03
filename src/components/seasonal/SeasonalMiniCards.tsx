@@ -12,7 +12,7 @@ export function SeasonalMiniCards({ items, heading = "More this winter", heading
   columns: 1 | 2 | 3;
   placement: SeasonalCardPlacement;
 }) {
-  if (!SEASONAL_CONTENT_ENABLED || items.length === 0) return null;
+  if ((!SEASONAL_CONTENT_ENABLED && placement !== "seasonal") || items.length === 0) return null;
 
   return (
     <section className={styles[placement]}>

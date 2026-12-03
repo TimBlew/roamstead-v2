@@ -31,23 +31,20 @@ test("hidden seasonal paths are absent from the built sitemap", hidden, () => {
   for (const path of paths) assert.ok(!sitemap.includes(path), path);
 });
 
-test("hidden seasonal routes are prerendered as not-found, without seasonal metadata or JSON-LD", hidden, () => {
+test("hidden seasonal routes retain their pages, metadata and JSON-LD with noindex, nofollow", hidden, () => {
   const manifest = JSON.parse(read(".next/prerender-manifest.json"));
   for (const page of Object.values(seasonalPages)) {
-    if (!manifest.notFoundRoutes.includes(page.path)) {
-      const meta = JSON.parse(read(`.next/server/app${page.path}.meta`));
-      assert.equal(meta.status, 404, page.path);
+    assert.ok(!manifest.notFoundRoutes.includes(page.path));
+    const html = decode(read(`.next/server/app${page.path}.html`));
+    assert.doesNotMatch(html, /NEXT_HTTP_ERROR_FALLBACK;404/);
+    for (const name of ["robots", "googlebot"]) {
+      assert.ok(html.includes(`<meta name="${name}" content="noindex, nofollow"`), page.path);
     }
-    const file = `.next/server/app${page.path}.html`;
-    if (fs.existsSync(file)) {
-      const html = decode(read(file));
-      assert.match(html, /NEXT_HTTP_ERROR_FALLBACK;404/);
-      assert.ok(!html.includes(page.title));
-      assert.ok(!html.includes(page.heading));
-      assert.ok(!html.includes(`href="${page.path}"`));
-    }
-    assert.deepEqual(seasonalMetadata(page), {});
-    assert.equal(seasonalPageJsonLd(page), null);
+    assert.ok(html.includes(page.heading));
+    const metadata = seasonalMetadata(page);
+    assert.equal(metadata.title, page.title);
+    assert.deepEqual(metadata.robots, { index: false, follow: false, googleBot: { index: false, follow: false } });
+    assert.ok(seasonalPageJsonLd(page)["@graph"].length);
   }
 });
 
@@ -56,4 +53,14 @@ test("hidden seasonal helpers return no items even during the event dates", hidd
   assert.deepEqual(getVisibleSeasonalItems(now, seasonalItems), []);
   assert.deepEqual(getSeasonalModule(now), { featured: null, featuredIsUpcoming: false, others: [] });
   assert.deepEqual(getRelatedSeasonalItems({ now, slug: "granary" }), []);
+});
+
+test("hidden seasonal cross-links retain expiry and require a seasonal source path", hidden, () => {
+  for (const page of Object.values(seasonalPages)) {
+    const items = getRelatedSeasonalItems({ now: new Date("2026-12-03T12:00:00-07:00"), excludePath: page.path });
+    assert.equal(items.length, 3);
+    assert.ok(items.every(item => item.path !== page.path));
+    assert.deepEqual(getRelatedSeasonalItems({ now: new Date("2027-02-01T12:00:00-07:00"), excludePath: page.path }), []);
+  }
+  assert.deepEqual(getRelatedSeasonalItems({ now: new Date("2026-12-03T12:00:00-07:00"), excludePath: "/properties" }), []);
 });
