@@ -32,7 +32,7 @@ test('four future themes map to exact existing logos and responsive derivative f
   assert.deepEqual(Object.keys(seasonalThemes),['winter','spring','summer','fall']);
   for(const theme of Object.values(seasonalThemes)) {
     assert.ok(fs.existsSync(`public${theme.logo}`));
-    for(const width of [390,1440,1920])assert.ok(fs.existsSync(`public${seasonalHeroSource(theme.mode,width)}`), 'Builds require the verified approved asset bundle');
+    for(const width of [390,1440,1920])assert.match(seasonalHeroSource(theme.mode,width), /^https:\/\/a11jnypwklkikoae\.public\.blob\.vercel-storage\.com\/seasonal\/v3-approved\//);
   }
   assert.ok(seasonalHeroStyles.includes('@media(max-width:639px)'));
 });

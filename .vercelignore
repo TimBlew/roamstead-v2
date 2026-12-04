@@ -3,6 +3,5 @@ node_modules
 .next
 .env*
 *.log
-# Approved derivatives may be included in a verified offline CLI build.
-# Git builds retrieve them automatically from the configured private source.
-public/images/seasons/*-alternative-*.webp
+# Seasonal photography is served directly from the approved public CDN.
+public/images/seasons

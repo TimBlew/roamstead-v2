@@ -33,5 +33,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# Approved website derivatives are hydrated from the pinned CDN manifest, never redistributed in public Git.
+# Local photography derivatives are never redistributed in public Git; the website uses immutable CDN URLs.
 /public/images/seasons/

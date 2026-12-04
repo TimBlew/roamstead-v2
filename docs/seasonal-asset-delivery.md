@@ -1,45 +1,35 @@
-# Seasonal photography delivery — existing infrastructure assessment
+# Roamstead public photography workflow
 
-## Recommendation
+## Architecture
 
-Keep Vercel's current same-origin static image delivery. Publish only the 18 approved optimized WebP derivatives to an existing public asset CDN, pin their immutable URLs and SHA-256/byte lengths in `config/seasonal-assets.json`, and retrieve/verify them automatically before `next build`. Keep all original masters and licensing/provenance records in the private Dropbox archive. Never commit the seasonal photographs to the public Git repository.
+The 18 approved optimized WebP derivatives (1,499,836 bytes total) are served directly from the dedicated public Vercel Blob store `roamstead-public-photography` (`store_A11jnyPWklkIkOae`, `iad1`). No additional service, subscription or plan upgrade is introduced. Originals and applicable licensing/provenance records remain private in the supplied Dropbox archive. Tim confirmed ownership/website use of all supplied photography and explicitly authorized public CDN distribution of these 18 derivatives. No broader source redistribution is assumed.
 
-First choice is the already configured Sanity project's asset CDN, subject to confirming existing account upload access and plan allowance. This requires content uploads, not a new storage service or production environment change. The existing CloudFront origin is equally usable if its owner-controlled upload workflow is available; current code provides URLs but does not establish control of that origin. Do not assume that an externally hosted image URL grants storage administration access.
+`config/seasonal-assets.json` is the catalog: filename, size, SHA-256 and the exact returned public URL. URLs contain the `seasonal/v3-approved/` version path and file digest. A returned suffix is retained verbatim; never reconstruct a URL. Responses are `image/webp` with `Cache-Control: public, max-age=31536000`. Files are treated as immutable: upload new versions rather than overwriting published paths.
 
-No Blob store has been provisioned, connected or populated. Private authenticated storage is unnecessary for these public website display derivatives. No new paid infrastructure is approved.
+`src/lib/seasonal-assets.ts` resolves catalog URLs. Responsive CSS still selects the same approved mobile/desktop crops and only the active season. Existing below-fold lazy loading and season-switch decoding are retained. A preconnect warms the exact CDN origin. There is no runtime SDK, proxy, second encoding pass, asset fetch at build time or preview photography switch. Standard `npm run build` is simply `next build`; clean Git builds require neither local derivatives nor storage credentials. Sanity is excluded from seasonal delivery.
 
-## Observed existing infrastructure (2026-12-04)
+Only development has an OIDC store connection for authorized maintainer uploads. Preview and production require no Blob credentials or connection. Public image URLs are accessible independently of preview authentication, as authorized. No website production configuration was changed.
 
-| Infrastructure | Evidence | Suitability |
-| --- | --- | --- |
-| Vercel static `/public/images` | Current local image paths, Next Image/WebP setup; primary site delivery | Preserve as the delivery layer. Committing restricted/stock-derived photos to this PUBLIC Git repository is not required or recommended. |
-| CloudFront `d2ol7oe51mr4n9.cloudfront.net` | Existing Hygge House/gallery/booking images; only allowed remote image hostname | Reuse if owner upload access is available. No upload integration/control identified in this repository. |
-| Sanity `rd3gt2vf`, dataset `production` | Public identifiers configured for development/preview/production; read-only count query returned 0 images, 0 files, 0 properties | Existing project, currently unused scaffold. Asset CDN can hold only optimized derivatives; upload access and account allowance are not yet verified. |
-| Vercel Blob | No Roamstead store or linked Blob configuration found | Additional storage is not yet demonstrated necessary. Other account stores belong to other workloads; do not repurpose them silently. |
-| Private Dropbox | Original source/provenance archive | Retain originals here. Do not turn Dropbox shared links into a production image CDN. |
+## Updating photographs
 
-Sanity dataset assets are public even if the dataset is private, so upload only website-approved derivatives, never high-resolution originals. Content-hashed URLs make an approved version stable. [Sanity assets](https://www.sanity.io/docs/content-lake/assets), [asset CDN](https://www.sanity.io/docs/apis-and-sdks/asset-cdn).
+1. Choose approved imagery from the private archive. Record its source, rights/provenance reference, geographic accuracy, placement and alt text privately. Preserve any stock license restrictions and existing records. Never upload high-resolution originals or license documents to this public store.
+2. Produce only needed WebP derivatives, preserving agreed crops and dimensions. The current homepage uses 640×800 mobile, 1600×900 and 2400×1350 desktop; pillar slots use their existing 240×240/800×552 derivatives. Verify dimensions and bytes before upload. Keep unused alternatives outside the public store.
+3. Authenticate as an authorized maintainer in the linked Roamstead project. Refresh development credentials with `vercel env pull .env.local --environment development --yes`. This ignored local file must never be committed or printed. Use the normal Blob subcommand directly; **do not use `vercel env run` to launch an upload helper**. Remove temporary credential files after use.
+4. Upload each derivative to a new version/hash path. Example (replace placeholders with approved values):
 
-## Repeatable deployment
+   ```sh
+   vercel blob put /absolute/path/photo.webp --access public --pathname seasonal/v4/HASH-photo.webp --cache-control-max-age 31536000 --content-type image/webp
+   ```
 
-`npm run build` runs `assets:prepare`. The downloader verifies existing local bytes or fetches a missing derivative from its manifest-pinned public CDN URL. It permits only the existing CloudFront host, Sanity CDN or public Vercel Blob, sends no credentials, refuses redirects, bounds download size, verifies SHA-256 and installs atomically. Missing sources or corrupt files stop the build; no silent imagery fallback. `NEXT_PUBLIC_ROAMSTEAD_SEASONAL_PHOTOS` is removed.
+   Use an OIDC-capable CLI; upload verification for V3.1 used Vercel CLI 63.1.2. Do not pass `--allow-overwrite`; accept and retain the exact returned URL. Do not expose upload credentials to the website, install a client upload endpoint or connect production merely to display public files.
+5. Fetch the public URL without authentication; verify status, MIME, cache policy, dimensions, byte length and SHA-256 against the local approved derivative. Update the catalog in a draft PR only after successful verification. The public catalog contains derivative metadata, not private originals or license records.
+6. Run catalog/season tests, a clean standard build, protected-preview browser checks and cold-cache mobile measurements. Verify first-paint active hero, mobile/desktop breakpoints, toggling, below-fold loading, error handling and booking-state preservation. Obtain creative approval before release.
+7. Retain prior approved URLs for rollback. Rollback restores the catalog/commit and prior deployment; do not delete or overwrite assets referenced by released versions. Review unused-version deletion separately. Use the same store/catalog pattern for future photography when touched, without an unnecessary wholesale migration of existing static images.
 
-All preview and production builds use the same code and paths. Visitors still request `/images/seasons/` from the existing site deployment; no new browser connection, runtime authentication, proxy function or re-encoding is added. Eighteen derivatives total **1,499,836 bytes** (1.50 MB decimal); unused alternatives are excluded. Originals remain unchanged outside Git. Website display authorization is recorded; no broader public source redistribution is assumed.
+## Verification and boundaries
 
-One-time completion: obtain upload access to the existing selected CDN; upload the 18 exact files; add returned immutable URLs to the manifest; build a clean protected preview with no preloaded derivative directory; verify all 18 hashes and responsive requests. Thereafter every deployment prepares its own assets automatically without manual copying or production configuration. New photographs use new immutable URLs/hashes, retaining the prior version for rollback.
+The upload receipt records all 18 public GETs matching the approved hashes/lengths, plus MIME and cache headers. Store inventory confirms exactly 18 files and the expected total size. No originals or six unused alternate derivatives were uploaded; no photographs entered the public Git repository. Detailed clean Git-build, browser and controlled-network results are recorded in the final release report.
 
-## Public vs private Blob if existing CDN access is unavailable
+Operational incident: a newer CLI `env run` invocation unexpectedly created a separate helper project/deployment. It contained the upload script, not credentials or source photographs. The unintended project was immediately deleted and its API subsequently returned 404. Roamstead's production project/configuration was not changed. Automatic approval review blocked retrying that runner. Uploads instead used explicit local Node execution with temporary development credentials; the temporary credential file was deleted. The safe direct Blob command above avoids that path. A transient build may have consumed account usage; no claim of zero usage from that incident is made.
 
-| Option | Delivery implications | Recommendation |
-| --- | --- | --- |
-| Public Blob | Anonymous derivative URL; can hydrate the build or serve directly. No runtime authentication. | Simpler fallback for public photos, if separately approved. Build hydration preserves current delivery/performance. |
-| Private Blob, build-time fetch | Same static website delivery, but adds project authorization/OIDC and environment setup. | No useful confidentiality benefit for files intended to become public website images. |
-| Private Blob, runtime proxy | Authenticated storage fetch plus function/proxy delivery, additional operations and transfer. | Avoid for this use case. |
-
-Illustrative incremental rates: storage $0.023/GB-month, transfer $0.05/GB, simple operations $0.40/million, advanced operations $5/million. Public/private storage and operation prices are the same; delivery differs. At 1.50 MB, storage is about **$0.000035/month**. One hundred clean full-bundle builds transfer 0.15 GB: about **$0.0075**, plus about **$0.00072** for 1,800 simple operations. Direct public delivery of 100,000 views averaging 100 KB is 10 GB, about **$0.50 transfer**. CDN/origin charges, plan allowances/credits and region affect the actual bill; these are illustrations, not an account quote or spending approval. Existing static-site delivery charges remain. [Vercel Blob pricing](https://vercel.com/docs/vercel-blob/usage-and-pricing).
-
-## Verified and pending
-
-Verified: local standard build; every approved derivative hash/size; missing/corrupt failure; allowed-source restrictions; credential-free fetch and remote integrity rejection with controlled responses. The protected V3.1 preview served all 18 exact approved byte sequences using existing short-lived access, without sharing changes.
-
-Pending: actual upload access/allowance on the chosen existing CDN, immutable source URLs and a clean build downloading from that real source. The current preview uses the verified local CLI bundle; it proves deployed byte delivery, not clean-source hydration. Do not mark production photography delivery complete until that final test passes.
+No production merge or deployment is authorized. Final release still requires Castlehead acceptance and the documented physical-device/assistive-technology checks.

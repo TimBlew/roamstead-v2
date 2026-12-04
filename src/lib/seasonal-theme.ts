@@ -1,3 +1,4 @@
+import { seasonalAssetSource } from "@/lib/seasonal-assets";
 /** Two public modes; official base palettes and semantic winter roles live in seasonal-brand.ts. */
 export type Season = "winter" | "spring" | "summer" | "fall";
 export type SeasonalMode = "winter" | "summer";
@@ -10,10 +11,10 @@ export const seasonalPolicy = {
   winterEnd: "04-15",
 };
 export const seasonalThemes: Record<Season, { mode: SeasonalMode; logo: string; hero: string; alt: string }> = {
-  winter: { mode: "winter", logo: "/roamstead-logo-light.svg", hero: "/images/seasons/winter", alt: "A winter river, pale reeds and mountains in evening light" },
-  spring: { mode: "summer", logo: "/roamstead-logo.svg", hero: "/images/seasons/summer", alt: "Golden autumn trees beneath mountain peaks at sunset" },
-  summer: { mode: "summer", logo: "/roamstead-logo.svg", hero: "/images/seasons/summer", alt: "Golden autumn trees beneath mountain peaks at sunset" },
-  fall: { mode: "summer", logo: "/roamstead-logo.svg", hero: "/images/seasons/summer", alt: "Golden autumn trees beneath mountain peaks at sunset" },
+  winter: { mode: "winter", logo: "/roamstead-logo-light.svg", hero: "winter", alt: "A winter river, pale reeds and mountains in evening light" },
+  spring: { mode: "summer", logo: "/roamstead-logo.svg", hero: "summer", alt: "Golden autumn trees beneath mountain peaks at sunset" },
+  summer: { mode: "summer", logo: "/roamstead-logo.svg", hero: "summer", alt: "Golden autumn trees beneath mountain peaks at sunset" },
+  fall: { mode: "summer", logo: "/roamstead-logo.svg", hero: "summer", alt: "Golden autumn trees beneath mountain peaks at sunset" },
 };
 
 /** Self-contained so the same tested resolver can run before first paint. */
@@ -29,9 +30,9 @@ export function resolveSeason(value: unknown, now: Date, policy: typeof seasonal
 
 export const seasonalBootScript = `(()=>{if(/^\\/(admin|internal)(\\/|$)/.test(location.pathname))return;let v;try{v=localStorage.getItem(${JSON.stringify(SEASON_STORAGE_KEY)})}catch{}document.documentElement.dataset.season=(${resolveSeason.toString()})(v,new Date(),${JSON.stringify(seasonalPolicy)});})();`;
 
-/** Approved derivatives are verified and installed by the standard build. */
+/** Approved immutable CDN URLs require no build-time download or runtime credentials. */
 export function seasonalHeroSource(mode: SeasonalMode, width: number): string {
-  return `${seasonalThemes[mode].hero}-${width < 640 ? "mobile" : width > 1600 ? "2400" : "1600"}.webp`;
+  return seasonalAssetSource(`${seasonalThemes[mode].hero}-${width < 640 ? "mobile" : width > 1600 ? "2400" : "1600"}.webp`);
 }
 
 /** CSS selects only one image at first paint, including when JS preference storage is blocked. */
@@ -41,33 +42,33 @@ export const seasonalHeroStyles = (["summer", "winter"] as const).map(mode => {
 }).join("");
 
 export type SeasonalImageSlot = "gather" | "activity" | "nature" | "collection";
-export const seasonalImages: Record<SeasonalImageSlot, Record<SeasonalMode, { source: string; fallback: string; alt: string }>> = {
+export const seasonalImages: Record<SeasonalImageSlot, Record<SeasonalMode, { source: string; alt: string }>> = {
   gather: {
-    winter: { source: "gather-winter", fallback: "/images/granary/fireplace.jpg", alt: "Seating around the fireplace at Granary" },
-    summer: { source: "gather-summer", fallback: "/images/hygge-house/backyard-sauna.jpg", alt: "Green backyard and sauna at Hygge House" },
+    winter: { source: "gather-winter", alt: "Seating around the fireplace at Granary" },
+    summer: { source: "gather-summer", alt: "Green backyard and sauna at Hygge House" },
   },
   activity: {
-    winter: { source: "activity-winter", fallback: "/images/community-first.jpg", alt: "Skiers together on a snowy mountain" },
-    summer: { source: "activity-summer", fallback: "/images/four-season.jpg", alt: "Mountain biking across golden hills" },
+    winter: { source: "activity-winter", alt: "Skiers together on a snowy mountain" },
+    summer: { source: "activity-summer", alt: "Mountain biking across golden hills" },
   },
   nature: {
-    winter: { source: "nature-winter", fallback: "/images/local-nature.jpg", alt: "A snow-covered mountain landscape" },
-    summer: { source: "nature-summer", fallback: "/images/hero-mountain-optimized.jpg", alt: "A mountain landscape in the warmer seasons" },
+    winter: { source: "nature-winter", alt: "A snow-covered mountain landscape" },
+    summer: { source: "nature-summer", alt: "A mountain landscape in the warmer seasons" },
   },
   collection: {
-    winter: { source: "winter", fallback: "/images/local-nature.jpg", alt: "Winter river and mountains in evening light" },
-    summer: { source: "summer", fallback: "/images/hero-mountain-optimized.jpg", alt: "Golden autumn trees beneath mountain peaks at sunset" },
+    winter: { source: "winter", alt: "Winter river and mountains in evening light" },
+    summer: { source: "summer", alt: "Golden autumn trees beneath mountain peaks at sunset" },
   },
 };
 export function seasonalImageSource(slot: SeasonalImageSlot, mode: SeasonalMode, width: number): string {
   const photo = seasonalImages[slot][mode];
-  return `/images/seasons/${photo.source}-${width < 640 ? "mobile" : "1600"}.webp`;
+  return seasonalAssetSource(`${photo.source}-${width < 640 ? "mobile" : "1600"}.webp`);
 }
 export const seasonalImageStyles = Object.entries(seasonalImages).map(([slot, modes]) =>
   (["summer", "winter"] as const).map(mode => {
     const root = mode === "summer" ? ":root" : 'html[data-season="winter"]';
     const photo = modes[mode];
-    const src = (size: string) => `/images/seasons/${photo.source}-${size}.webp`;
+    const src = (size: string) => seasonalAssetSource(`${photo.source}-${size}.webp`);
     return `${root}{--season-${slot}:url('${src("1600")}')}@media(max-width:639px){${root}{--season-${slot}:url('${src("mobile")}')}}`;
   }).join("")
 ).join("");

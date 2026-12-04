@@ -1,3 +1,4 @@
+import { seasonalAssetOrigin } from "@/lib/seasonal-assets";
 import { seasonalBrandStyles } from "@/lib/seasonal-brand";
 import { jsonLdString, organizationJsonLd } from "@/lib/structured-data";
 import { seasonalBootScript, seasonalHeroStyles, seasonalImageStyles } from "@/lib/seasonal-theme";
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: seasonalBootScript }} />
         <style dangerouslySetInnerHTML={{ __html: seasonalBrandStyles + seasonalHeroStyles + seasonalImageStyles }} />
         <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" sizes="any" />
+        <link rel="preconnect" href={seasonalAssetOrigin} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link

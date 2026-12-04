@@ -6,9 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
-    "assets:prepare": "node scripts/prepare-seasonal-assets.mjs",
-    "prebuild": "npm run assets:prepare"
+    "lint": "next lint"
   },
   "dependencies": {
     "@sanity/client": "^7.14.1",
