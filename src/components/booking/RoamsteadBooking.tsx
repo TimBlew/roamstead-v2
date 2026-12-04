@@ -276,6 +276,7 @@ export function RoamsteadBooking({ listingId, propertySlug, guide = false }: { l
             </svg>
             <div className="min-w-0">
               <h3 className="max-w-[30ch] font-heading text-[18px] font-medium leading-[1.2] tracking-[-0.03em] text-[#1F3125] sm:text-[21px]">One step closer to your stay.</h3>
+              <p className="mt-[6px] max-w-[51ch] font-body text-[13px] leading-[1.45] text-[#6D6057] sm:text-[14px]">Continue to review your final total, confirm your details, and complete your reservation securely.</p>
             </div>
           </div>
         </div>
