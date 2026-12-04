@@ -20,14 +20,14 @@ Automated tests include booking, analytics, rendered SEO, hidden events, theme p
 - VoiceOver/Safari and NVDA/Chrome (or equivalent available assistive technology): selector selected-state announcement, calendar navigation/announcements, focus order and visible focus, guest controls and checkout link. Actual assistive-technology operation has not been verified here.
 - Authenticated admin smoke check with the authorized admin user; programmatic private-route isolation has passed but is not an authenticated admin session.
 - Controlled live booking handoff using approved dates, with no purchase unless separately authorized. Fixture checks preserve date/guest state and URL parameters.
-- Confirm private-store provisioning/cost permission, then perform clean remote-fetch preview verification. Production configuration remains separately gated.
+- Confirm existing-CDN upload access and allowance, then perform clean remote-fetch preview verification. No Blob provisioning is authorized.
 
 ## Release and rollback
 
-1. Complete the outstanding private-store preview verification and manual acceptance above. Refetch main; reconcile and rerun affected tests if it moves.
+1. Complete the outstanding existing-CDN clean-build verification and manual acceptance above. Refetch main; reconcile and rerun affected tests if it moves.
 2. Obtain explicit Castlehead authorization for production configuration, merge and deployment. Draft PR #36 must remain unmerged until then.
-3. On authorization, connect production build access to the same immutable approved asset version. Verify the standard build fetches every pinned derivative; no silent imagery fallback is permitted.
+3. On authorization, use the manifest-pinned approved public CDN source URLs. Verify the standard build fetches every pinned derivative; no silent imagery fallback is permitted.
 4. Merge the reviewed candidate, deploy, then verify homepage/property images, both seasons, booking handoff, SEO/analytics and hidden events. Record the actual production deployment ID before and after release.
-5. Roll back by restoring the previously recorded known-good production deployment. Retain its configuration and immutable asset version. Do not promote the V3 preview as a production rollback substitute: it relied on preview-specific photography preparation. If a later asset revision is reverted, restore its manifest and private version pointer together.
+5. Roll back by restoring the previously recorded known-good production deployment. Retain its configuration and immutable asset version. Do not promote the V3 preview as a production rollback substitute: it relied on preview-specific photography preparation. If a later asset revision is reverted, restore its manifest and source URL version together.
 
 No production merge/deployment/configuration change or client communication is authorized or performed by this assignment.

@@ -33,5 +33,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# Private provisional client photo bundle; uploaded only to authenticated previews.
+# Approved website derivatives are hydrated from the pinned CDN manifest, never redistributed in public Git.
 /public/images/seasons/
