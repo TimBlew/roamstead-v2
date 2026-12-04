@@ -1,3 +1,5 @@
+import { SEASONAL_CONTENT_ENABLED } from "../src/lib/feature-flags.ts";
+import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { seasonalItems } from "../src/data/seasonal-items.ts";
@@ -47,7 +49,7 @@ assert.doesNotMatch(JSON.stringify(getPlace("midway")), /Deer Valley/);
 for (const slug of ["lowell", "powder-room"]) assert.ok(getProperty(slug).location.paragraphs.includes(mention));
 for (const item of cases) validateRental(vacationRentalJsonLd(getProperty(item[0])), item);
 for (const page of Object.values(seasonalPages)) {
-  assert.equal(seasonalMetadata(page).robots, undefined);
+  assert.deepEqual(seasonalMetadata(page).robots, SEASONAL_CONTENT_ENABLED ? undefined : { index: false, follow: false, googleBot: { index: false, follow: false } });
   assert.equal(placeMetadata(getPlace(page.townPath.slice(1))).robots, undefined);
   assert.ok(read("src/app/sitemap.ts").includes(`"${page.path}"`));
 }
@@ -64,7 +66,12 @@ assert.doesNotMatch(read("src/app/properties/page.tsx"), /noindex|robots:/);
   };
   assertIndexable("/properties");
   for (const page of Object.values(seasonalPages)) {
-    assertIndexable(page.path);
+    test(`seasonal indexability: ${page.path}`, () => {
+      if (SEASONAL_CONTENT_ENABLED) assertIndexable(page.path);
+      else for (const name of ["robots", "googlebot"]) {
+        assert.ok(htmlFor(page.path).includes(`<meta name="${name}" content="noindex, nofollow"`));
+      }
+    });
     assertIndexable(page.townPath);
   }
   for (const item of cases) {

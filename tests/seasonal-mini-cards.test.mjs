@@ -1,3 +1,4 @@
+import { SEASONAL_CONTENT_ENABLED } from "../src/lib/feature-flags.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -16,6 +17,7 @@ const compiled = ts.transpileModule(source, { compilerOptions: { jsx: ts.JsxEmit
 const exports = {};
 runInNewContext(compiled, { exports, require: name => {
   if (name === "react/jsx-runtime") return require(name);
+  if (name === "@/lib/feature-flags") return { SEASONAL_CONTENT_ENABLED };
   if (name === "@/lib/seasonal-items") return { seasonalHomeName };
   if (name === "next/image") return { default: props => React.createElement("img", props) };
   if (name === "./SeasonalCardLink") return {
@@ -31,7 +33,7 @@ test("SeasonalMiniCards renders no markup or heading for an empty list", () => {
 });
 test("mini card home lists omit town suffixes", () => {
   const html = renderToStaticMarkup(React.createElement(exports.SeasonalMiniCards, {
-    items: seasonalItems, headingLevel: "h2", columns: 3, placement: "properties",
+    items: seasonalItems, headingLevel: "h2", columns: 3, placement: "seasonal",
   }));
   const homeLists = [...html.matchAll(/<p class="homes">([^<]*)<\/p>/g)].map(match => match[1]);
   assert.equal(homeLists.length, seasonalItems.length);
@@ -51,9 +53,19 @@ test("mini cards use each item's image and alt text in every placement", () => {
       const html = renderToStaticMarkup(React.createElement(exports.SeasonalMiniCards, {
         items: [item], headingLevel: "h2", columns: 3, placement,
       }));
+      if (!SEASONAL_CONTENT_ENABLED && placement !== "seasonal") {
+        assert.equal(html, "");
+        continue;
+      }
       const image = html.match(/<img\b[^>]*>/)[0];
       assert.ok(image.includes(`src="${item.image}"`), `${placement}: ${item.id} image`);
       assert.ok(image.includes(`alt="${item.imageAlt}"`), `${placement}: ${item.id} alt`);
     }
   }
+});
+
+test("disabled mini cards render nothing even with populated items", { skip: SEASONAL_CONTENT_ENABLED }, () => {
+  assert.equal(renderToStaticMarkup(React.createElement(exports.SeasonalMiniCards, {
+    items: seasonalItems, headingLevel: "h2", columns: 3, placement: "properties",
+  })), "");
 });
