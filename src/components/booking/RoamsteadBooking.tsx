@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getFirstTouchAttribution, trackBookingEvent } from "@/lib/analytics";
 import { BOOKING_EVENTS, availabilityReason, classifyAvailabilityResponse, hostawayCheckoutHref } from "@/lib/booking-analytics";
-import { BOOKING_CONTACT_EMAIL, BOOKING_CONTACT_PHONE_HREF, BOOKING_CONTACT_PHONE_LABEL, GUIDE_HANDOFF_NOTE, calendarFailureLead, dateStepButtonLabel, dateStepNote, guideStatusCopy } from "@/lib/booking-path";
+import { BOOKING_CONTACT_EMAIL, BOOKING_CONTACT_PHONE_HREF, BOOKING_CONTACT_PHONE_LABEL, calendarFailureLead, dateStepButtonLabel, guideStatusCopy } from "@/lib/booking-path";
 import { parseBookingPrefill, validBookingDeparture, type BookingDay as Day, type BookingPrefill } from "@/lib/booking-prefill";
 
 import { bookingNights, requestedCheckout, selectionBlockedReason } from "@/lib/booking-alternatives";
@@ -237,7 +237,6 @@ export function RoamsteadBooking({ listingId, propertySlug, guide = false }: { l
     <div className="mx-auto flex w-full max-w-[720px] flex-col items-center px-[8px] py-[12px] text-center md:py-[16px]">
       {guide ? <div className="mb-[12px] max-w-[46ch]">
         <p className="font-body text-[12px] font-medium uppercase leading-5 tracking-[0.08em] text-[#6D6057]">{guideStatusCopy(0).eyebrow}</p>
-        <p className="mt-[4px] font-body text-[13px] leading-5 text-[#5F534B]">{guideStatusCopy(0).body}</p>
       </div> : null}
       <p role="status" className={`max-w-[46ch] font-body text-[15px] leading-6 ${guide ? "text-[#5F534B]" : "text-[#6D6057]"}`}>
         {calendarFailureLead(guide, failureKind)}{" "}
@@ -255,7 +254,6 @@ export function RoamsteadBooking({ listingId, propertySlug, guide = false }: { l
     <div className="mx-auto w-full max-w-[720px]">
       {guide ? <div className="mb-[12px] text-center">
         <p className="font-body text-[12px] font-medium uppercase leading-5 tracking-[0.08em] text-[#6D6057]">{guideStatusCopy(step).eyebrow}</p>
-        <p className="mt-[4px] font-body text-[13px] leading-5 text-[#5F534B] md:text-[14px]">{guideStatusCopy(step).body}</p>
       </div> : null}
       {step > 0 && mode === "custom" ? <div className="space-y-[16px]">
         <button type="button" onClick={() => setStep(0)} className="rounded-[8px] font-body text-[13px] font-medium text-[#4A6E57] transition-colors hover:text-[#1F3125] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57]">← Edit dates</button>
@@ -278,12 +276,10 @@ export function RoamsteadBooking({ listingId, propertySlug, guide = false }: { l
             </svg>
             <div className="min-w-0">
               <h3 className="max-w-[30ch] font-heading text-[18px] font-medium leading-[1.2] tracking-[-0.03em] text-[#1F3125] sm:text-[21px]">One step closer to your stay.</h3>
-              <p className="mt-[6px] max-w-[51ch] font-body text-[13px] leading-[1.45] text-[#6D6057] sm:text-[14px]">Continue to review your final total, confirm your details, and complete your reservation securely.</p>
             </div>
           </div>
         </div>
         <a href={hostawayCheckoutUrl || undefined} aria-disabled={!checkIn || !checkOut || loading} onClick={event => { if (!checkIn || !checkOut || loading || !hostawayCheckoutUrl) { event.preventDefault(); return; } trackBookingEvent(BOOKING_EVENTS.checkoutHandoff, { propertySlug, listingId, nights: stayNights, guests: adults + children, dedupe: [checkIn, checkOut, String(adults + children)] }); }} className={`flex min-h-[48px] w-full items-center justify-center rounded-[8px] bg-[#4A6E57] px-[16px] text-center font-body text-[15px] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_4px_13px_rgba(31,49,37,0.11)] transition-[background-color,box-shadow] duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57] ${!checkIn || !checkOut || loading ? "cursor-not-allowed opacity-50" : "hover:bg-[#3C6049] hover:shadow-[0_6px_17px_rgba(31,49,37,0.16)]"}`}>Continue to booking →</a>
-        {guide ? <p className="text-center font-body text-[12px] leading-5 text-[#5F534B] md:text-[14px]">{GUIDE_HANDOFF_NOTE}</p> : null}
       </div> : mode === "checking" ? <div role="status" className="flex min-h-[350px] items-center justify-center font-body text-[15px] text-[#6D6057]">Checking live availability…</div> : <>
         <div className="mb-[4px] flex items-center justify-between gap-[8px] md:mb-[8px] md:gap-[12px]">
           <button type="button" aria-label="Previous month" disabled={month <= startMonth(today)} onClick={() => setMonth(shift(month, -1))} className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[8px] border border-[#D8CCC4] bg-[#FFFCFB] text-[#1F3125] transition-[background-color,border-color] duration-200 hover:border-[#9CAD9E] hover:bg-[#F4EFEC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57] disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:border-[#D8CCC4] disabled:hover:bg-[#FFFCFB]">‹</button>
@@ -316,7 +312,6 @@ export function RoamsteadBooking({ listingId, propertySlug, guide = false }: { l
             className={`inline-flex min-h-[44px] w-full flex-1 items-center justify-center whitespace-nowrap rounded-[8px] bg-[#4A6E57] px-[12px] text-center font-body text-[13px] md:min-h-[50px] md:px-[24px] md:text-[15px] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_4px_13px_rgba(31,49,37,0.11)] transition-[background-color,box-shadow] duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57] ${!checkOut || loading ? "cursor-not-allowed opacity-50" : "hover:bg-[#3C6049] hover:shadow-[0_6px_17px_rgba(31,49,37,0.16)]"}`}>{dateStepButtonLabel(guide)}</button>
           <button type="button" onClick={() => { setCheckIn(null); setCheckOut(null); setMessage(""); clearOtherHomes(); }} className="min-h-[44px] rounded-[8px] px-[20px] font-body text-[13px] font-medium text-[#4A6E57] transition-colors hover:bg-[#F4EFEC] hover:text-[#1F3125] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57] md:text-[14px]">Clear dates</button>
         </div>
-        <p className={`mt-0.5 text-center font-body text-[12px] leading-5 md:mt-[8px] md:text-[14px] ${guide ? "text-[#5F534B]" : "text-[#786D65]"}`}>{dateStepNote(guide)}</p>
       </>}
     </div>
   );
