@@ -9,7 +9,7 @@ import { CommunityCTA } from "@/components/sections/CommunityCTA";
 import { PropertyGallery } from "@/components/sections/PropertyGallery";
 import { BookingPageView } from "@/components/analytics/BookingPageView";
 import { RoamsteadBooking } from "@/components/booking/RoamsteadBooking";
-import { GUIDE_HERO_NOTE, isGuidedBookingPath } from "@/lib/booking-path";
+import { isGuidedBookingPath } from "@/lib/booking-path";
 import { propertyImageQuality } from "@/lib/property-image-quality";
 import { placeLinkLabel, placePathForLabel } from "@/data/places";
 import { getProperty, properties } from "@/data/properties";
@@ -185,7 +185,6 @@ export default async function PropertyPage({ params }: PageProps) {
                 Check dates
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-[17px] w-[17px] transition-transform group-hover:translate-x-[3px]"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
               </a>
-              {guidedBooking ? <p className="mt-[10px] text-center font-body text-[12px] leading-[18px] text-[#E6F0E5]">{GUIDE_HERO_NOTE}</p> : null}
             </div>
           </div>
         </div>
