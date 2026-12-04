@@ -386,7 +386,8 @@ body:has(#admin-root) #main-content { padding-top: 0; }
   --season-selected-text: #FFFCFB;
 }
 
-.site-nav { background: var(--season-nav-bg); border-color: var(--season-nav-border); }
+/* Keep the existing 1px geometry without a visible divider or shifted controls. */
+.site-nav { background: var(--season-nav-bg); border-color: transparent; }
 .site-nav__inner { grid-template-columns: minmax(0,1fr) auto auto; gap: 8px; }
 .site-nav__action--properties { display: none; }
 .site-nav__desktop-links { display: flex; }
