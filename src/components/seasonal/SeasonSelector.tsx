@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { SEASON_EVENT, SEASON_STORAGE_KEY, seasonalHeroSource, resolveSeason, seasonalPolicy, type SeasonalMode } from "@/lib/seasonal-theme";
+import { SEASON_EVENT, SEASON_STORAGE_KEY, seasonalHeroSource, resolveSeason, seasonalPolicy, type SeasonalMode, seasonalImageSource, type SeasonalImageSlot } from "@/lib/seasonal-theme";
 
 function subscribe(onChange: () => void) {
   const restore = (event: Event) => {
@@ -26,12 +26,20 @@ export function useSeason() { return useSyncExternalStore(subscribe, snapshot, (
 
 let switchRequest = 0;
 async function selectSeason(mode: SeasonalMode) {
+  if (/^\/(admin|internal)(\/|$)/.test(location.pathname)) return;
   const request = ++switchRequest;
-  // Only preload a hero where it is displayed; do not fetch the opposite image on arrival.
-  if (location.pathname === "/" && snapshot() !== mode) {
-    const image = new Image();
-    image.src = seasonalHeroSource(mode, innerWidth);
-    await Promise.race([image.decode().catch(() => {}), new Promise(resolve => setTimeout(resolve, 1200))]);
+  // Decode only images already displayed on this page, and only after an explicit choice.
+  if (snapshot() !== mode) {
+    const sources = location.pathname === "/" ? [seasonalHeroSource(mode, innerWidth)] : [];
+    document.querySelectorAll<HTMLElement>('[data-season-slot][data-ready="true"]').forEach(element => {
+      const bounds = element.getBoundingClientRect();
+      if (bounds.bottom > 0 && bounds.top < innerHeight) sources.push(seasonalImageSource(element.dataset.seasonSlot as SeasonalImageSlot, mode, innerWidth));
+    });
+    await Promise.race([Promise.all(sources.map(source => {
+      const image = new Image();
+      image.src = source;
+      return image.decode().catch(() => {});
+    })), new Promise(resolve => setTimeout(resolve, 1200))]);
   }
   if (request !== switchRequest) return;
   const apply = () => {

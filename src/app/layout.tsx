@@ -1,5 +1,6 @@
 import { jsonLdString, organizationJsonLd } from "@/lib/structured-data";
-import { seasonalBootScript, seasonalHeroStyles } from "@/lib/seasonal-theme";
+import { seasonalBootScript, seasonalHeroStyles, seasonalImageStyles } from "@/lib/seasonal-theme";
+import { SeasonalRouteBoundary } from "@/components/seasonal/SeasonalRouteBoundary";
 import type { Metadata } from "next";
 import { PublicAnalytics } from "@/components/analytics/PublicAnalytics";
 import "./globals.css";
@@ -25,7 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" data-theme="base" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: seasonalBootScript }} />
-        <style dangerouslySetInnerHTML={{ __html: seasonalHeroStyles }} />
+        <style dangerouslySetInnerHTML={{ __html: seasonalHeroStyles + seasonalImageStyles }} />
         <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" sizes="any" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
+        <SeasonalRouteBoundary />
         <PublicAnalytics />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(organizationJsonLd()) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "Roamstead Collective", url: siteUrl.toString() }).replace(/</g, "\\u003c") }} />

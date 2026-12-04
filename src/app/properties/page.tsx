@@ -1,3 +1,4 @@
+import { SeasonalImage } from "@/components/seasonal/SeasonalImage";
 import { SeasonalMiniCards } from "@/components/seasonal/SeasonalMiniCards";
 import { getVisibleSeasonalItems } from "@/lib/seasonal-items";
 import copy from "@/data/admin-copy.json";
@@ -49,16 +50,9 @@ export default function PropertiesPage() {
             </div>
           </div>
           <div className="relative min-h-[220px] w-full overflow-hidden md:min-h-[320px] lg:min-h-full">
-            <Image
-              src="/images/local-nature.jpg"
-              alt="Heber Valley in winter"
-              fill
-              priority
-              sizes="(min-width: 1024px) 48vw, 100vw"
-              className="object-cover lg:object-[53%_center]"
-            />
-            <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-[#F4EFEC] via-[#F4EFEC]/20 to-transparent lg:block" />
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-[#F4EFEC] via-[#F4EFEC]/35 to-transparent md:h-14 lg:hidden" />
+            <SeasonalImage slot="collection" priority />
+            <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-bg-surface via-bg-surface/20 to-transparent lg:block" />
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-bg-surface via-bg-surface/35 to-transparent md:h-14 lg:hidden" />
           </div>
         </div>
       </section>

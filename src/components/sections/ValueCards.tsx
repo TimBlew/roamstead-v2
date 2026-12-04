@@ -6,18 +6,21 @@ export const ValueCards: React.FC = () => {
   const values = [
     {
       image: "/images/community-first.jpg",
+      seasonalSlot: "gather" as const,
       title: copy.homepage.pillars[0].title,
       description:
         copy.homepage.pillars[0].body,
     },
     {
       image: "/images/four-season.jpg",
+      seasonalSlot: "activity" as const,
       title: copy.homepage.pillars[1].title,
       description:
         copy.homepage.pillars[1].body,
     },
     {
       image: "/images/local-nature.jpg",
+      seasonalSlot: "nature" as const,
       title: copy.homepage.pillars[2].title,
       description:
         copy.homepage.pillars[2].body,

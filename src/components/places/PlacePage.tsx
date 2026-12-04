@@ -127,8 +127,8 @@ export function PlacePage({ place }: { place: Place }) {
               sizes="(min-width: 1024px) 52vw, 100vw"
               className={place.hero.className}
             />
-            <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-[46%] bg-gradient-to-r from-[#F4EFEC] via-[#F4EFEC]/50 to-transparent lg:block" />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#F4EFEC] to-transparent lg:hidden" />
+            <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-[46%] bg-gradient-to-r from-bg-surface via-bg-surface/50 to-transparent lg:block" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-bg-surface to-transparent lg:hidden" />
             <p className="absolute bottom-4 right-4 max-w-[70%] rounded-[6px] bg-[#1F3125]/55 px-2.5 py-1.5 text-right font-body text-[12px] font-medium leading-4 text-[#FFFCFB] backdrop-blur-[4px] md:bottom-5 md:right-5 md:text-[13px]">
               {place.hero.caption}
             </p>
