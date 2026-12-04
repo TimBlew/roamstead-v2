@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import { SEASON_EVENT, SEASON_STORAGE_KEY, seasonalHeroSource, resolveSeason, seasonalPolicy, type SeasonalMode, seasonalImageSource, type SeasonalImageSlot } from "@/lib/seasonal-theme";
 
 function subscribe(onChange: () => void) {
@@ -53,18 +53,48 @@ async function selectSeason(mode: SeasonalMode) {
   else apply();
 }
 
+function Snowflake() {
+  return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4l3 3 3-3M9 20l3-3 3 3M4 10l4-1-1-4M20 14l-4 1 1 4M4 14l4 1-1 4M20 10l-4-1 1-4" /></svg>;
+}
+function Sun() {
+  return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></svg>;
+}
+
 export function SeasonSelector() {
   const season = useSeason();
+  const pending = useRef<{ mode: SeasonalMode } | null>(null);
+  const choose = (mode: SeasonalMode) => {
+    const request = { mode };
+    pending.current = request;
+    void selectSeason(mode).finally(() => {
+      if (pending.current === request) pending.current = null;
+    });
+  };
   return (
-    <div className="season-selector" role="group" aria-label="Explore Roamstead by season">
-      <button type="button" data-mode="winter" aria-label="Winter" aria-pressed={season === "winter"} onClick={() => void selectSeason("winter")}>
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4l3 3 3-3M9 20l3-3 3 3M4 10l4-1-1-4M20 14l-4 1 1 4M4 14l4 1-1 4M20 10l-4-1 1-4" /></svg>
-        <span>Winter</span>
+    <div className="season-selector">
+      <button
+        className="season-selector__switch"
+        type="button"
+        role="switch"
+        aria-label="Summer — including spring and fall"
+        aria-describedby="season-selector-help"
+        aria-checked={season === "summer"}
+        onClick={() => choose((pending.current?.mode ?? snapshot()) === "winter" ? "summer" : "winter")}
+        onKeyDown={event => {
+          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+            event.preventDefault();
+            choose(event.key === "ArrowLeft" ? "winter" : "summer");
+          }
+        }}
+      >
+        <span aria-hidden="true" className="season-selector__icon season-selector__icon--winter"><Snowflake /></span>
+        <span aria-hidden="true" className="season-selector__icon season-selector__icon--summer"><Sun /></span>
+        <span aria-hidden="true" className="season-selector__thumb">
+          <span className="season-selector__thumb-winter"><Snowflake /></span>
+          <span className="season-selector__thumb-summer"><Sun /></span>
+        </span>
       </button>
-      <button type="button" data-mode="summer" aria-label="Summer — including spring and fall" aria-pressed={season === "summer"} onClick={() => void selectSeason("summer")}>
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></svg>
-        <span>Summer</span>
-      </button>
+      <span id="season-selector-help" className="sr-only">Off selects Winter, shown by the snowflake on the left. On selects Summer, including spring and fall, shown by the sun on the right.</span>
       <span className="sr-only" aria-live="polite">{season ? season === "winter" ? "Winter experience selected" : "Spring, summer and fall experience selected" : ""}</span>
     </div>
   );

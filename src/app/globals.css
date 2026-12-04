@@ -388,7 +388,9 @@ body:has(#admin-root) #main-content { padding-top: 0; }
 
 /* Keep the existing 1px geometry without a visible divider or shifted controls. */
 .site-nav { background: var(--season-nav-bg); border-color: transparent; }
-.site-nav__inner { grid-template-columns: minmax(0,1fr) auto auto; gap: 8px; }
+.site-nav__inner { position: relative; display: flex; justify-content: space-between; gap: 8px; }
+.site-nav__brand { margin-right: auto; }
+.site-nav__right { display: flex; align-items: center; gap: 8px; height: 100%; }
 .site-nav__action--properties { display: none; }
 .site-nav__desktop-links { display: flex; }
 .site-nav__desktop-links a { color: var(--season-nav-text); font-size: 13px; padding: 0 8px; min-height: 44px; display: flex; align-items: center; }
@@ -398,11 +400,22 @@ body:has(#admin-root) #main-content { padding-top: 0; }
 html[data-season="winter"] .site-nav__logo--summer { display: none; }
 html[data-season="winter"] .site-nav__logo--winter { display: block; }
 .site-nav__action:focus-visible, .site-nav__desktop-links a:focus-visible, .site-nav__brand:focus-visible { outline: 2px solid var(--season-nav-text); outline-offset: 2px; }
-.season-selector { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--season-nav-border); border-radius: 28px; color: var(--season-nav-text); }
-.season-selector button { display: inline-flex; gap: 6px; justify-content: center; align-items: center; min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 24px; font-size: 13px; font-weight: 500; transition: background-color .25s, color .25s; }
-.season-selector svg { width: 17px; height: 17px; flex-shrink: 0; }
-.season-selector button:focus-visible { outline: 2px solid var(--season-nav-text); outline-offset: 4px; }
-html:not([data-season="winter"]) .season-selector [data-mode="summer"], html[data-season="winter"] .season-selector [data-mode="winter"] { background: var(--season-selected-bg); color: var(--season-selected-text); }
+.season-selector { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 88px; height: 44px; }
+.season-selector__switch { position: relative; display: block; width: 88px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: rgb(var(--tone-heading) / .08); box-shadow: inset 0 0 0 1px var(--season-nav-border); color: var(--season-nav-text); cursor: pointer; touch-action: manipulation; }
+.season-selector__icon, .season-selector__thumb { position: absolute; top: 4px; display: grid; place-items: center; width: 36px; height: 36px; }
+.season-selector__icon--winter { left: 4px; }
+.season-selector__icon--summer { left: 48px; }
+.season-selector__thumb { left: 4px; border-radius: 50%; background: var(--season-selected-bg); color: var(--season-selected-text); transform: translateX(44px); box-shadow: 0 1px 3px rgb(0 0 0 / .12); transition: transform 320ms cubic-bezier(.22, 1, .36, 1), background-color 320ms ease, color 320ms ease; view-transition-name: seasonal-toggle-thumb; }
+.season-selector__thumb > span { display: grid; place-items: center; }
+.season-selector svg { width: 18px; height: 18px; }
+.season-selector__switch:focus-visible { outline: 2px solid var(--season-nav-text); outline-offset: 3px; }
+.season-selector__thumb-winter, html[data-season="winter"] .season-selector__thumb-summer { display: none !important; }
+html[data-season="winter"] .season-selector__thumb-winter { display: grid !important; }
+html[data-season="winter"] .season-selector__thumb { transform: translateX(0); }
+html:not([data-season="winter"]) .season-selector__icon--summer, html[data-season="winter"] .season-selector__icon--winter { opacity: 0; }
+/* Let the existing page transition animate the thumb's geometry, rather than hiding its CSS slide. */
+html:active-view-transition .season-selector__thumb { transition: none; }
+::view-transition-group(seasonal-toggle-thumb) { animation-duration: 320ms; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
 .seasonal-backdrop { position: absolute; inset: 0; background-image: var(--season-hero); background-size: cover; background-position: center; view-transition-name: seasonal-landscape; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-old(seasonal-landscape), ::view-transition-new(seasonal-landscape) { animation-duration: 480ms; }
@@ -410,23 +423,24 @@ html[data-season] :is(body, section, article, footer, .site-nav) { transition: b
 @media (max-width: 639px) {
   .site-nav { height: 60px; }
   #main-content { padding-top: 60px; }
-  .site-nav__inner { grid-template-columns: minmax(0, 1fr) auto auto auto; padding: 0 10px; gap: 4px; }
+  .site-nav__inner { padding: 0 10px; gap: 4px; }
+  .site-nav__right { gap: 4px; }
   .site-nav__logo { width: 88px; }
   .site-nav__brand { padding-right: 0; }
   .site-nav__desktop-links a { font-size: 12px; padding: 0 3px; }
-  .site-nav__action--book { font-size: 12px; padding: 0 9px; }
-  .season-selector { border: 0; padding: 0; gap: 0; }
-  .season-selector button { width: 44px; min-height: 44px; padding: 0; }
-  .season-selector button > span { display: none; }
-  .season-selector svg { width: 19px; height: 19px; }
+  .site-nav__action--book { font-size: 12px; padding: 0 5px; }
+
+}
+@media (max-width: 389px) {
+  .site-nav__desktop-links a, .site-nav__action--book { font-size: 11px; }
+  .site-nav__action--book { width: 60px; padding: 0 4px; white-space: normal; text-align: center; line-height: 14px; }
 }
 @media (max-width: 359px) {
   .site-nav__inner { padding: 0 6px; gap: 2px; }
   .site-nav__logo { width: 72px; }
-  .site-nav__action--book { padding: 0 6px; }
-}
-@media (min-width: 640px) {
-  .season-selector { padding: 0; border: 0; }
+  .site-nav__right { gap: 2px; }
+  .site-nav__desktop-links a { padding-inline: 1px; }
+  .site-nav__action--book { width: 52px; padding: 0 4px; white-space: normal; text-align: center; line-height: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
