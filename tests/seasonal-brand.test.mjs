@@ -18,3 +18,9 @@ test('winter body, heading, action, calendar and footer pairings meet normal-tex
 test('winter vector variants change only the original fill, never geometry',()=>{
  for(const name of['roamstead-logo','roamstead-collective-logo'])assert.equal(fs.readFileSync(`public/${name}-winter.svg`,'utf8'),fs.readFileSync(`public/${name}.svg`,'utf8').replace('#4a6e56','#3D5A75'));
 });
+
+test('shared property hero uses a seasonal token while Senator preserves its base panel',()=>{
+ const page=fs.readFileSync('src/app/properties/[slug]/page.tsx','utf8');
+ assert.ok(page.includes('[background:var(--property-hero-panel)]'));
+ assert.ok(page.includes('isSenator ? { background: "var(--property-hero-panel-base)" } : undefined'));
+});

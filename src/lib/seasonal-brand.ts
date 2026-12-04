@@ -169,4 +169,9 @@ export const publicColorRoles = {
 const rgb = (hex: string) => hex.slice(1).match(/../g)!.map(part => parseInt(part, 16)).join(" ");
 const roleDeclarations = (mode: "base" | "winter") => Object.entries(publicColorRoles).map(([name, colors]) => `--tone-${name}:${rgb(colors[mode])};`).join("");
 const winterDeclarations = Object.entries(winterSemanticTokens).map(([name, value]) => `--${name}:${value};`).join("");
-export const seasonalBrandStyles = `:root{${roleDeclarations("base")}}html[data-season="winter"]{${winterDeclarations}${roleDeclarations("winter")}--rs-ink:#3D5A75;--rs-ink-gradient:radial-gradient(120% 140% at 12% 0%,#4E6D89 0%,#3D5A75 42%,#30495F 100%);--rs-green-gradient:radial-gradient(120% 140% at 12% 0%,#4E6D89 0%,#3D5A75 50%,#30495F 100%);}`;
+/** Preserve the approved translucent hero treatment; winter uses navy and its deep supporting tone. */
+export const propertyHeroPanels = {
+  base: "linear-gradient(180deg,rgba(18,35,26,0.91) 0%,rgba(21,37,28,0.83) 46%,rgba(21,37,28,0.73) 100%)",
+  winter: "linear-gradient(180deg,rgba(37,58,76,0.91) 0%,rgba(61,90,117,0.83) 46%,rgba(61,90,117,0.73) 100%)",
+} as const;
+export const seasonalBrandStyles = `:root{${roleDeclarations("base")}--property-hero-panel-base:${propertyHeroPanels.base};--property-hero-panel:${propertyHeroPanels.base};}html[data-season="winter"]{${winterDeclarations}${roleDeclarations("winter")}--property-hero-panel:${propertyHeroPanels.winter};--rs-ink:#3D5A75;--rs-ink-gradient:radial-gradient(120% 140% at 12% 0%,#4E6D89 0%,#3D5A75 42%,#30495F 100%);--rs-green-gradient:radial-gradient(120% 140% at 12% 0%,#4E6D89 0%,#3D5A75 50%,#30495F 100%);}`;

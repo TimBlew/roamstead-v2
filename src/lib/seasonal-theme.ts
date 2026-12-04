@@ -29,11 +29,8 @@ export function resolveSeason(value: unknown, now: Date, policy: typeof seasonal
 
 export const seasonalBootScript = `(()=>{if(/^\\/(admin|internal)(\\/|$)/.test(location.pathname))return;let v;try{v=localStorage.getItem(${JSON.stringify(SEASON_STORAGE_KEY)})}catch{}document.documentElement.dataset.season=(${resolveSeason.toString()})(v,new Date(),${JSON.stringify(seasonalPolicy)});})();`;
 
-/** Private client derivatives are uploaded only to an authenticated CLI preview.
- * Public Git builds retain existing website imagery until photo release approval. */
-export const clientPhotoPreview = process.env.NEXT_PUBLIC_ROAMSTEAD_SEASONAL_PHOTOS === "client-preview";
+/** Approved derivatives are verified and installed by the standard build. */
 export function seasonalHeroSource(mode: SeasonalMode, width: number): string {
-  if (!clientPhotoPreview) return mode === "winter" ? "/images/local-nature.jpg" : "/images/hero-mountain-optimized.jpg";
   return `${seasonalThemes[mode].hero}-${width < 640 ? "mobile" : width > 1600 ? "2400" : "1600"}.webp`;
 }
 
@@ -64,13 +61,13 @@ export const seasonalImages: Record<SeasonalImageSlot, Record<SeasonalMode, { so
 };
 export function seasonalImageSource(slot: SeasonalImageSlot, mode: SeasonalMode, width: number): string {
   const photo = seasonalImages[slot][mode];
-  return clientPhotoPreview ? `/images/seasons/${photo.source}-${width < 640 ? "mobile" : "1600"}.webp` : photo.fallback;
+  return `/images/seasons/${photo.source}-${width < 640 ? "mobile" : "1600"}.webp`;
 }
 export const seasonalImageStyles = Object.entries(seasonalImages).map(([slot, modes]) =>
   (["summer", "winter"] as const).map(mode => {
     const root = mode === "summer" ? ":root" : 'html[data-season="winter"]';
     const photo = modes[mode];
-    const src = (size: string) => clientPhotoPreview ? `/images/seasons/${photo.source}-${size}.webp` : photo.fallback;
+    const src = (size: string) => `/images/seasons/${photo.source}-${size}.webp`;
     return `${root}{--season-${slot}:url('${src("1600")}')}@media(max-width:639px){${root}{--season-${slot}:url('${src("mobile")}')}}`;
   }).join("")
 ).join("");

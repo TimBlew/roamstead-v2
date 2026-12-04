@@ -3,4 +3,6 @@ node_modules
 .next
 .env*
 *.log
-# Do not exclude public/images/seasons: CLI previews include the private bundle.
+# Approved derivatives may be included in a verified offline CLI build.
+# Git builds retrieve them automatically from the configured private source.
+public/images/seasons/*-alternative-*.webp

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
-import { resolveSeason, seasonalPolicy, seasonalThemes, seasonalBootScript, seasonalHeroStyles, seasonalHeroSource, clientPhotoPreview } from '../src/lib/seasonal-theme.ts';
+import { resolveSeason, seasonalPolicy, seasonalThemes, seasonalBootScript, seasonalHeroStyles, seasonalHeroSource } from '../src/lib/seasonal-theme.ts';
 
 test('Denver boundaries are start-inclusive and end-exclusive, independent of UTC date', () => {
   for (const [date, expected] of [
@@ -32,7 +32,7 @@ test('four future themes map to exact existing logos and responsive derivative f
   assert.deepEqual(Object.keys(seasonalThemes),['winter','spring','summer','fall']);
   for(const theme of Object.values(seasonalThemes)) {
     assert.ok(fs.existsSync(`public${theme.logo}`));
-    for(const width of [390,1440,1920])assert.ok(fs.existsSync(`public${seasonalHeroSource(theme.mode,width)}`), 'Private preview builds require the approved local asset bundle');
+    for(const width of [390,1440,1920])assert.ok(fs.existsSync(`public${seasonalHeroSource(theme.mode,width)}`), 'Builds require the verified approved asset bundle');
   }
   assert.ok(seasonalHeroStyles.includes('@media(max-width:639px)'));
 });

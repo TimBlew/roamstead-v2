@@ -1,0 +1,95 @@
+{
+  "version": "v3-approved",
+  "assets": [
+    {
+      "file": "winter-mobile.webp",
+      "bytes": 54208,
+      "sha256": "ec5b0949849dbf03b66d7069e09ab803583f866017a053b3e039bdcc5d44dbda"
+    },
+    {
+      "file": "winter-1600.webp",
+      "bytes": 220232,
+      "sha256": "db6ce885c999fafeaa8df4bc9a47e5ae6e85a343fa90ac147cb61abb8ba50cab"
+    },
+    {
+      "file": "winter-2400.webp",
+      "bytes": 406196,
+      "sha256": "d807908d8ac983a8ecad80b13590a88d9c6d82da101331759d7bdb9e9599bfa7"
+    },
+    {
+      "file": "summer-mobile.webp",
+      "bytes": 49658,
+      "sha256": "e0627228cb855070d8a9fdcb0a4ccf5543b5fcff4867ea43c60aa9f3367c7f4e"
+    },
+    {
+      "file": "summer-1600.webp",
+      "bytes": 127700,
+      "sha256": "7dead448102512f5c025be21133361084e9862c1380d32098b315ddaf77a2744"
+    },
+    {
+      "file": "summer-2400.webp",
+      "bytes": 226308,
+      "sha256": "77a120c81da96001ef92e9ff6cd6e23ab349d089002df11b09bd23471b22d0ad"
+    },
+    {
+      "file": "gather-winter-mobile.webp",
+      "bytes": 4358,
+      "sha256": "3e37249b0d593eae77e8f67c241f46697fae68b070c9dc918146a5c65b00010e"
+    },
+    {
+      "file": "gather-winter-1600.webp",
+      "bytes": 18738,
+      "sha256": "9aec4a4722ca5c910be3fef6119059d336e80a54239965190ea60104a5ef3f18"
+    },
+    {
+      "file": "gather-summer-mobile.webp",
+      "bytes": 13150,
+      "sha256": "1e90088b18dd1cb111615f8f591c1158dac92e0710a0fbe4a7dae6ae3c260c97"
+    },
+    {
+      "file": "gather-summer-1600.webp",
+      "bytes": 76224,
+      "sha256": "d925317b21c8fd292ff865e04a7483a6625d939fcc8cd7e9a18b30f4b5a12e4f"
+    },
+    {
+      "file": "activity-winter-mobile.webp",
+      "bytes": 8250,
+      "sha256": "bda8221977b8508c2d63a54ccf6f59eb39dae042cd126c38001042f1147f639e"
+    },
+    {
+      "file": "activity-winter-1600.webp",
+      "bytes": 47926,
+      "sha256": "c208078cab1d4392ce32663f4c165bdc1b0039076d8755c048cac0b06ea07801"
+    },
+    {
+      "file": "activity-summer-mobile.webp",
+      "bytes": 8828,
+      "sha256": "e74061cc232318d035ddbe2b0891e9168809624edf92eb0551f6c1ca302875c8"
+    },
+    {
+      "file": "activity-summer-1600.webp",
+      "bytes": 66898,
+      "sha256": "ccf9a3041851efd33ba246bea2f03edbbf6480ac4883d722a2167823f0d22855"
+    },
+    {
+      "file": "nature-winter-mobile.webp",
+      "bytes": 7308,
+      "sha256": "588af485737dce20a33b68c392c92fb0330f75728c772b7c47064d7001729469"
+    },
+    {
+      "file": "nature-winter-1600.webp",
+      "bytes": 45638,
+      "sha256": "88490391be9af464a2ea9c9ad79570b1fa631da216604b67c86a4aea0b3fe968"
+    },
+    {
+      "file": "nature-summer-mobile.webp",
+      "bytes": 13672,
+      "sha256": "ba1e74e84d25e4a7d1a8a1f463149bf7b892df4376d1cc1a5479ea6c886e8432"
+    },
+    {
+      "file": "nature-summer-1600.webp",
+      "bytes": 104544,
+      "sha256": "0cda1cb7060da0004cce681e8f482ee7e0883a2f13bd0f623bbb41c33fedad67"
+    }
+  ]
+}

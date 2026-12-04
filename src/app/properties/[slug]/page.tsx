@@ -147,7 +147,7 @@ export default async function PropertyPage({ params }: PageProps) {
         <div className="absolute inset-0 bg-gradient-to-t from-black/22 via-transparent to-transparent" />
 
         <div className="relative z-10 mx-auto w-full max-w-[1440px] px-[16px] pb-[20px] pt-[24px] md:flex md:justify-center md:px-10 md:py-12 lg:px-12">
-          <div className="w-full max-w-[620px] rounded-[18px] border border-white/20 bg-[linear-gradient(180deg,rgba(18,35,26,0.91)_0%,rgba(21,37,28,0.83)_46%,rgba(21,37,28,0.73)_100%)] px-[22px] py-[24px] shadow-[0_18px_48px_rgba(0,0,0,0.24)] backdrop-blur-[14px] md:max-w-[580px] md:rounded-[18px] md:px-8 md:py-7 lg:max-w-[600px]">
+          <div style={isSenator ? { background: "var(--property-hero-panel-base)" } : undefined} className="w-full max-w-[620px] rounded-[18px] border border-white/20 [background:var(--property-hero-panel)] px-[22px] py-[24px] shadow-[0_18px_48px_rgba(0,0,0,0.24)] backdrop-blur-[14px] md:max-w-[580px] md:rounded-[18px] md:px-8 md:py-7 lg:max-w-[600px]">
             <p className="font-body text-[13px] font-semibold leading-5 tracking-[-0.24px] text-[rgb(var(--tone-highlight-surface))] drop-shadow-[0_1px_3px_rgba(0,0,0,0.45)] md:text-[17px] md:leading-6 md:tracking-[-0.28px]">
               {hero.locationLabel}
             </p>
