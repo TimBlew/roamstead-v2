@@ -63,7 +63,7 @@ assert.equal(booking.includes("dateStepNote"), false);
 assert.doesNotMatch(booking, /guideStatusCopy\([^)]*\)\.body/);
 assert.doesNotMatch(booking, /booking partner|You will|before payment|so you can pay/);
 assert.ok(booking.includes("One step closer to your stay."));
-assert.ok(booking.includes('<p className="mt-[6px] max-w-[51ch] font-body text-[13px] leading-[1.45] text-[#6D6057] sm:text-[14px]">Continue to review your final total, confirm your details, and complete your reservation securely.</p>'));
+assert.ok(booking.includes('<p className="mt-[6px] max-w-[51ch] font-body text-[13px] leading-[1.45] text-[rgb(var(--tone-secondary))] sm:text-[14px]">Continue to review your final total, confirm your details, and complete your reservation securely.</p>'));
 assert.ok(booking.includes(">Continue to booking →</a>"));
 assert.equal(booking.includes("Check dates with Hostaway"), false);
 assert.equal(booking.includes('setMode("fallback")'), false);

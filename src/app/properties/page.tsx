@@ -42,9 +42,9 @@ export default function PropertiesPage() {
               >
                 {copy.properties.hero.headline}
               </h1>
-              <div className="mt-[22px] max-w-[590px] border-l border-[#4A6E57]/30 pl-[16px] md:mt-[26px] md:pl-[21px] lg:mt-[25px] lg:max-w-[525px]">
-                <p className="font-body text-[15px] font-medium leading-[1.6] tracking-[-0.19px] text-[#62584F] md:text-[17px] md:font-normal md:leading-[1.58] md:tracking-[-0.16px] lg:text-[18px] lg:leading-[1.55]">
-                  {copy.properties.hero.body} <span className="inline-block align-baseline font-heading text-[20px] font-medium leading-[1.15] tracking-[-0.035em] text-[#365A43] [text-shadow:0_1px_0_rgba(255,252,251,0.68),0_3px_12px_rgba(31,49,37,0.08)] md:text-[22px]" style={{ fontVariationSettings: '"opsz" 14, "wdth" 100' }}>{copy.properties.hero.accent}</span>
+              <div className="mt-[22px] max-w-[590px] border-l border-[rgb(var(--tone-action))]/30 pl-[16px] md:mt-[26px] md:pl-[21px] lg:mt-[25px] lg:max-w-[525px]">
+                <p className="font-body text-[15px] font-medium leading-[1.6] tracking-[-0.19px] text-[rgb(var(--tone-body-warm))] md:text-[17px] md:font-normal md:leading-[1.58] md:tracking-[-0.16px] lg:text-[18px] lg:leading-[1.55]">
+                  {copy.properties.hero.body} <span className="inline-block align-baseline font-heading text-[20px] font-medium leading-[1.15] tracking-[-0.035em] text-[rgb(var(--tone-emphasis))] [text-shadow:0_1px_0_rgba(255,252,251,0.68),0_3px_12px_rgba(31,49,37,0.08)] md:text-[22px]" style={{ fontVariationSettings: '"opsz" 14, "wdth" 100' }}>{copy.properties.hero.accent}</span>
                 </p>
               </div>
             </div>
@@ -106,7 +106,7 @@ export default function PropertiesPage() {
                   <div className="flex min-w-0 flex-col px-4 pb-4 pt-3.5 md:justify-start md:px-0 md:pb-0 md:pt-3">
                     <p className="font-body text-[12px] font-medium leading-4 tracking-[-0.24px] text-text-secondary md:text-[14px] md:leading-[20px] md:tracking-[-0.1px]">
                       {placePath ? (
-                        <a href={placePath} className="inline-flex min-h-[24px] items-center underline-offset-2 hover:text-brand-default hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57]">
+                        <a href={placePath} className="inline-flex min-h-[24px] items-center underline-offset-2 hover:text-brand-default hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--tone-action))]">
                           {placePath === "/midway" ? "Midway, Utah vacation rentals" : property.hero.locationLabel.replace(", Utah", "")}
                         </a>
                       ) : (
@@ -131,7 +131,7 @@ export default function PropertiesPage() {
                       {facts.join(" · ")}
                     </p>
 
-                    <a href={href} className="mt-4 inline-flex h-[46px] w-full items-center justify-center rounded-[8px] border border-[#D9CDC6] bg-bg-canvas px-[24px] font-body text-[14px] font-semibold text-[#2B302A] shadow-[0_2px_7px_rgba(41,29,22,0.045)] transition-[border-color,background-color,box-shadow] duration-200 hover:border-[#8FA393] hover:bg-bg-surface hover:shadow-[0_4px_12px_rgba(41,29,22,0.07)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57] md:h-[48px] md:w-fit md:min-w-[158px]">
+                    <a href={href} className="mt-4 inline-flex h-[46px] w-full items-center justify-center rounded-[8px] border border-[rgb(var(--tone-card-border))] bg-bg-canvas px-[24px] font-body text-[14px] font-semibold text-[rgb(var(--tone-card-action-ink))] shadow-[0_2px_7px_rgba(41,29,22,0.045)] transition-[border-color,background-color,box-shadow] duration-200 hover:border-[rgb(var(--tone-interactive-border))] hover:bg-bg-surface hover:shadow-[0_4px_12px_rgba(41,29,22,0.07)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--tone-action))] md:h-[48px] md:w-fit md:min-w-[158px]">
                       Check dates
                     </a>
                   </div>

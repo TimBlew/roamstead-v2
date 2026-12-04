@@ -23,7 +23,7 @@ export const PrimaryProperty: React.FC<PrimaryPropertyProps> = ({
   ctaLabel = "Check availability",
 }) => {
   return (
-    <article className="flex w-full flex-col gap-2 md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:items-end md:gap-6 md:rounded-[12px] md:border md:border-[#E1D7D1] md:bg-bg-subtle md:p-4">
+    <article className="flex w-full flex-col gap-2 md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:items-end md:gap-6 md:rounded-[12px] md:border md:border-[rgb(var(--tone-default-border))] md:bg-bg-subtle md:p-4">
       <a
         href={href}
         {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
@@ -52,7 +52,7 @@ export const PrimaryProperty: React.FC<PrimaryPropertyProps> = ({
           {description}
         </p>
         {badge ? (
-          <p className="mt-1 font-body text-[13px] font-medium leading-5 tracking-[-0.26px] text-[#291D16] md:mt-0 md:w-full md:text-[20px] md:leading-8 md:tracking-[-0.4px]">
+          <p className="mt-1 font-body text-[13px] font-medium leading-5 tracking-[-0.26px] text-[rgb(var(--tone-primary-ink))] md:mt-0 md:w-full md:text-[20px] md:leading-8 md:tracking-[-0.4px]">
             {badge}
           </p>
         ) : null}

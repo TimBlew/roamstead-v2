@@ -4,7 +4,7 @@ import Image from "next/image";
 export function SenatorBand({ campaign }: { campaign: "senator-band" | "properties-page" }) {
   const href = `https://hebersenator.com/?utm_source=roamstead-co&utm_medium=referral&utm_campaign=${campaign}`;
   return (
-    <section className="bg-bg-surface px-2 pb-2 pt-3 sm:px-4 md:px-8 md:py-12">
+    <section className="senator-identity bg-bg-surface px-2 pb-2 pt-3 sm:px-4 md:px-8 md:py-12">
       <div className="mx-auto grid max-w-[1360px] overflow-hidden rounded-[12px] bg-bg-canvas md:rounded-[16px] md:grid-cols-[48%_52%]">
         <div className="relative min-h-[220px] sm:min-h-[260px] md:min-h-[390px]">
           <Image src="/images/senator-main.jpg" alt="The Heber Senator historic sandstone Victorian" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover object-[center_42%]" />

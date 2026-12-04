@@ -27,13 +27,13 @@ function ComparisonStay({ stay }: { stay: PlaceComparisonStay }) {
         className="mt-2 font-heading text-[32px] font-medium leading-[1.05] tracking-[-0.04em] text-brand-text md:text-[40px]"
         style={headingStyle}
       >
-        <a href={href} className="transition-colors hover:text-brand-default focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4A6E57]">
+        <a href={href} className="transition-colors hover:text-brand-default focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[rgb(var(--tone-action))]">
           {property.hero.title}
         </a>
       </h3>
       <ul className="mt-4 space-y-2">
         {stay.points.map((point) => (
-          <li key={point} className="flex items-start gap-2 font-body text-[15px] leading-6 text-[#5F534B] md:text-[16px] md:leading-7">
+          <li key={point} className="flex items-start gap-2 font-body text-[15px] leading-6 text-[rgb(var(--tone-body))] md:text-[16px] md:leading-7">
             <span aria-hidden="true" className="mt-[9px] h-[5px] w-[5px] shrink-0 rounded-full bg-brand-default" />
             <span>{point}</span>
           </li>
@@ -42,13 +42,13 @@ function ComparisonStay({ stay }: { stay: PlaceComparisonStay }) {
       <div className="mt-6 flex flex-col gap-3 sm:mt-auto sm:flex-row sm:items-center sm:pt-6">
         <a
           href={href}
-          className="inline-flex min-h-[48px] w-full items-center justify-center rounded-[8px] border border-border-strong bg-bg-canvas px-5 py-3 text-center font-body text-[14px] font-semibold text-[#253329] transition-[border-color,background-color] duration-200 hover:border-[#8FA393] hover:bg-bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57] sm:w-auto sm:min-w-[168px]"
+          className="inline-flex min-h-[48px] w-full items-center justify-center rounded-[8px] border border-border-strong bg-bg-canvas px-5 py-3 text-center font-body text-[14px] font-semibold text-[rgb(var(--tone-action-ink))] transition-[border-color,background-color] duration-200 hover:border-[rgb(var(--tone-interactive-border))] hover:bg-bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--tone-action))] sm:w-auto sm:min-w-[168px]"
         >
           Explore {property.hero.title}
         </a>
         <a
           href={datesHref}
-          className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[8px] bg-brand-default px-5 py-3 text-center font-body text-[14px] font-semibold text-[#FFFCFB] transition-[background-color] duration-200 hover:bg-brand-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F3125] sm:w-auto sm:min-w-[168px]"
+          className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[8px] bg-brand-default px-5 py-3 text-center font-body text-[14px] font-semibold text-[#FFFCFB] transition-[background-color] duration-200 hover:bg-brand-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--tone-heading))] sm:w-auto sm:min-w-[168px]"
         >
           Check dates
           <ExploreIcon />
@@ -69,7 +69,7 @@ function PlanningBlock({ block }: { block: PlacePlanningBlock }) {
       </h3>
       <div className="mt-3 space-y-3">
         {block.paragraphs.map((paragraph) => (
-          <p key={paragraph} className="font-body text-[16px] leading-[1.65] text-[#5F534B] md:text-[17px] md:leading-[1.7]">
+          <p key={paragraph} className="font-body text-[16px] leading-[1.65] text-[rgb(var(--tone-body))] md:text-[17px] md:leading-[1.7]">
             {paragraph}
           </p>
         ))}
@@ -78,7 +78,7 @@ function PlanningBlock({ block }: { block: PlacePlanningBlock }) {
         href={block.sourceHref}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-4 inline-flex font-body text-[15px] font-semibold text-brand-default underline-offset-[3px] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4A6E57]"
+        className="mt-4 inline-flex font-body text-[15px] font-semibold text-brand-default underline-offset-[3px] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[rgb(var(--tone-action))]"
       >
         {block.sourceLabel} (official page)
       </a>
@@ -95,7 +95,7 @@ function LodgingNote({ note }: { note: PlaceLodgingNote }) {
       >
         {note.heading}
       </h3>
-      <p className="mt-3 font-body text-[16px] leading-[1.65] text-[#5F534B] md:text-[17px] md:leading-[1.7]">
+      <p className="mt-3 font-body text-[16px] leading-[1.65] text-[rgb(var(--tone-body))] md:text-[17px] md:leading-[1.7]">
         {note.body}
       </p>
     </article>
@@ -118,7 +118,7 @@ export function PlaceHubDetails({ place }: { place: Place }) {
             >
               {place.comparison.heading}
             </h2>
-            <p className="mt-4 max-w-[640px] font-body text-[16px] leading-[1.65] text-[#5F534B] md:text-[18px] md:leading-[1.7]">
+            <p className="mt-4 max-w-[640px] font-body text-[16px] leading-[1.65] text-[rgb(var(--tone-body))] md:text-[18px] md:leading-[1.7]">
               {place.comparison.intro}
             </p>
             <div className="mt-6 grid gap-4 md:mt-8 md:grid-cols-2 md:gap-6">

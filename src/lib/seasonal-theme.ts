@@ -1,4 +1,4 @@
-/** Preview treatments use existing site colors, not verified original seasonal branding. */
+/** Two public modes; official base palettes and semantic winter roles live in seasonal-brand.ts. */
 export type Season = "winter" | "spring" | "summer" | "fall";
 export type SeasonalMode = "winter" | "summer";
 export const SEASON_STORAGE_KEY = "rs_season_v1";

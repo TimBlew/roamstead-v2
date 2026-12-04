@@ -90,7 +90,7 @@ function DetailList({ heading, items }: { heading: string; items: string[] }) {
         {items.map((item) => (
           <li
             key={item}
-            className="flex min-h-[44px] items-center border-b border-border-subtle py-[8px] font-body text-[15px] font-normal leading-[22px] tracking-[-0.3px] text-[#4E433C] md:min-h-[48px] md:py-[8px]"
+            className="flex min-h-[44px] items-center border-b border-border-subtle py-[8px] font-body text-[15px] font-normal leading-[22px] tracking-[-0.3px] text-[rgb(var(--tone-body-strong))] md:min-h-[48px] md:py-[8px]"
           >
             {item}
           </li>
@@ -148,7 +148,7 @@ export default async function PropertyPage({ params }: PageProps) {
 
         <div className="relative z-10 mx-auto w-full max-w-[1440px] px-[16px] pb-[20px] pt-[24px] md:flex md:justify-center md:px-10 md:py-12 lg:px-12">
           <div className="w-full max-w-[620px] rounded-[18px] border border-white/20 bg-[linear-gradient(180deg,rgba(18,35,26,0.91)_0%,rgba(21,37,28,0.83)_46%,rgba(21,37,28,0.73)_100%)] px-[22px] py-[24px] shadow-[0_18px_48px_rgba(0,0,0,0.24)] backdrop-blur-[14px] md:max-w-[580px] md:rounded-[18px] md:px-8 md:py-7 lg:max-w-[600px]">
-            <p className="font-body text-[13px] font-semibold leading-5 tracking-[-0.24px] text-[#E6F0E5] drop-shadow-[0_1px_3px_rgba(0,0,0,0.45)] md:text-[17px] md:leading-6 md:tracking-[-0.28px]">
+            <p className="font-body text-[13px] font-semibold leading-5 tracking-[-0.24px] text-[rgb(var(--tone-highlight-surface))] drop-shadow-[0_1px_3px_rgba(0,0,0,0.45)] md:text-[17px] md:leading-6 md:tracking-[-0.28px]">
               {hero.locationLabel}
             </p>
 
@@ -168,7 +168,7 @@ export default async function PropertyPage({ params }: PageProps) {
                 <div className="grid grid-cols-2 gap-x-[14px] gap-y-[12px] md:gap-x-[28px] md:gap-y-[14px]">
                   {highlights.primary.map((item) => (
                     <div key={item} className="flex items-center gap-[10px] font-body text-[13px] font-medium leading-[1.4] tracking-[-0.1px] text-[#FFFCFB] md:text-[14px]">
-                      <span aria-hidden="true" className="h-[5px] w-[5px] shrink-0 rounded-full bg-[#C8DCC7]" />
+                      <span aria-hidden="true" className="h-[5px] w-[5px] shrink-0 rounded-full bg-[rgb(var(--tone-highlight-border))]" />
                       <span>{item}</span>
                     </div>
                   ))}
@@ -213,7 +213,7 @@ export default async function PropertyPage({ params }: PageProps) {
               </h2>
             </div>
 
-            <div className="rounded-[14px] border border-[#E1D7D1] bg-bg-canvas px-3 pb-3 pt-3 shadow-[0_8px_24px_rgba(41,29,22,0.04)] sm:px-6 md:px-7 md:pb-6 md:pt-4">
+            <div className="rounded-[14px] border border-[rgb(var(--tone-default-border))] bg-bg-canvas px-3 pb-3 pt-3 shadow-[0_8px_24px_rgba(41,29,22,0.04)] sm:px-6 md:px-7 md:pb-6 md:pt-4">
               <RoamsteadBooking listingId={listingId} propertySlug={slug} guide={guidedBooking} />
             </div>
           </div>
@@ -247,7 +247,7 @@ export default async function PropertyPage({ params }: PageProps) {
                       >
                         {story.title}
                       </h3>
-                      <div className="mt-[16px] font-body text-[15px] font-normal leading-6 tracking-[-0.34px] text-[#5F534B] md:text-[17px] md:leading-[29px]">
+                      <div className="mt-[16px] font-body text-[15px] font-normal leading-6 tracking-[-0.34px] text-[rgb(var(--tone-body))] md:text-[17px] md:leading-[29px]">
                         {story.paragraphs.map((paragraph) => (
                           <p key={paragraph} className="mb-[12px] last:mb-0 md:mb-[16px]">
                             {paragraph}
@@ -310,7 +310,7 @@ export default async function PropertyPage({ params }: PageProps) {
               ))}
               {placePath && placeLabel ? (
                 <p className="pt-1">
-                  <a href={placePath} className="font-medium text-brand-default underline-offset-[3px] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57]">
+                  <a href={placePath} className="font-medium text-brand-default underline-offset-[3px] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--tone-action))]">
                     {placeLabel}
                   </a>
                 </p>

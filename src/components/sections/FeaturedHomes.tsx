@@ -43,7 +43,7 @@ export const FeaturedHomes: React.FC<FeaturedHomesProps> = ({ showAll = false })
         </h2>
         <a
           href="/properties"
-          className="inline-flex h-[44px] shrink-0 items-center justify-center rounded-[8px] border border-border-strong bg-bg-canvas px-[16px] font-body text-[12px] font-semibold leading-none tracking-[-0.2px] text-[#253329] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_2px_5px_rgba(9,22,16,0.06),0_8px_20px_rgba(9,22,16,0.09)] transition-[transform,box-shadow,background-color,border-color] duration-300 hover:-translate-y-[2px] hover:border-[#B6C5B9] hover:bg-white hover:shadow-[inset_0_1px_0_rgba(255,255,255,1),0_5px_12px_rgba(9,22,16,0.09),0_12px_26px_rgba(9,22,16,0.14)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A6E57] active:translate-y-0 md:h-10 md:px-4 md:text-[16px] md:leading-6 md:tracking-[-0.32px]"
+          className="inline-flex h-[44px] shrink-0 items-center justify-center rounded-[8px] border border-border-strong bg-bg-canvas px-[16px] font-body text-[12px] font-semibold leading-none tracking-[-0.2px] text-[rgb(var(--tone-action-ink))] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_2px_5px_rgba(9,22,16,0.06),0_8px_20px_rgba(9,22,16,0.09)] transition-[transform,box-shadow,background-color,border-color] duration-300 hover:-translate-y-[2px] hover:border-[rgb(var(--tone-soft-border))] hover:bg-white hover:shadow-[inset_0_1px_0_rgba(255,255,255,1),0_5px_12px_rgba(9,22,16,0.09),0_12px_26px_rgba(9,22,16,0.14)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--tone-action))] active:translate-y-0 md:h-10 md:px-4 md:text-[16px] md:leading-6 md:tracking-[-0.32px]"
         >
           View all stays
         </a>
@@ -61,7 +61,7 @@ export const FeaturedHomes: React.FC<FeaturedHomesProps> = ({ showAll = false })
           {[0, 1, 2, 3].map((index) => (
             <span
               key={index}
-              className={`h-1.5 rounded-full transition-all duration-200 ${activeProperty === index ? "w-4 bg-brand-default" : "w-1.5 bg-[#D8CCC4]"}`}
+              className={`h-1.5 rounded-full transition-all duration-200 ${activeProperty === index ? "w-4 bg-brand-default" : "w-1.5 bg-[rgb(var(--tone-control-border))]"}`}
             />
           ))}
         </div>

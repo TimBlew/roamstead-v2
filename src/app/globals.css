@@ -356,7 +356,7 @@ a {
   }
 
   .site-nav__action--book:hover {
-    background: #3C6049;
+    background: var(--color-brand-hover);
   }
 }
 
@@ -377,8 +377,7 @@ body:has(#admin-root) #main-content { padding-top: 0; }
 .rs-green-band, .rs-green-band * { color: #FFFCFB; }
 .rs-eyebrow { font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
 
-/* Seasonal preview: reuses established Green B and warm-neutral colors. Original
-   four-theme brand packages remain a creative acceptance dependency. */
+/* Non-winter selector defaults; official winter values come from seasonal-brand.ts. */
 :root {
   --season-nav-bg: var(--color-bg-surface);
   --season-nav-text: #1F3125;
@@ -386,20 +385,7 @@ body:has(#admin-root) #main-content { padding-top: 0; }
   --season-selected-bg: #4A6E57;
   --season-selected-text: #FFFCFB;
 }
-html[data-season="winter"] {
-  --color-bg-canvas: #FFFCFB;
-  --color-bg-subtle: #F4EFEC;
-  --color-bg-surface: #E7ECE8;
-  --color-bg-second-surface: #1F3125;
-  --color-border-subtle: #C9D3CB;
-  --color-border-default: #B6C5B9;
-  --color-border-strong: #9BB1A1;
-  --season-nav-bg: #1F3125;
-  --season-nav-text: #FFFCFB;
-  --season-nav-border: #9BB1A1;
-  --season-selected-bg: #FFFCFB;
-  --season-selected-text: #1F3125;
-}
+
 .site-nav { background: var(--season-nav-bg); border-color: var(--season-nav-border); }
 .site-nav__inner { grid-template-columns: minmax(0,1fr) auto auto; gap: 8px; }
 .site-nav__action--properties { display: none; }
@@ -456,3 +442,21 @@ html[data-season] :is(body, section, article, footer, .site-nav) { transition: b
 @media (max-width: 639px) {
   .seasonal-hero-shade { background: linear-gradient(180deg, rgba(12,22,18,.48), rgba(12,22,18,.42) 65%, rgba(12,22,18,.08)); }
 }
+
+/* Senator retains its established independent warm/green identity. */
+.senator-identity {
+  --color-bg-canvas:#FFFCFB; --color-bg-surface:#F4EFEC;
+  --color-brand-default:#4A6E57; --color-brand-text:#1F3125;
+  --color-text-secondary:#6D6057;
+}
+html[data-season="winter"] .seasonal-image--gather { box-shadow: inset 0 -3px 0 var(--season-timber); }
+html[data-season="winter"] .season-selector button:focus-visible { outline-color:var(--season-nav-text); }
+
+.season-brand--winter { display:none; }
+html[data-season="winter"] .season-brand--base { display:none; }
+html[data-season="winter"] .season-brand--winter { display:block; }
+html[data-season="winter"] .site-nav__action--book { background:var(--color-button-primary-text); color:var(--color-brand-default); border-color:var(--season-sky); }
+html[data-season="winter"] .site-nav__action--book:hover { background:var(--color-bg-surface); }
+
+.footer-credit { color:rgb(var(--tone-surface) / .65); }
+html[data-season="winter"] .footer-credit { color:var(--color-text-dark-secondary); }
