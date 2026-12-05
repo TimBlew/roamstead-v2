@@ -421,11 +421,6 @@ html[data-season="winter"] .site-nav__logo { background-color: #FFFCFB; }
 :is(.season-selector[data-toggle-season="winter"], html[data-season="winter"] .season-selector:not([data-toggle-season])) .season-selector__thumb-winter { display: grid !important; }
 :is(.season-selector[data-toggle-season="winter"], html[data-season="winter"] .season-selector:not([data-toggle-season])) .season-selector__thumb { transform: translateX(0); }
 :is(.season-selector[data-toggle-season="summer"], html:not([data-season="winter"]) .season-selector:not([data-toggle-season])) .season-selector__icon--summer, :is(.season-selector[data-toggle-season="winter"], html[data-season="winter"] .season-selector:not([data-toggle-season])) .season-selector__icon--winter { opacity: 0; }
-/* Keep the live control out of the root snapshot: CSS owns its reversible motion. */
-.site-nav { view-transition-name: seasonal-navigation; }
-::view-transition-group(seasonal-navigation) { animation: none; }
-::view-transition-old(seasonal-navigation) { display: none; }
-::view-transition-new(seasonal-navigation) { animation: none; mix-blend-mode: normal; }
 :is(.season-selector[data-toggle-season="summer"], html:not([data-season="winter"]) .season-selector:not([data-toggle-season])) { --season-selected-bg: #4A6E57; --season-selected-text: #FFFCFB; --season-nav-text: #1F3125; }
 :is(.season-selector[data-toggle-season="winter"], html[data-season="winter"] .season-selector:not([data-toggle-season])) { --season-selected-bg: #FFFCFB; --season-selected-text: #3D5A75; --season-nav-text: #FFFCFB; }
 .season-selector__icon { color: var(--season-nav-text); transition: color 480ms cubic-bezier(.4, 0, .3, 1); }
@@ -438,11 +433,34 @@ html[data-season="winter"] .site-nav__logo { background-color: #FFFCFB; }
 .seasonal-backdrop__summer { background-image: var(--hero-summer); }
 .seasonal-backdrop__winter { background-image: var(--hero-winter); opacity: var(--hero-winter-opacity); transition: opacity 700ms cubic-bezier(.4, 0, .2, 1); }
 /* Homepage palette changes accompany the scene without snapshotting foreground content. */
-body:has(.seasonal-backdrop) :is(.site-nav, .site-nav__desktop-links a, .site-nav__action--book, main section) { transition-property: background-color, color, border-color, box-shadow; transition-duration: 700ms; transition-timing-function: cubic-bezier(.4, 0, .2, 1); }
+body:has(.seasonal-backdrop) main section { transition-property: background-color, color, border-color, box-shadow; transition-duration: 700ms; transition-timing-function: cubic-bezier(.4, 0, .2, 1); }
 .seasonal-backdrop ~ div a { transition: transform 300ms ease, box-shadow 300ms ease, background-color 700ms cubic-bezier(.4, 0, .2, 1), color 700ms cubic-bezier(.4, 0, .2, 1); }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-old(seasonal-landscape), ::view-transition-new(seasonal-landscape) { animation-duration: 480ms; }
-html[data-season] :is(body, section, article, footer, .site-nav) { transition: background-color 350ms ease, border-color 350ms ease, color 350ms ease; }
+html[data-season] :is(body, section, article, footer) { transition: background-color 350ms ease, border-color 350ms ease, color 350ms ease; }
+/* A reversible progress value supplies contrast only between the approved palettes. */
+@property --nav-palette-progress { syntax: "<number>"; inherits: true; initial-value: 0; }
+/* Persistent live navigation: one coordinated palette timeline on every route.
+   Include the masked logo's paint; its mask and DOM never change with the season. */
+.site-nav,
+.site-nav .site-nav__logo,
+.site-nav .site-nav__desktop-links a,
+.site-nav .site-nav__action--book {
+  transition-property: background-color, color, border-color, box-shadow;
+  transition-duration: 700ms;
+  transition-timing-function: cubic-bezier(.4, 0, .2, 1);
+}
+.site-nav {
+  --nav-palette-progress: 0;
+  --nav-transition-edge: calc(min(var(--nav-palette-progress), 1 - var(--nav-palette-progress)) * 1.8);
+  transition-property: background-color, color, border-color, box-shadow, --nav-palette-progress;
+}
+html[data-season="winter"] .site-nav { --nav-palette-progress: 1; }
+/* Endpoint opacity is zero. A fine dark edge prevents the opposite-lightness
+   foreground/background palettes from washing out as they cross in the middle. */
+.site-nav .site-nav__brand { filter: drop-shadow(0 0 .75px rgb(12 24 34 / var(--nav-transition-edge))); }
+.site-nav .site-nav__desktop-links a,
+.site-nav .site-nav__action--book { text-shadow: 0 0 1px rgb(12 24 34 / var(--nav-transition-edge)); }
 @media (max-width: 639px) {
   .season-selector { --toggle-width: 64px; --toggle-height: 30px; --toggle-thumb: 24px; --toggle-inset: 3px; --toggle-icon: 14px; }
   .site-nav { height: 60px; }
@@ -473,9 +491,8 @@ html[data-season] :is(body, section, article, footer, .site-nav) { transition: b
 }
 
 .seasonal-image { position: absolute; inset: 0; background-position: center; background-size: cover; }
-.seasonal-image--gather[data-ready="true"] { background-image: var(--season-gather); view-transition-name: seasonal-gather; }
-.seasonal-image--activity[data-ready="true"] { background-image: var(--season-activity); view-transition-name: seasonal-activity; }
-.seasonal-image--nature[data-ready="true"] { background-image: var(--season-nature); view-transition-name: seasonal-nature; }
+.pillar-image__layer { position: absolute; inset: 0; background-position: center; background-size: cover; }
+.pillar-image__winter { opacity: 0; transition: opacity 500ms cubic-bezier(.4, 0, .2, 1); }
 .seasonal-image--collection[data-ready="true"] { background-image: var(--season-collection); view-transition-name: seasonal-collection; }
 .seasonal-hero-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12,22,18,.45), rgba(12,22,18,.36) 40%, transparent 76%); }
 @media (max-width: 639px) {

@@ -65,7 +65,7 @@ export function seasonalImageSource(slot: SeasonalImageSlot, mode: SeasonalMode,
   const photo = seasonalImages[slot][mode];
   return seasonalAssetSource(`${photo.source}-${width < 640 ? "mobile" : "1600"}.webp`);
 }
-export const seasonalImageStyles = Object.entries(seasonalImages).map(([slot, modes]) =>
+export const seasonalImageStyles = Object.entries(seasonalImages).filter(([slot]) => slot === "collection").map(([slot, modes]) =>
   (["summer", "winter"] as const).map(mode => {
     const root = mode === "summer" ? ":root" : 'html[data-season="winter"]';
     const photo = modes[mode];

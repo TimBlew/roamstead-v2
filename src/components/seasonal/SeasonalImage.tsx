@@ -1,10 +1,15 @@
 "use client";
+import { PillarImage } from "./PillarImage";
 import { useEffect, useRef, useState } from "react";
 import { useSeason } from "./SeasonSelector";
 import { seasonalImages, type SeasonalImageSlot } from "@/lib/seasonal-theme";
 
-/** A single CSS-selected source prevents fetching both seasons before hydration. */
-export function SeasonalImage({ slot, priority = false }: { slot: SeasonalImageSlot; priority?: boolean }) {
+/** Pillars share decoded layers; collection keeps its existing CSS-selected source. */
+export function SeasonalImage(props: { slot: SeasonalImageSlot; priority?: boolean }) {
+  return props.slot !== "collection" ? <PillarImage slot={props.slot} /> : <StaticSeasonalImage {...props} />;
+}
+
+function StaticSeasonalImage({ slot, priority = false }: { slot: SeasonalImageSlot; priority?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(priority);
   const mode = useSeason();

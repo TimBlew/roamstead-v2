@@ -29,7 +29,7 @@ async function selectSeason(mode: SeasonalMode) {
   if (/^\/(admin|internal)(\/|$)/.test(location.pathname)) return;
   const request = ++switchRequest;
   // The homepage owns its decoded image layers and responds immediately.
-  // Other pages retain their existing decode-before-view-transition behavior.
+  // Other pages retain their existing decode-before-palette-change behavior.
   if (location.pathname !== "/" && snapshot() !== mode) {
     const sources: string[] = [];
     document.querySelectorAll<HTMLElement>('[data-season-slot][data-ready="true"]').forEach(element => {
@@ -50,9 +50,9 @@ async function selectSeason(mode: SeasonalMode) {
     // A functional preference only: no pageview, booking event, URL rewrite or visitor identifier.
     window.dispatchEvent(new Event(SEASON_EVENT));
   };
-  const doc = document as Document & { startViewTransition?: (update: () => void) => { updateCallbackDone: Promise<void> } };
-  if (location.pathname !== "/" && doc.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) await doc.startViewTransition(apply).updateCallbackDone;
-  else apply();
+  // Keep the live navigation and its CSS color transitions on screen. Browser
+  // snapshots replace live paints and interrupt the logo/control during reversal.
+  apply();
 }
 
 function Snowflake() {
