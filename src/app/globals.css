@@ -407,7 +407,13 @@ html[data-season="winter"] .site-nav__logo { background-color: #FFFCFB; }
 .season-selector__icon, .season-selector__thumb { position: absolute; top: calc((44px - var(--toggle-thumb)) / 2); display: grid; place-items: center; width: var(--toggle-thumb); height: var(--toggle-thumb); }
 .season-selector__icon--winter { left: var(--toggle-inset); }
 .season-selector__icon--summer { left: calc(var(--toggle-inset) + var(--toggle-travel)); }
-.season-selector__thumb { left: var(--toggle-inset); border-radius: 50%; background: var(--season-selected-bg); color: var(--season-selected-text); transform: translateX(var(--toggle-travel)); transition: transform 480ms cubic-bezier(.4, 0, .3, 1), background-color 480ms cubic-bezier(.4, 0, .3, 1), color 480ms cubic-bezier(.4, 0, .3, 1), scale 100ms ease-out; scale: 1; }
+.season-selector__thumb { left: var(--toggle-inset); border-radius: 50%; background: var(--season-selected-bg); color: var(--season-selected-text); transform: translateX(var(--toggle-travel)); transition: transform 480ms cubic-bezier(.4, 0, .3, 1), background-color 480ms cubic-bezier(.4, 0, .3, 1), color 480ms cubic-bezier(.4, 0, .3, 1), scale 100ms ease-out, box-shadow 100ms ease-out; scale: 1; }
+/* Satin surface: a soft cast shadow, close contact shadow and fine upper rim. */
+.season-selector__thumb {
+  background-image: linear-gradient(155deg, rgb(255 255 255 / .16), transparent 48%, rgb(0 0 0 / .10));
+  box-shadow: 0 3px 6px -1px rgb(12 24 34 / .32), 0 1px 2px rgb(12 24 34 / .30), inset 0 1px 0 rgb(255 255 255 / .55);
+}
+.season-selector__switch::before { box-shadow: inset 0 1px 2px rgb(12 24 34 / .18); }
 .season-selector__thumb > span { display: grid; place-items: center; }
 .season-selector svg { width: var(--toggle-icon); height: var(--toggle-icon); }
 .season-selector__switch:focus-visible { outline: 2px solid var(--season-nav-text); outline-offset: 3px; }
@@ -423,7 +429,7 @@ html[data-season="winter"] .site-nav__logo { background-color: #FFFCFB; }
 :is(.season-selector[data-toggle-season="summer"], html:not([data-season="winter"]) .season-selector:not([data-toggle-season])) { --season-selected-bg: #4A6E57; --season-selected-text: #FFFCFB; --season-nav-text: #1F3125; }
 :is(.season-selector[data-toggle-season="winter"], html[data-season="winter"] .season-selector:not([data-toggle-season])) { --season-selected-bg: #FFFCFB; --season-selected-text: #3D5A75; --season-nav-text: #FFFCFB; }
 .season-selector__icon { color: var(--season-nav-text); transition: color 480ms cubic-bezier(.4, 0, .3, 1); }
-.season-selector__switch:active .season-selector__thumb { scale: .975; }
+.season-selector__switch:active .season-selector__thumb { scale: .975; box-shadow: 0 1px 3px -1px rgb(12 24 34 / .25), 0 .5px 1px rgb(12 24 34 / .28), inset 0 1px 0 rgb(255 255 255 / .55); }
 @media (prefers-reduced-motion: reduce) {
   .season-selector__switch:active .season-selector__thumb { scale: 1; }
 }
