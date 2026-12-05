@@ -1,2 +1,7 @@
-studio-roamstead-site/
-studio-roamstead-site/**
+node_modules
+.git
+.next
+.env*
+*.log
+# Seasonal photography is served directly from the approved public CDN.
+public/images/seasons

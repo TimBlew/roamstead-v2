@@ -1,4 +1,8 @@
+import { seasonalAssetOrigin } from "@/lib/seasonal-assets";
+import { seasonalBrandStyles } from "@/lib/seasonal-brand";
 import { jsonLdString, organizationJsonLd } from "@/lib/structured-data";
+import { seasonalBootScript, seasonalHeroStyles, seasonalImageStyles } from "@/lib/seasonal-theme";
+import { SeasonalRouteBoundary } from "@/components/seasonal/SeasonalRouteBoundary";
 import type { Metadata } from "next";
 import { PublicAnalytics } from "@/components/analytics/PublicAnalytics";
 import "./globals.css";
@@ -21,9 +25,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="base">
+    <html lang="en" data-theme="base" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: seasonalBootScript }} />
+        <style dangerouslySetInnerHTML={{ __html: seasonalBrandStyles + seasonalHeroStyles + seasonalImageStyles }} />
         <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" sizes="any" />
+        <link rel="preconnect" href={seasonalAssetOrigin} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
@@ -32,10 +39,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
+        <SeasonalRouteBoundary />
         <PublicAnalytics />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(organizationJsonLd()) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "Roamstead Collective", url: siteUrl.toString() }).replace(/</g, "\\u003c") }} />
-        <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-[16px] focus:top-[8px] focus:z-[100] focus:rounded-[8px] focus:bg-[#FFFCFB] focus:px-[16px] focus:py-[12px] focus:text-[#1F3125]">Skip to content</a>
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-[16px] focus:top-[8px] focus:z-[100] focus:rounded-[8px] focus:bg-[#FFFCFB] focus:px-[16px] focus:py-[12px] focus:text-[rgb(var(--tone-heading))]">Skip to content</a>
         <Navigation />
         <main id="main-content" tabIndex={-1} className="pt-[52px]">{children}</main>
         <Footer />

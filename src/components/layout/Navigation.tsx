@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { SeasonSelector } from "@/components/seasonal/SeasonSelector";
 import React from "react";
 
 export const Navigation: React.FC = () => {
@@ -11,22 +12,21 @@ export const Navigation: React.FC = () => {
             alt="Roamstead"
             width={123}
             height={24}
-            className="site-nav__logo"
-            priority
+            className="site-nav__logo site-nav__logo--summer"
           />
+          <img src="/roamstead-logo-light.svg" alt="" width="123" height="24" className="site-nav__logo site-nav__logo--winter" />
         </a>
 
-        <a href="/properties" className="site-nav__action site-nav__action--properties">
-          Properties
-        </a>
+        <SeasonSelector />
 
-        <div className="site-nav__desktop-links">
-          <a href="/properties">Properties</a>
+        <div className="site-nav__right">
+          <div className="site-nav__desktop-links">
+            <a href="/properties">Properties</a>
+          </div>
+          <a href="/book" className="site-nav__action site-nav__action--book">
+            Book direct
+          </a>
         </div>
-
-        <a href="/book" className="site-nav__action site-nav__action--book">
-          Book direct
-        </a>
       </div>
     </nav>
   );

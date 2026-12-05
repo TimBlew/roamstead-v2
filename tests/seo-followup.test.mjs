@@ -70,7 +70,7 @@ if (process.env.SEO_RENDERED_HTML === "1") {
   }
   const home = read(".next/server/app/index.html");
   checkBusiness(schemas(home).find(schema => schema["@type"] === "LodgingBusiness"), "LodgingBusiness", "https://www.roamstead-co.com");
-  assert.ok(home.includes(`alt="${alt}"`));
+  assert.match(home, /role="img" aria-label="Mountain landscapes across the seasons"/);
   for (const item of getVisibleSeasonalItems(new Date())) {
     assert.ok(home.includes(`href="${item.path}"`));
     assert.ok(home.replaceAll("&#x27;", "'").includes(item.title));
