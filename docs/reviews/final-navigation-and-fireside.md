@@ -1,10 +1,8 @@
-# Approved Fireside conversation and continuous navigation
+# Continuous navigation and synchronized pillar images
 
-## Approved artwork and provenance
+## Final photography direction — December 5, 2026
 
-Candidate A / Fireside conversation is approved for winter Gather round. `public/images/editorial/gather-winter-fireside-v1.webp` is a byte-for-byte copy of the approved review derivative, without creative edits or recropping. Original generation prompt is candidate `a` in `gather-winter-prompts.json`. It was created with the built-in image-generation tool as fictional editorial artwork. It does not depict an actual Roamstead property, room or amenity. The image's accessible description explicitly records this distinction; it is not used in any property gallery. No location claim is made. Original generation output remains in the private local review package. This optimized derivative uses the existing responsive Next image pipeline; no new service or storage configuration.
-
-The previously proposed Lowell lounge has been replaced only in the winter Gather slot. Other photography and source mappings remain unchanged. Review-only candidate pages/assets have been removed now that selection is approved; their comparison evidence remains in the local review package and previous PR commit.
+All photography explorations are discontinued. Production mappings and responsive derivatives remain exact: Granary fireplace in winter and Hygge backyard in summer. Unused candidate assets and review pages are removed. No generated Gather artwork ships in this release. Historical exploration is retained only in Git history and private local evidence.
 
 ## Navigation diagnosis and correction
 
@@ -21,4 +19,4 @@ Repeatable frame verification: `scripts/qa/seasonal-navigation.cjs`, with NODE_P
 
 The navigation suite samples every animation frame in both directions and rapid reversal on homepage/property pages at 1440/390/320 px, in Chromium and WebKit. It asserts persistent visible nodes, unchanged rectangles and mask, multiple intermediate paints, no View Transition calls, exact toggle duration, keyboard focus, persistence and reduced motion. Browser videos and a rendered navigation filmstrip supplement DOM/computed-style evidence. Existing hero and pillar suites verify their approved timings and decoded-image behavior independently.
 
-Physical-device and actual screen-reader checks remain pending; emulated viewports are not physical devices. No production deployment or reservation/admin write is authorized.
+Physical-device and actual screen-reader checks remain pending; emulated viewports are not physical devices. Production release of these functional refinements is authorized. No reservation or admin write is performed.

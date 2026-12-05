@@ -1,6 +1,5 @@
 "use client";
 
-import { getImageProps } from "next/image";
 import { createContext, useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { SEASON_EVENT, seasonalImages, seasonalImageSource, type SeasonalImageSlot, type SeasonalMode } from "@/lib/seasonal-theme";
 
@@ -65,14 +64,7 @@ export function PillarImage({ slot }: { slot: Exclude<SeasonalImageSlot, "collec
       host.dataset.loading = "true";
       if (!decoded.has(key)) {
         const image = new Image();
-        if (slot === "gather") {
-          // Existing gallery JPEGs use Next's responsive optimizer. Other pillars
-          // retain their approved, optimized mobile/desktop Blob derivatives.
-          const { props } = getImageProps({ src: source, alt: photo.alt, width: 675, height: 450, sizes: `${size}px` });
-          image.sizes = props.sizes!;
-          image.srcset = props.srcSet!;
-          image.src = props.src;
-        } else image.src = source;
+        image.src = source;
         decoded.set(key, image.decode().then(() => image.currentSrc || image.src).catch(error => {
           decoded.delete(key);
           throw error;
