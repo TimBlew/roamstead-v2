@@ -45,7 +45,7 @@ export const seasonalHeroStyles = (["summer", "winter"] as const).map(mode => {
 export type SeasonalImageSlot = "gather" | "activity" | "nature" | "collection";
 export const seasonalImages: Record<SeasonalImageSlot, Record<SeasonalMode, { source: string; alt: string }>> = {
   gather: {
-    winter: { source: "/listings/lowell-302/living-01.jpg", alt: "Warm shared lounge with deep seating and layered textiles at The Lowell" },
+    winter: { source: "/images/editorial/gather-winter-fireside-v1.webp", alt: "Illustrative fireside gathering scene with two seats, warm textiles and a shared table; generated editorial artwork, not a Roamstead property interior" },
     summer: { source: "/images/lowell/dining.jpg", alt: "Sunlit communal dining table at The Lowell" },
   },
   activity: {

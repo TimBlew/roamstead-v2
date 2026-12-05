@@ -1,4 +1,6 @@
-# Gather round winter editorial candidates
+# Gather round winter editorial candidates (historical review)
+
+Candidate A has since been approved. See `final-navigation-and-fireside.md`. Comparison assets/page below describe review commit c80a00b and have been removed from the release branch; local evidence remains available.
 
 Creative review only; the approved synchronized 500ms crossfade is preserved byte-for-byte. No homepage photograph is locked or changed in this comparison commit.
 

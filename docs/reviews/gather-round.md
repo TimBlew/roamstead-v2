@@ -5,7 +5,7 @@ Preview-only creative review. Production baseline: `206117fca785816fadf6db93af74
 ## Photography
 
 - Gather round, non-winter: existing `/images/lowell/dining.jpg` — The Lowell's sunlit communal table.
-- Gather round, winter: existing `/listings/lowell-302/living-01.jpg` — The Lowell's warm shared lounge. Editorial seasonal selection, not a claim about the photograph's capture season.
+- Gather round, winter: approved `/images/editorial/gather-winter-fireside-v1.webp` — Fireside conversation, generated editorial artwork; not an actual Roamstead property interior. See `final-navigation-and-fireside.md` for provenance.
 - Four seasons, no off-season: approved `activity-summer` / `activity-winter` Blob derivatives, unchanged.
 - Local by nature: approved `nature-summer` / `nature-winter` Blob derivatives, unchanged.
 

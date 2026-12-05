@@ -24,7 +24,7 @@ async function inspect(p){
  for(const f of frames){assert.equal(f.opacities.length,3);assert.ok(Math.max(...f.opacities)-Math.min(...f.opacities)<.002,'three fades synchronized');for(let i=0;i<6;i++){assert.ok(f.nodes[i].visible);assert.deepEqual(f.nodes[i],frames[0].nodes[i],'all text nodes continuously mounted and stationary')}}
  return {frames:frames.length,intermediateOpacityValues:new Set(frames.map(f=>f.opacities[0])).size,textStable:true,synchronized:true};
 }
-function imageMode(url){if(url.includes('/_next/image?')){const src=new URL(url).searchParams.get('url');if(src==='/images/lowell/dining.jpg')return 'summer';if(src==='/listings/lowell-302/living-01.jpg')return 'winter'}const match=url.match(/(?:activity|nature)-(summer|winter)-/);return match?.[1]}
+function imageMode(url){if(url.includes('/_next/image?')){const src=new URL(url).searchParams.get('url');if(src==='/images/lowell/dining.jpg')return 'summer';if(src==='/images/editorial/gather-winter-fireside-v1.webp')return 'winter'}const match=url.match(/(?:activity|nature)-(summer|winter)-/);return match?.[1]}
 (async()=>{
  const results={cases:[],errors:[]},b=await chromium.launch();
  for(const width of [1440,390,320])for(const season of ['summer','winter']){
