@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { SeasonSelector } from "@/components/seasonal/SeasonSelector";
 import React from "react";
 
@@ -7,14 +6,7 @@ export const Navigation: React.FC = () => {
     <nav className="site-nav">
       <div className="site-nav__inner">
         <a href="/" className="site-nav__brand" aria-label="Roamstead home">
-          <Image
-            src="/roamstead-logo.svg"
-            alt="Roamstead"
-            width={123}
-            height={24}
-            className="site-nav__logo site-nav__logo--summer"
-          />
-          <img src="/roamstead-logo-light.svg" alt="" width="123" height="24" className="site-nav__logo site-nav__logo--winter" />
+          <span className="site-nav__logo" aria-hidden="true" />
         </a>
 
         <SeasonSelector />
