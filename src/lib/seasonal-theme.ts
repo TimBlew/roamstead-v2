@@ -46,7 +46,7 @@ export type SeasonalImageSlot = "gather" | "activity" | "nature" | "collection";
 export const seasonalImages: Record<SeasonalImageSlot, Record<SeasonalMode, { source: string; alt: string }>> = {
   gather: {
     winter: { source: "gather-winter", alt: "Seating around the fireplace at Granary" },
-    summer: { source: "gather-summer", alt: "Green backyard and sauna at Hygge House" },
+    summer: { source: "gather-summer", alt: "Living room seating around a wood coffee table beside a fireplace" },
   },
   activity: {
     winter: { source: "activity-winter", alt: "Skiers together on a snowy mountain" },
