@@ -1,6 +1,6 @@
 # Gather round non-winter — composition and photographic finishing
 
-Preview only, based on production2e401489046e1edaa631fc278cc5061ce13f5af8. Only two summer Gather derivative URLs change; all winter imagery, other images, copy, card geometry and motion code remain unchanged.
+Approved production candidate, based on production2e401489046e1edaa631fc278cc5061ce13f5af8. Only two summer Gather derivative URLs change; all winter imagery, other images, copy, card geometry and motion code remain unchanged.
 
 ## Source investigation
 
@@ -12,6 +12,6 @@ Built from original RGB pixels. Luminance-weighted shadow/midtone lift, increasi
 
 Desktop: x15/y50/580×400, retaining the broad seating/fireplace arrangement with less ceiling. Mobile: x140/y50/400×400 resized240×240, selected from three crops; lower and modestly tighter than production's x112/y0/450×450. Desktop filename1600 remains the existing delivery-slot name, not a claim of1600px source detail. WebP quality90; immutable hash paths under seasonal/gather-living-v2 in the existing public Blob store. Prior URLs remain untouched for rollback.
 
-/creative-review/gather-living-finish/index.html compares production and proposed photographs at actual rendered card sizes and in the full three-card section. Unlinked,noindex/nofollow review-only page. Conventional recipe, source search, original/master and alternatives remain in the private local review folder.
+The temporary comparison page/assets were removed after creative approval and retained in the private local review folder, together with the recipe, source search, original/master and alternatives. Approved image derivatives are unchanged.
 
-Build/catalog tests and protected-preview responsive/transition checks required. Stop for visual approval; no production deployment.
+Tim authorized controlled release after final build and regression verification. No further photographic changes.
