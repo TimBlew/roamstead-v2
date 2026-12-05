@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { SEASON_EVENT, SEASON_STORAGE_KEY, resolveSeason, seasonalPolicy, type SeasonalMode, seasonalImageSource, type SeasonalImageSlot } from "@/lib/seasonal-theme";
 
 function subscribe(onChange: () => void) {
@@ -44,13 +44,14 @@ async function selectSeason(mode: SeasonalMode) {
   }
   if (request !== switchRequest) return;
   const apply = () => {
+    if (request !== switchRequest) return;
     document.documentElement.dataset.season = mode;
     try { localStorage.setItem(SEASON_STORAGE_KEY, mode); } catch { /* Current document remains usable. */ }
     // A functional preference only: no pageview, booking event, URL rewrite or visitor identifier.
     window.dispatchEvent(new Event(SEASON_EVENT));
   };
-  const doc = document as Document & { startViewTransition?: (update: () => void) => unknown };
-  if (location.pathname !== "/" && doc.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) doc.startViewTransition(apply);
+  const doc = document as Document & { startViewTransition?: (update: () => void) => { updateCallbackDone: Promise<void> } };
+  if (location.pathname !== "/" && doc.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) await doc.startViewTransition(apply).updateCallbackDone;
   else apply();
 }
 
@@ -63,23 +64,30 @@ function Sun() {
 
 export function SeasonSelector() {
   const season = useSeason();
+  // Let the control respond immediately while property imagery finishes decoding.
+  const [interactionSeason, setInteractionSeason] = useState<SeasonalMode | null>(null);
+  const selectedSeason = interactionSeason ?? season;
   const pending = useRef<{ mode: SeasonalMode } | null>(null);
   const choose = (mode: SeasonalMode) => {
     const request = { mode };
     pending.current = request;
+    setInteractionSeason(mode);
     void selectSeason(mode).finally(() => {
-      if (pending.current === request) pending.current = null;
+      if (pending.current === request) {
+        pending.current = null;
+        setInteractionSeason(null);
+      }
     });
   };
   return (
-    <div className="season-selector">
+    <div className="season-selector" data-toggle-season={selectedSeason ?? undefined}>
       <button
         className="season-selector__switch"
         type="button"
         role="switch"
         aria-label="Summer — including spring and fall"
         aria-describedby="season-selector-help"
-        aria-checked={season === "summer"}
+        aria-checked={selectedSeason === "summer"}
         onClick={() => choose((pending.current?.mode ?? snapshot()) === "winter" ? "summer" : "winter")}
         onKeyDown={event => {
           if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
