@@ -438,6 +438,8 @@ body:has(.seasonal-backdrop) main section { transition-property: background-colo
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-old(seasonal-landscape), ::view-transition-new(seasonal-landscape) { animation-duration: 480ms; }
 html[data-season] :is(body, section, article, footer) { transition: background-color 350ms ease, border-color 350ms ease, color 350ms ease; }
+/* A reversible progress value supplies contrast only between the approved palettes. */
+@property --nav-palette-progress { syntax: "<number>"; inherits: true; initial-value: 0; }
 /* Persistent live navigation: one coordinated palette timeline on every route.
    Include the masked logo's paint; its mask and DOM never change with the season. */
 .site-nav,
@@ -448,6 +450,17 @@ html[data-season] :is(body, section, article, footer) { transition: background-c
   transition-duration: 700ms;
   transition-timing-function: cubic-bezier(.4, 0, .2, 1);
 }
+.site-nav {
+  --nav-palette-progress: 0;
+  --nav-transition-edge: calc(min(var(--nav-palette-progress), 1 - var(--nav-palette-progress)) * 1.8);
+  transition-property: background-color, color, border-color, box-shadow, --nav-palette-progress;
+}
+html[data-season="winter"] .site-nav { --nav-palette-progress: 1; }
+/* Endpoint opacity is zero. A fine dark edge prevents the opposite-lightness
+   foreground/background palettes from washing out as they cross in the middle. */
+.site-nav .site-nav__brand { filter: drop-shadow(0 0 .75px rgb(12 24 34 / var(--nav-transition-edge))); }
+.site-nav .site-nav__desktop-links a,
+.site-nav .site-nav__action--book { text-shadow: 0 0 1px rgb(12 24 34 / var(--nav-transition-edge)); }
 @media (max-width: 639px) {
   .season-selector { --toggle-width: 64px; --toggle-height: 30px; --toggle-thumb: 24px; --toggle-inset: 3px; --toggle-icon: 14px; }
   .site-nav { height: 60px; }
