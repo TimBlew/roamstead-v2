@@ -1,12 +1,12 @@
 "use client";
-import { GatherRoundImage } from "./GatherRoundImage";
+import { PillarImage } from "./PillarImage";
 import { useEffect, useRef, useState } from "react";
 import { useSeason } from "./SeasonSelector";
 import { seasonalImages, type SeasonalImageSlot } from "@/lib/seasonal-theme";
 
-/** A single CSS-selected source prevents fetching both seasons before hydration. */
+/** Pillars share decoded layers; collection keeps its existing CSS-selected source. */
 export function SeasonalImage(props: { slot: SeasonalImageSlot; priority?: boolean }) {
-  return props.slot === "gather" ? <GatherRoundImage /> : <StaticSeasonalImage {...props} />;
+  return props.slot !== "collection" ? <PillarImage slot={props.slot} /> : <StaticSeasonalImage {...props} />;
 }
 
 function StaticSeasonalImage({ slot, priority = false }: { slot: SeasonalImageSlot; priority?: boolean }) {

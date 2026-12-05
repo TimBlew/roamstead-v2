@@ -1,24 +1,28 @@
-# Gather round image refinement
+# Homepage pillar photography and coordinated crossfades
 
-Review baseline: production main `206117fca785816fadf6db93af74792fb850cad9`. Preview only; no release authorization.
+Preview-only creative review. Production baseline: `206117fca785816fadf6db93af74792fb850cad9` (PR #40). Latest main was fetched before preparation; social-sharing PR #41 remains open and is deliberately excluded until approved and merged.
 
-## Selection
+## Photography
 
-- Non-winter: `/images/lowell/dining.jpg` — The Lowell's sunlit communal dining table; directly supports “a table for everyone.” Replaces Hygge's incidental backyard/sauna image.
-- Winter: `/listings/lowell-302/living-01.jpg` — The Lowell's shared lounge, deep seating, wood and layered textiles. Its warmth and hospitality are stronger than the previous pale Granary fireplace image. This is a seasonal editorial choice, not a claim that the photo was taken in winter.
+- Gather round, non-winter: existing `/images/lowell/dining.jpg` — The Lowell's sunlit communal table.
+- Gather round, winter: existing `/listings/lowell-302/living-01.jpg` — The Lowell's warm shared lounge. Editorial seasonal selection, not a claim about the photograph's capture season.
+- Four seasons, no off-season: approved `activity-summer` / `activity-winter` Blob derivatives, unchanged.
+- Local by nature: approved `nature-summer` / `nature-winter` Blob derivatives, unchanged.
 
-Both are existing Roamstead-owned, authorized website assets already used in the property library. No original photography, licensing records, new public uploads, services or storage configuration are added. Existing gallery sources stay unchanged. Next's existing image optimizer serves responsive derivatives selected for the rendered card width and device pixel ratio. Previous Gather Blob derivatives remain available for rollback.
+No original photography, new uploads, licensing records, services or storage configuration added. Gather uses the existing Next responsive image optimizer. Other pillars retain the approved mobile/desktop Blob delivery and crops. Old Gather Blob files remain available for rollback.
 
-## Interaction
+## Shared interaction
 
-Persistent image layers crossfade over 500 ms with `cubic-bezier(.4,0,.2,1)`. Only the image opacity animates. The foreground remains outside the image component. The selected image is decoded before reveal; initial winter visits receive an opaque base, rapid changes cancel stale reveals, failed downloads retain the current scene and can retry. Only the selected photo is requested initially when near the viewport. Reduced motion uses the established zero-duration policy.
+`PillarImage` replaces the Gather-only implementation. `PillarImageGroup` adds React context without adding DOM. Lazy intersection registers cards as they approach the viewport; only the selected seasonal source loads initially. Decoded images are cached, and all registered cards wait for one another before committing in the same rendering frame. Every image uses a 500 ms opacity transition with `cubic-bezier(.4,0,.2,1)`.
 
-Copy, card dimensions, typography, other cards, 480 ms toggle and 700 ms hero implementation remain unchanged. This branch intentionally excludes the separate social-title PR #41.
+The warm layer remains opaque underneath. Initial winter reveal receives an opaque base. A slow or failed image keeps the entire group on its last complete scene, avoiding stagger and blank transitions. Failed sources can retry; a newer interaction invalidates pending reveals. Cached reversals start from the current CSS opacity. Reduced motion uses the existing zero-duration policy.
+
+Headings and body copy are outside the image component and remain mounted, visible and stationary. Other sections, card dimensions, typography, approved copy, 480 ms toggle and 700 ms hero are unchanged.
 
 ## Verification
 
-Local standard production build passed. Automated suite: 80 passed, 5 existing skips, 0 failures. Focused Chromium checks at 1440, 390 and 320 px in both seasons pass, including real intermediate opacity frames, same connected text nodes and geometry, rapid reversals and scoped axe checks. Mobile WebKit, reduced motion, delayed delivery, failed delivery and retry pass. No browser runtime errors observed.
+Standard production build passed. Automated suite: 80 passed, 5 existing skips, 0 failures.
 
-Repeat with `NODE_PATH=<Playwright-and-axe-module-directory> ROAM_BASE=<preview-origin> ROAM_EVIDENCE=<output-directory> node scripts/qa/seasonal-gather.cjs`. Set `BEFORE=1` for unchanged baseline captures. Optional `VERCEL_OIDC_TOKEN` is sent only to the exact preview origin. The script never submits booking writes.
+Run `NODE_PATH=<Playwright-and-axe-module-directory> ROAM_BASE=<preview-origin> ROAM_EVIDENCE=<directory> node scripts/qa/seasonal-pillars.cjs`. Optional `VERCEL_OIDC_TOKEN` is restricted to the exact preview origin. Checks cover both seasons at desktop/mobile widths, synchronized intermediate opacity frames across three cards, stable six text nodes and geometry, selected-season-only initial loading, lazy loading, rapid reversal, cancellation during an outstanding download, delayed/failed-image group retention and retry, reduced motion, scoped axe and mobile WebKit. Recordings show all three cards together. No booking/admin writes are made.
 
-Emulated mobile browser checks are not physical-device verification. Actual screen-reader and physical-device checks remain pending. Review evidence is kept outside the repository to avoid committing generated screenshots/video.
+Physical-device and actual screen-reader checks remain pending. Review evidence stays outside Git. No production release is authorized.
