@@ -6,15 +6,15 @@ import { seasonalHeroSource, seasonalImageSource } from '../src/lib/seasonal-the
 const manifest=JSON.parse(fs.readFileSync('config/seasonal-assets.json','utf8'));
 
 test('all responsive selections resolve to the pinned public derivative inventory',()=>{
- assert.equal(manifest.assets.length,18);
- assert.equal(new Set(manifest.assets.map(a=>a.source)).size,18);
+ assert.equal(manifest.assets.length,21);
+ assert.equal(new Set(manifest.assets.map(a=>a.source)).size,21);
  const used=new Set();
  for(const mode of ['winter','summer']){
   for(const width of [390,639,640,1440,1601,1920])used.add(seasonalHeroSource(mode,width));
   for(const slot of ['gather','activity','nature','collection'])for(const width of [390,1440])used.add(seasonalImageSource(slot,mode,width));
  }
- assert.deepEqual(used,new Set(manifest.assets.map(a=>a.source)));
- for(const a of manifest.assets){const u=new URL(a.source);assert.equal(u.origin,seasonalAssetOrigin);assert.ok(u.pathname.includes(`/seasonal/v3-approved/${a.sha256}-`));assert.equal(seasonalAssetSource(a.file),a.source);assert.ok(a.bytes>0);}
+ assert.deepEqual(used,new Set(manifest.assets.filter(a=>a.file !== "winter-2400.webp").map(a=>a.source))); // Retain the former large winter hero for rollback.
+ for(const a of manifest.assets){const u=new URL(a.source);assert.equal(u.origin,seasonalAssetOrigin);assert.ok(u.pathname.includes(`/seasonal/${a.file.startsWith("winter-paired") ? "paired-hero-v1" : "v3-approved"}/${a.sha256}-`));assert.equal(seasonalAssetSource(a.file),a.source);assert.ok(a.bytes>0);}
  assert.throws(()=>seasonalAssetSource('original.jpg'),/Unregistered/);
 });
 test('standard build has no asset downloader, private credentials or preview photo switch',()=>{

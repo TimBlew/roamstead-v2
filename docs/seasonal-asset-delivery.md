@@ -2,13 +2,15 @@
 
 ## Architecture
 
-The 18 approved optimized WebP derivatives (1,499,836 bytes total) are served directly from the dedicated public Vercel Blob store `roamstead-public-photography` (`store_A11jnyPWklkIkOae`, `iad1`). No additional service, subscription or plan upgrade is introduced. Originals and applicable licensing/provenance records remain private in the supplied Dropbox archive. Tim confirmed ownership/website use of all supplied photography and explicitly authorized public CDN distribution of these 18 derivatives. No broader source redistribution is assumed.
+The initial 18 approved optimized WebP derivatives (1,499,836 bytes total) are served directly from the dedicated public Vercel Blob store `roamstead-public-photography` (`store_A11jnyPWklkIkOae`, `iad1`). No additional service, subscription or plan upgrade is introduced. Originals and applicable licensing/provenance records remain private in the supplied Dropbox archive. Tim confirmed ownership/website use of all supplied photography and explicitly authorized public CDN distribution of these 18 derivatives. No broader source redistribution is assumed.
 
 `config/seasonal-assets.json` is the catalog: filename, size, SHA-256 and the exact returned public URL. URLs contain the `seasonal/v3-approved/` version path and file digest. A returned suffix is retained verbatim; never reconstruct a URL. Responses are `image/webp` with `Cache-Control: public, max-age=31536000`. Files are treated as immutable: upload new versions rather than overwriting published paths.
 
 `src/lib/seasonal-assets.ts` resolves catalog URLs. Responsive CSS still selects the same approved mobile/desktop crops and only the active season. Existing below-fold lazy loading and season-switch decoding are retained. A preconnect warms the exact CDN origin. There is no runtime SDK, proxy, second encoding pass, asset fetch at build time or preview photography switch. Standard `npm run build` is simply `next build`; clean Git builds require neither local derivatives nor storage credentials. Sanity is excluded from seasonal delivery.
 
 Only development has an OIDC store connection for authorized maintainer uploads. Preview and production require no Blob credentials or connection. Public image URLs are accessible independently of preview authentication, as authorized. No website production configuration was changed.
+
+The paired homepage hero adds three derived winter display files under `seasonal/paired-hero-v1/`; the original 18 URLs remain intact. See `seasonal-hero-transformation.md` for provenance, sizes, loading behavior and rollback scope.
 
 ## Updating photographs
 

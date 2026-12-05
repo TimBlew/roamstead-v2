@@ -11,7 +11,7 @@ export const seasonalPolicy = {
   winterEnd: "04-15",
 };
 export const seasonalThemes: Record<Season, { mode: SeasonalMode; logo: string; hero: string; alt: string }> = {
-  winter: { mode: "winter", logo: "/roamstead-logo-light.svg", hero: "winter", alt: "A winter river, pale reeds and mountains in evening light" },
+  winter: { mode: "winter", logo: "/roamstead-logo-light.svg", hero: "winter-paired", alt: "An editorial winter interpretation of the mountain scene, with snowy woods and softly lit peaks" },
   spring: { mode: "summer", logo: "/roamstead-logo.svg", hero: "summer", alt: "Golden autumn trees beneath mountain peaks at sunset" },
   summer: { mode: "summer", logo: "/roamstead-logo.svg", hero: "summer", alt: "Golden autumn trees beneath mountain peaks at sunset" },
   fall: { mode: "summer", logo: "/roamstead-logo.svg", hero: "summer", alt: "Golden autumn trees beneath mountain peaks at sunset" },
@@ -38,7 +38,8 @@ export function seasonalHeroSource(mode: SeasonalMode, width: number): string {
 /** CSS selects only one image at first paint, including when JS preference storage is blocked. */
 export const seasonalHeroStyles = (["summer", "winter"] as const).map(mode => {
   const root = mode === "summer" ? ":root" : 'html[data-season="winter"]';
-  return `${root}{--season-hero:url('${seasonalHeroSource(mode, 1440)}')}@media(max-width:639px){${root}{--season-hero:url('${seasonalHeroSource(mode, 390)}')}}@media(min-width:1601px){${root}{--season-hero:url('${seasonalHeroSource(mode, 1920)}')}}`;
+  const variables = (width: number) => `--season-hero:url('${seasonalHeroSource(mode, width)}');--hero-summer:${mode === "summer" ? "var(--season-hero)" : "none"};--hero-winter:${mode === "winter" ? "var(--season-hero)" : "none"};--hero-winter-opacity:${mode === "winter" ? 1 : 0}`;
+  return `${root}{${variables(1440)}}@media(max-width:639px){${root}{${variables(390)}}}@media(min-width:1601px){${root}{${variables(1920)}}}`;
 }).join("");
 
 export type SeasonalImageSlot = "gather" | "activity" | "nature" | "collection";

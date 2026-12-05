@@ -1,5 +1,5 @@
 {
-  "version": "v3-approved",
+  "version": "paired-hero-v1",
   "assets": [
     {
       "file": "winter-mobile.webp",
@@ -108,6 +108,24 @@
       "bytes": 104544,
       "sha256": "0cda1cb7060da0004cce681e8f482ee7e0883a2f13bd0f623bbb41c33fedad67",
       "source": "https://a11jnypwklkikoae.public.blob.vercel-storage.com/seasonal/v3-approved/0cda1cb7060da0004cce681e8f482ee7e0883a2f13bd0f623bbb41c33fedad67-nature-summer-1600-34eJUFemZsTjoN1B3F59Wk9HZL0inc.webp"
+    },
+    {
+      "file": "winter-paired-mobile.webp",
+      "bytes": 68662,
+      "sha256": "6a904b4419d120d30c78a6d5cdd98a0fbfe2c1f2771e17e5f9ea2800b1a0da6f",
+      "source": "https://a11jnypwklkikoae.public.blob.vercel-storage.com/seasonal/paired-hero-v1/6a904b4419d120d30c78a6d5cdd98a0fbfe2c1f2771e17e5f9ea2800b1a0da6f-winter-paired-mobile-je3zBso7uLkDX1aMXIJz6i2d2lWypI.webp"
+    },
+    {
+      "file": "winter-paired-1600.webp",
+      "bytes": 209858,
+      "sha256": "542bbb5f40e4c58735978e6e11d2d2fb4f02a326f3299b6e2f1b88a08b282aa7",
+      "source": "https://a11jnypwklkikoae.public.blob.vercel-storage.com/seasonal/paired-hero-v1/542bbb5f40e4c58735978e6e11d2d2fb4f02a326f3299b6e2f1b88a08b282aa7-winter-paired-1600-5minm1Y6EtzKPLtQaTMwVwvRzvzUGo.webp"
+    },
+    {
+      "file": "winter-paired-2400.webp",
+      "bytes": 308382,
+      "sha256": "2bc70f650065635150e5ce8c737983d9afd6bff88f345f7384d9677942171c7d",
+      "source": "https://a11jnypwklkikoae.public.blob.vercel-storage.com/seasonal/paired-hero-v1/2bc70f650065635150e5ce8c737983d9afd6bff88f345f7384d9677942171c7d-winter-paired-2400-inLymElxJWEnwKp98lzl1GfvYUsEmY.webp"
     }
   ],
   "store": {

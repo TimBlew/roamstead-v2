@@ -416,7 +416,14 @@ html:not([data-season="winter"]) .season-selector__icon--summer, html[data-seaso
 /* Let the existing page transition animate the thumb's geometry, rather than hiding its CSS slide. */
 html:active-view-transition .season-selector__thumb { transition: none; }
 ::view-transition-group(seasonal-toggle-thumb) { animation-duration: 320ms; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
-.seasonal-backdrop { position: absolute; inset: 0; background-image: var(--season-hero); background-size: cover; background-position: center; view-transition-name: seasonal-landscape; }
+.seasonal-backdrop { position: absolute; inset: 0; }
+.seasonal-backdrop > div { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.seasonal-backdrop__summer { background-image: var(--hero-summer); }
+.seasonal-backdrop__winter { background-image: var(--hero-winter); opacity: var(--hero-winter-opacity); transition: opacity 700ms cubic-bezier(.4, 0, .2, 1); }
+/* Homepage palette changes accompany the scene without snapshotting foreground content. */
+body:has(.seasonal-backdrop) :is(.site-nav, .site-nav__desktop-links a, .site-nav__action--book, .season-selector__switch, .season-selector__thumb, main section) { transition-property: background-color, color, border-color, box-shadow; transition-duration: 700ms; transition-timing-function: cubic-bezier(.4, 0, .2, 1); }
+.seasonal-backdrop ~ div a { transition: transform 300ms ease, box-shadow 300ms ease, background-color 700ms cubic-bezier(.4, 0, .2, 1), color 700ms cubic-bezier(.4, 0, .2, 1); }
+body:has(.seasonal-backdrop) .season-selector__thumb { transition: transform 320ms cubic-bezier(.22, 1, .36, 1), background-color 700ms ease, color 700ms ease; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-old(seasonal-landscape), ::view-transition-new(seasonal-landscape) { animation-duration: 480ms; }
 html[data-season] :is(body, section, article, footer, .site-nav) { transition: background-color 350ms ease, border-color 350ms ease, color 350ms ease; }
@@ -475,3 +482,9 @@ html[data-season="winter"] .site-nav__action--book:hover { background:var(--colo
 
 .footer-credit { color:rgb(var(--tone-surface) / .65); }
 html[data-season="winter"] .footer-credit { color:var(--color-text-dark-secondary); }
+
+/* Stable contrast across both landscapes and every intermediate blend. */
+.seasonal-backdrop + .seasonal-hero-shade { background: linear-gradient(180deg, rgba(12,22,18,.60) 0%, rgba(12,22,18,.60) 50%, transparent 80%); }
+@media (max-width: 639px) {
+  .seasonal-backdrop + .seasonal-hero-shade { background: linear-gradient(180deg, rgba(12,22,18,.60) 0%, rgba(12,22,18,.60) 75%, rgba(12,22,18,.08)); }
+}

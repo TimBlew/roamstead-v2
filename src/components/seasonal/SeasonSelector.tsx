@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useSyncExternalStore } from "react";
-import { SEASON_EVENT, SEASON_STORAGE_KEY, seasonalHeroSource, resolveSeason, seasonalPolicy, type SeasonalMode, seasonalImageSource, type SeasonalImageSlot } from "@/lib/seasonal-theme";
+import { SEASON_EVENT, SEASON_STORAGE_KEY, resolveSeason, seasonalPolicy, type SeasonalMode, seasonalImageSource, type SeasonalImageSlot } from "@/lib/seasonal-theme";
 
 function subscribe(onChange: () => void) {
   const restore = (event: Event) => {
@@ -28,9 +28,10 @@ let switchRequest = 0;
 async function selectSeason(mode: SeasonalMode) {
   if (/^\/(admin|internal)(\/|$)/.test(location.pathname)) return;
   const request = ++switchRequest;
-  // Decode only images already displayed on this page, and only after an explicit choice.
-  if (snapshot() !== mode) {
-    const sources = location.pathname === "/" ? [seasonalHeroSource(mode, innerWidth)] : [];
+  // The homepage owns its decoded image layers and responds immediately.
+  // Other pages retain their existing decode-before-view-transition behavior.
+  if (location.pathname !== "/" && snapshot() !== mode) {
+    const sources: string[] = [];
     document.querySelectorAll<HTMLElement>('[data-season-slot][data-ready="true"]').forEach(element => {
       const bounds = element.getBoundingClientRect();
       if (bounds.bottom > 0 && bounds.top < innerHeight) sources.push(seasonalImageSource(element.dataset.seasonSlot as SeasonalImageSlot, mode, innerWidth));
@@ -49,7 +50,7 @@ async function selectSeason(mode: SeasonalMode) {
     window.dispatchEvent(new Event(SEASON_EVENT));
   };
   const doc = document as Document & { startViewTransition?: (update: () => void) => unknown };
-  if (doc.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) doc.startViewTransition(apply);
+  if (location.pathname !== "/" && doc.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) doc.startViewTransition(apply);
   else apply();
 }
 
