@@ -402,30 +402,38 @@ html[data-season="winter"] .site-nav__logo { background-color: #FFFCFB; }
 .site-nav__action:focus-visible, .site-nav__desktop-links a:focus-visible, .site-nav__brand:focus-visible { outline: 2px solid var(--season-nav-text); outline-offset: 2px; }
 .season-selector { --toggle-width: 78px; --toggle-height: 36px; --toggle-thumb: 28px; --toggle-inset: 4px; --toggle-icon: 16px; --toggle-travel: calc(var(--toggle-width) - var(--toggle-thumb) - 2 * var(--toggle-inset)); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: var(--toggle-width); height: 44px; }
 .season-selector__switch { position: relative; display: block; width: 100%; height: 44px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--season-nav-text); cursor: pointer; touch-action: manipulation; }
-.season-selector__switch::before { content: ""; position: absolute; inset-inline: 0; top: calc((44px - var(--toggle-height)) / 2); height: var(--toggle-height); border: 1px solid #D8CCC4; border-radius: inherit; background: #ECE6E1; transition: background-color 270ms ease-out, border-color 270ms ease-out; }
-html[data-season="winter"] .season-selector__switch::before { background: #253E53; border-color: #607386; }
+.season-selector__switch::before { content: ""; position: absolute; inset-inline: 0; top: calc((44px - var(--toggle-height)) / 2); height: var(--toggle-height); border: 1px solid #D8CCC4; border-radius: inherit; background: #ECE6E1; transition: background-color 360ms cubic-bezier(.22, .8, .25, 1), border-color 360ms cubic-bezier(.22, .8, .25, 1); }
+:is(.season-selector[data-toggle-season="winter"], html[data-season="winter"] .season-selector:not([data-toggle-season])) .season-selector__switch::before { background: #253E53; border-color: #607386; }
 .season-selector__icon, .season-selector__thumb { position: absolute; top: calc((44px - var(--toggle-thumb)) / 2); display: grid; place-items: center; width: var(--toggle-thumb); height: var(--toggle-thumb); }
 .season-selector__icon--winter { left: var(--toggle-inset); }
 .season-selector__icon--summer { left: calc(var(--toggle-inset) + var(--toggle-travel)); }
-.season-selector__thumb { left: var(--toggle-inset); border-radius: 50%; background: var(--season-selected-bg); color: var(--season-selected-text); transform: translateX(var(--toggle-travel)); transition: transform 270ms ease-out, background-color 270ms ease-out, color 270ms ease-out; view-transition-name: seasonal-toggle-thumb; }
+.season-selector__thumb { left: var(--toggle-inset); border-radius: 50%; background: var(--season-selected-bg); color: var(--season-selected-text); transform: translateX(var(--toggle-travel)); transition: transform 360ms cubic-bezier(.22, .8, .25, 1), background-color 360ms cubic-bezier(.22, .8, .25, 1), color 360ms cubic-bezier(.22, .8, .25, 1), scale 100ms ease-out; scale: 1; }
 .season-selector__thumb > span { display: grid; place-items: center; }
 .season-selector svg { width: var(--toggle-icon); height: var(--toggle-icon); }
 .season-selector__switch:focus-visible { outline: 2px solid var(--season-nav-text); outline-offset: 3px; }
-.season-selector__thumb-winter, html[data-season="winter"] .season-selector__thumb-summer { display: none !important; }
-html[data-season="winter"] .season-selector__thumb-winter { display: grid !important; }
-html[data-season="winter"] .season-selector__thumb { transform: translateX(0); }
-html:not([data-season="winter"]) .season-selector__icon--summer, html[data-season="winter"] .season-selector__icon--winter { opacity: 0; }
-/* Let the existing page transition animate the thumb's geometry, rather than hiding its CSS slide. */
-html:active-view-transition .season-selector__thumb { transition: none; }
-::view-transition-group(seasonal-toggle-thumb) { animation-duration: 270ms; animation-timing-function: ease-out; }
+.season-selector__thumb-winter, :is(.season-selector[data-toggle-season="winter"], html[data-season="winter"] .season-selector:not([data-toggle-season])) .season-selector__thumb-summer { display: none !important; }
+:is(.season-selector[data-toggle-season="winter"], html[data-season="winter"] .season-selector:not([data-toggle-season])) .season-selector__thumb-winter { display: grid !important; }
+:is(.season-selector[data-toggle-season="winter"], html[data-season="winter"] .season-selector:not([data-toggle-season])) .season-selector__thumb { transform: translateX(0); }
+:is(.season-selector[data-toggle-season="summer"], html:not([data-season="winter"]) .season-selector:not([data-toggle-season])) .season-selector__icon--summer, :is(.season-selector[data-toggle-season="winter"], html[data-season="winter"] .season-selector:not([data-toggle-season])) .season-selector__icon--winter { opacity: 0; }
+/* Keep the live control out of the root snapshot: CSS owns its reversible motion. */
+.site-nav { view-transition-name: seasonal-navigation; }
+::view-transition-group(seasonal-navigation) { animation: none; }
+::view-transition-old(seasonal-navigation) { display: none; }
+::view-transition-new(seasonal-navigation) { animation: none; mix-blend-mode: normal; }
+:is(.season-selector[data-toggle-season="summer"], html:not([data-season="winter"]) .season-selector:not([data-toggle-season])) { --season-selected-bg: #4A6E57; --season-selected-text: #FFFCFB; --season-nav-text: #1F3125; }
+:is(.season-selector[data-toggle-season="winter"], html[data-season="winter"] .season-selector:not([data-toggle-season])) { --season-selected-bg: #FFFCFB; --season-selected-text: #3D5A75; --season-nav-text: #FFFCFB; }
+.season-selector__icon { color: var(--season-nav-text); transition: color 360ms cubic-bezier(.22, .8, .25, 1); }
+.season-selector__switch:active .season-selector__thumb { scale: .975; }
+@media (prefers-reduced-motion: reduce) {
+  .season-selector__switch:active .season-selector__thumb { scale: 1; }
+}
 .seasonal-backdrop { position: absolute; inset: 0; }
 .seasonal-backdrop > div { position: absolute; inset: 0; background-size: cover; background-position: center; }
 .seasonal-backdrop__summer { background-image: var(--hero-summer); }
 .seasonal-backdrop__winter { background-image: var(--hero-winter); opacity: var(--hero-winter-opacity); transition: opacity 700ms cubic-bezier(.4, 0, .2, 1); }
 /* Homepage palette changes accompany the scene without snapshotting foreground content. */
-body:has(.seasonal-backdrop) :is(.site-nav, .site-nav__desktop-links a, .site-nav__action--book, .season-selector__switch, .season-selector__thumb, main section) { transition-property: background-color, color, border-color, box-shadow; transition-duration: 700ms; transition-timing-function: cubic-bezier(.4, 0, .2, 1); }
+body:has(.seasonal-backdrop) :is(.site-nav, .site-nav__desktop-links a, .site-nav__action--book, main section) { transition-property: background-color, color, border-color, box-shadow; transition-duration: 700ms; transition-timing-function: cubic-bezier(.4, 0, .2, 1); }
 .seasonal-backdrop ~ div a { transition: transform 300ms ease, box-shadow 300ms ease, background-color 700ms cubic-bezier(.4, 0, .2, 1), color 700ms cubic-bezier(.4, 0, .2, 1); }
-body:has(.seasonal-backdrop) .season-selector__thumb { transition: transform 270ms ease-out, background-color 270ms ease-out, color 270ms ease-out; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-old(seasonal-landscape), ::view-transition-new(seasonal-landscape) { animation-duration: 480ms; }
 html[data-season] :is(body, section, article, footer, .site-nav) { transition: background-color 350ms ease, border-color 350ms ease, color 350ms ease; }
