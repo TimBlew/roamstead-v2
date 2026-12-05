@@ -45,8 +45,8 @@ export const seasonalHeroStyles = (["summer", "winter"] as const).map(mode => {
 export type SeasonalImageSlot = "gather" | "activity" | "nature" | "collection";
 export const seasonalImages: Record<SeasonalImageSlot, Record<SeasonalMode, { source: string; alt: string }>> = {
   gather: {
-    winter: { source: "gather-winter", alt: "Seating around the fireplace at Granary" },
-    summer: { source: "gather-summer", alt: "Green backyard and sauna at Hygge House" },
+    winter: { source: "/listings/lowell-302/living-01.jpg", alt: "Warm shared lounge with deep seating and layered textiles at The Lowell" },
+    summer: { source: "/images/lowell/dining.jpg", alt: "Sunlit communal dining table at The Lowell" },
   },
   activity: {
     winter: { source: "activity-winter", alt: "Skiers together on a snowy mountain" },
@@ -63,9 +63,10 @@ export const seasonalImages: Record<SeasonalImageSlot, Record<SeasonalMode, { so
 };
 export function seasonalImageSource(slot: SeasonalImageSlot, mode: SeasonalMode, width: number): string {
   const photo = seasonalImages[slot][mode];
+  if (slot === "gather") return photo.source;
   return seasonalAssetSource(`${photo.source}-${width < 640 ? "mobile" : "1600"}.webp`);
 }
-export const seasonalImageStyles = Object.entries(seasonalImages).map(([slot, modes]) =>
+export const seasonalImageStyles = Object.entries(seasonalImages).filter(([slot]) => slot !== "gather").map(([slot, modes]) =>
   (["summer", "winter"] as const).map(mode => {
     const root = mode === "summer" ? ":root" : 'html[data-season="winter"]';
     const photo = modes[mode];

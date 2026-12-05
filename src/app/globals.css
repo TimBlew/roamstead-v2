@@ -473,7 +473,8 @@ html[data-season] :is(body, section, article, footer, .site-nav) { transition: b
 }
 
 .seasonal-image { position: absolute; inset: 0; background-position: center; background-size: cover; }
-.seasonal-image--gather[data-ready="true"] { background-image: var(--season-gather); view-transition-name: seasonal-gather; }
+.gather-image__layer { position: absolute; inset: 0; background-position: center; background-size: cover; }
+.gather-image__winter { opacity: 0; transition: opacity 500ms cubic-bezier(.4, 0, .2, 1); }
 .seasonal-image--activity[data-ready="true"] { background-image: var(--season-activity); view-transition-name: seasonal-activity; }
 .seasonal-image--nature[data-ready="true"] { background-image: var(--season-nature); view-transition-name: seasonal-nature; }
 .seasonal-image--collection[data-ready="true"] { background-image: var(--season-collection); view-transition-name: seasonal-collection; }
