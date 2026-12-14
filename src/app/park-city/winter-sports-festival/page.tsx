@@ -180,7 +180,7 @@ export default function WinterSportsFestivalPage() {
 
       <section className={`${styles.section} ${styles.sand}`}>
         <div className={`${styles.container} ${styles.split}`}>
-          <h2>Nine days in Park City</h2>
+          <h2>Ten days in Park City</h2>
           <p className={styles.intro}>
             The festival begins in the halfpipe at Park City Mountain and ends with dual moguls at Deer Valley.
             The Park City Chamber of Commerce &amp; Visitors Bureau and U.S. Ski &amp; Snowboard are organizing the festival for the first time in 2027.

@@ -70,6 +70,21 @@ test("the approved production site indexes the festival independently of the hid
   }
 });
 
+test("the festival counts both endpoints and labels January 2027 weekdays correctly", () => {
+  const event = JSON.parse(scripts[0][1])["@graph"].find(node => node["@type"] === "Event");
+  const elapsedDays = (Date.parse(event.endDate) - Date.parse(event.startDate)) / 86_400_000;
+  assert.equal(elapsedDays + 1, 10);
+  assert.doesNotMatch(source, /\b(?:nine|9)[\s-]+days?\b/i);
+  assert.match(content, /<h2\b[^>]*>Ten days in Park City<\/h2>/);
+
+  const weekday = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" });
+  const labels = [...content.matchAll(/<dt>([^<]+)<\/dt>/g)].map(match => match[1]);
+  assert.deepEqual(labels, [21, 22, 23, 26, 27, 28, 29, 30].map(day =>
+    `${weekday.format(Date.UTC(2027, 0, day))} ${day}`
+  ));
+  assert.match(copy, /Monday, Jan 25/);
+});
+
 test("one festival graph includes only the four Park City events and the hub breadcrumb", () => {
   assert.equal(scripts.length, 1);
   const graph = JSON.parse(scripts[0][1])["@graph"];
