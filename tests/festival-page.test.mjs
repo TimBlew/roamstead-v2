@@ -16,6 +16,10 @@ const copy = content.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
 
 test("the festival is indexable independently of the hidden seasonal pages", () => {
   const sitemap = fs.readFileSync(".next/server/app/sitemap.xml.body", "utf8");
+  const title = "Where to Stay for the Park City Winter Sports Festival";
+  assert.equal(html.match(/<title>(.*?)<\/title>/)[1], title);
+  assert.ok(html.includes(`<meta property="og:title" content="${title}"`));
+  assert.ok(html.includes(`<meta name="twitter:title" content="${title}"`));
   assert.ok(sitemap.includes(`<loc>${url}</loc>`));
   assert.ok(html.includes('<meta name="robots" content="index, follow"'));
   assert.ok(html.includes(`<link rel="canonical" href="${url}"`));
@@ -75,6 +79,20 @@ test("festival copy, alt text and structured data omit addresses, prices and ava
   assert.doesNotMatch(text, /athlete draw|apr[eè]s|Jan(?:uary)? 20\b/i);
   assert.match(copy, /subject to change/);
   assert.match(copy, /not affiliated/);
+});
+
+test("festival plans and home descriptions use the reviewed copy without payment language", () => {
+  const source = fs.readFileSync(`src/app${path}/page.tsx`, "utf8");
+  const paymentLanguage = /booking\s+partner|securely|\bpayment\b/i;
+  assert.doesNotMatch(source, paymentLanguage);
+  assert.doesNotMatch(html, paymentLanguage);
+  const notes = content.match(/<h2[^>]*>Good to know<\/h2>([\s\S]*?)<\/section>/)[1];
+  assert.equal((notes.match(/<p\b/g) ?? []).length, 3);
+  assert.match(notes, /The organizers handle tickets, schedules and venue access/);
+  assert.match(copy, /The community concert is free\./);
+  assert.doesNotMatch(copy, /Leave the evening for the community concert/i);
+  assert.ok(copy.includes("A hotel-style studio at the Park City Mountain base, with a king bed, a futon and a kitchenette."));
+  assert.ok(copy.includes("A Midway base, a drive from the festival venues. Mountain views, a full kitchen and a gas fireplace."));
 });
 
 test("festival planning links and homes point to the intended routes", () => {

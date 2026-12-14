@@ -9,7 +9,7 @@ import { jsonLdString } from "@/lib/structured-data";
 import { festivalJsonLd, festivalUrl, heading, heroImage, sources } from "./festival";
 import styles from "./Festival.module.css";
 
-const title = `${heading} | Roamstead Collective`;
+const title = "Where to Stay for the Park City Winter Sports Festival";
 const description = "Plan your stay for January 21 to 30, 2027. See the Park City Winter Sports Festival schedule and compare three homes in Park City and Midway, Utah.";
 
 export const metadata: Metadata = {
@@ -48,7 +48,7 @@ const stretches = [
     note: "In Salt Lake City, the Utah Mammoth play at the Delta Center on Monday, Jan 25, at 7 p.m.",
     source: sources.festival,
     link: "Visit Park City schedule",
-    plan: "Give yourself Tuesday to watch the exhibition and Wednesday to try skijoring. Leave the evening for the community concert.",
+    plan: "Give yourself Tuesday to watch the exhibition and Wednesday to try skijoring. The community concert is free.",
   },
   {
     label: "Closing weekend",
@@ -79,14 +79,14 @@ const homes = [
     name: "Powder Room",
     image: "/images/powder-room/bedroom.jpg",
     alt: "King bed and seating beside the window in Powder Room",
-    copy: "A studio inside the Lowell building at the mountain base, with a king bed, a futon and a kitchenette.",
+    copy: "A hotel-style studio at the Park City Mountain base, with a king bed, a futon and a kitchenette.",
   },
   {
     slug: "granary",
     name: "Granary",
     image: "/images/granary/fireplace.jpg",
     alt: "Seating around the gas fireplace in Granary’s living room",
-    copy: "A quiet Midway base, a drive from the festival venues. Come back to mountain views, a full kitchen and a gas fireplace.",
+    copy: "A Midway base, a drive from the festival venues. Mountain views, a full kitchen and a gas fireplace.",
   },
 ];
 
@@ -221,7 +221,6 @@ export default function WinterSportsFestivalPage() {
               <a href={sources.deerValley}>Deer Valley</a> and <a href={sources.fis}>FIS</a> before you travel.
             </p>
             <p>Roamstead Collective is not affiliated with, and is not a sponsor of, the festival, The Snow League, Park City Mountain, Deer Valley or FIS.</p>
-            <p>Book direct with Roamstead Collective. Pick your dates here, then finish payment securely with our booking partner.</p>
           </div>
         </div>
       </section>
