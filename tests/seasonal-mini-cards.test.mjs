@@ -1,4 +1,4 @@
-import { SEASONAL_CONTENT_ENABLED } from "../src/lib/feature-flags.ts";
+import * as flags from "../src/lib/feature-flags.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -17,7 +17,7 @@ const compiled = ts.transpileModule(source, { compilerOptions: { jsx: ts.JsxEmit
 const exports = {};
 runInNewContext(compiled, { exports, require: name => {
   if (name === "react/jsx-runtime") return require(name);
-  if (name === "@/lib/feature-flags") return { SEASONAL_CONTENT_ENABLED };
+  if (name === "@/lib/feature-flags") return flags;
   if (name === "@/lib/seasonal-items") return { seasonalHomeName };
   if (name === "next/image") return { default: props => React.createElement("img", props) };
   if (name === "./SeasonalCardLink") return {
@@ -47,16 +47,13 @@ test("January uses the winter photograph", () => {
   assert.equal(item.image, "/images/about/local-by-nature.jpg");
   assert.equal(item.imageAlt, "A photographer on a frosted stream below snowy peaks at dawn");
 });
-test("mini cards use each item's image and alt text in every placement", () => {
-  for (const placement of ["home_featured", "home_list", "properties", "property", "place", "seasonal"]) {
+test("non-homepage mini cards link to each guide with its image and alt text", () => {
+  for (const placement of ["properties", "property", "place", "seasonal"]) {
     for (const item of seasonalItems) {
       const html = renderToStaticMarkup(React.createElement(exports.SeasonalMiniCards, {
         items: [item], headingLevel: "h2", columns: 3, placement,
       }));
-      if (!SEASONAL_CONTENT_ENABLED && placement !== "seasonal") {
-        assert.equal(html, "");
-        continue;
-      }
+      assert.ok(html.includes(`href="${item.path}"`), `${placement}: ${item.id} link`);
       const image = html.match(/<img\b[^>]*>/)[0];
       assert.ok(image.includes(`src="${item.image}"`), `${placement}: ${item.id} image`);
       assert.ok(image.includes(`alt="${item.imageAlt}"`), `${placement}: ${item.id} alt`);
@@ -64,8 +61,10 @@ test("mini cards use each item's image and alt text in every placement", () => {
   }
 });
 
-test("disabled mini cards render nothing even with populated items", { skip: SEASONAL_CONTENT_ENABLED }, () => {
-  assert.equal(renderToStaticMarkup(React.createElement(exports.SeasonalMiniCards, {
-    items: seasonalItems, headingLevel: "h2", columns: 3, placement: "properties",
-  })), "");
+test("both homepage placements render nothing even with populated items", () => {
+  for (const placement of ["home_featured", "home_list"]) {
+    assert.equal(renderToStaticMarkup(React.createElement(exports.SeasonalMiniCards, {
+      items: seasonalItems, headingLevel: "h2", columns: 3, placement,
+    })), "");
+  }
 });

@@ -1,13 +1,11 @@
-import { SEASONAL_CONTENT_ENABLED } from "../src/lib/feature-flags.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { spawnSync } from "node:child_process";
 import { getProperty } from "../src/data/properties.ts";
 import { getPlace, placeMetadata } from "../src/data/places.ts";
+import { seasonalItems } from "../src/data/seasonal-items.ts";
 import { organizationJsonLd, lodgingBusinessJsonLd, vacationRentalJsonLd } from "../src/lib/structured-data.ts";
 import { canonical } from "../src/lib/site.ts";
-
-import { getVisibleSeasonalItems } from "../src/lib/seasonal-items.ts";
 
 const read = path => fs.readFileSync(path, "utf8");
 const origin = new URL(canonical("/")).origin;
@@ -42,16 +40,22 @@ assert.ok(alt?.trim());
 assert.match(read("src/components/ui/Hero.tsx"), /alt=\{alt\}/);
 for (const town of ["midway", "park-city"]) assert.equal(placeMetadata(getPlace(town)).openGraph.url, canonical(`/${town}`));
 
-const sitemapResult = spawnSync(process.execPath, ["--import", "./tests/register-ts.mjs", "--input-type=module", "-e",
-  'import sitemap from "./src/app/sitemap.ts"; console.log(JSON.stringify(sitemap().map(item => item.url)));'
-], { encoding: "utf8", env: { ...process.env, ROAMSTEAD_SITE_URL: "https://www.roamstead-co.com", ROAMSTEAD_LAUNCH_APPROVED: "true" } });
-assert.equal(sitemapResult.status, 0, sitemapResult.stderr);
+function sitemapUrls(siteUrl, approved) {
+  const result = spawnSync(process.execPath, ["--import", "./tests/register-ts.mjs", "--input-type=module", "-e",
+    'import sitemap from "./src/app/sitemap.ts"; console.log(JSON.stringify(sitemap().map(item => item.url)));'
+  ], { encoding: "utf8", env: { ...process.env, ROAMSTEAD_SITE_URL: siteUrl, ROAMSTEAD_LAUNCH_APPROVED: String(approved) } });
+  assert.equal(result.status, 0, result.stderr);
+  return JSON.parse(result.stdout).sort();
+}
+const production = "https://www.roamstead-co.com";
 const routes = [
   "/", "/properties", "/midway", "/park-city", "/park-city/winter-sports-festival",
   ...slugs.map(slug => `/properties/${slug}`),
-  ...(SEASONAL_CONTENT_ENABLED ? ["/midway/december", "/park-city/christmas-new-year", "/park-city/snow-league", "/midway/january"] : []),
+  ...seasonalItems.map(item => item.path),
 ];
-assert.deepEqual(JSON.parse(sitemapResult.stdout).sort(), routes.map(route => new URL(route, "https://www.roamstead-co.com").href).sort());
+assert.deepEqual(sitemapUrls(production, true), routes.map(route => new URL(route, production).href).sort());
+assert.deepEqual(sitemapUrls(production, false), []);
+assert.deepEqual(sitemapUrls("https://roamstead-v2.vercel.app", true), []);
 
 if (process.env.SEO_RENDERED_HTML === "1") {
   const schemas = html => [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(match => JSON.parse(match[1]));
@@ -75,22 +79,11 @@ if (process.env.SEO_RENDERED_HTML === "1") {
   const home = read(".next/server/app/index.html");
   checkBusiness(schemas(home).find(schema => schema["@type"] === "LodgingBusiness"), "LodgingBusiness", "https://www.roamstead-co.com");
   assert.match(home, /role="img" aria-label="Mountain landscapes across the seasons"/);
-  for (const item of getVisibleSeasonalItems(new Date())) {
-    assert.ok(home.includes(`href="${item.path}"`));
-    assert.ok(home.replaceAll("&#x27;", "'").includes(item.title));
+  for (const item of seasonalItems) {
+    assert.ok(!home.includes(item.path), item.path);
+    assert.ok(!home.replaceAll("&#x27;", "'").includes(item.title), item.title);
   }
-  for (const label of ["Plan a December stay in Midway", "Plan Christmas and New Year's at Park City Mountain", "Plan a stay for The Snow League at Park City Mountain", "Plan a January stay in Midway"]) {
-    assert.ok(!home.replaceAll("&#x27;", "'").includes(label));
-  }
-  if (getVisibleSeasonalItems(new Date()).length) {
-    const moduleIndex = home.indexOf('aria-labelledby="seasonal-dates-heading"');
-    const sections = [...home.matchAll(/<section\b[^>]*>[\s\S]*?<\/section>/g)].map(match => match[0]);
-    const seasonalIndex = sections.findIndex(section => section.includes('aria-labelledby="seasonal-dates-heading"'));
-    assert.ok(seasonalIndex > 0);
-    assert.ok(sections[seasonalIndex - 1].includes('Stay at the Senator'));
-    assert.ok(sections[seasonalIndex + 1].includes('src="/roamstead-collective-logo.svg"'));
-    assert.ok(moduleIndex >= 0);
-  }
+  assert.doesNotMatch(home, /seasonal-dates-heading|This winter|Dates worth planning around/);
   const sitemap = read(".next/server/app/sitemap.xml.body");
   assert.doesNotMatch(sitemap, /<loc>[^<]*\/book\/?<\/loc>/);
 }

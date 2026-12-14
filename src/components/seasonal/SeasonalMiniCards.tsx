@@ -1,4 +1,4 @@
-import { SEASONAL_CONTENT_ENABLED } from "@/lib/feature-flags";
+import { SEASONAL_CONTENT_ENABLED, SEASONAL_PAGES_INDEXABLE } from "@/lib/feature-flags";
 import Image from "next/image";
 import { seasonalHomeName } from "@/lib/seasonal-items";
 import type { SeasonalItem } from "@/data/seasonal-items";
@@ -12,7 +12,9 @@ export function SeasonalMiniCards({ items, heading = "More this winter", heading
   columns: 1 | 2 | 3;
   placement: SeasonalCardPlacement;
 }) {
-  if ((!SEASONAL_CONTENT_ENABLED && placement !== "seasonal") || items.length === 0) return null;
+  const onHomepage = placement === "home_featured" || placement === "home_list";
+  const enabled = onHomepage ? SEASONAL_CONTENT_ENABLED : SEASONAL_PAGES_INDEXABLE;
+  if (items.length === 0 || (!enabled && placement !== "seasonal")) return null;
 
   return (
     <section className={styles[placement]}>
