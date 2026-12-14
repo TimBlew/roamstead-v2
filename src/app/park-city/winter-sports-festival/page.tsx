@@ -15,7 +15,6 @@ const description = "Plan your stay for January 21 to 30, 2027. See the Park Cit
 export const metadata: Metadata = {
   title,
   description,
-  robots: { index: true, follow: true },
   alternates: { canonical: festivalUrl },
   openGraph: { title, description, url: festivalUrl, images: [socialImage] },
   twitter: { card: "summary_large_image", title, description, images: [socialImage] },

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import test from "node:test";
 import { SEASONAL_CONTENT_ENABLED } from "../src/lib/feature-flags.ts";
@@ -8,13 +9,44 @@ const origin = "https://www.roamstead-co.com";
 const url = origin + path;
 const seasonalPaths = ["/park-city/christmas-new-year", "/midway/december", "/park-city/snow-league", "/midway/january"];
 const readPage = route => fs.readFileSync(`.next/server/app${route}.html`, "utf8");
+const source = fs.readFileSync(`src/app${path}/page.tsx`, "utf8");
 const html = readPage(path);
 const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
 const scripts = [...main.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
 const content = main.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "").replace(/<!--[\s\S]*?-->/g, "");
 const copy = content.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
 
-test("the festival is indexable independently of the hidden seasonal pages", () => {
+test("the festival inherits the site launch gate for both robots directives", () => {
+  assert.doesNotMatch(source, /\brobots\s*:/);
+
+  // Load the built route in fresh processes because the site reads its launch settings at import time.
+  const script = `
+    import route from "./.next/server/app${path}/page.js";
+    let robots;
+    for (let segment = route.tree; segment; segment = segment[1].children) {
+      const { layout, page } = segment[2];
+      for (const [load] of [layout, page].filter(Boolean)) {
+        const { metadata } = await load();
+        if (metadata && "robots" in metadata) robots = metadata.robots;
+      }
+    }
+    console.log(JSON.stringify(robots));
+  `;
+  for (const [siteUrl, approved, enabled] of [
+    [origin, "true", true],
+    [origin, "false", false],
+    ["https://roamstead-v2.vercel.app", "true", false],
+  ]) {
+    const result = spawnSync(process.execPath, ["--input-type=module", "-e", script], {
+      encoding: "utf8",
+      env: { ...process.env, ROAMSTEAD_SITE_URL: siteUrl, ROAMSTEAD_LAUNCH_APPROVED: approved },
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(JSON.parse(result.stdout), { index: enabled, follow: enabled }, `${siteUrl} approval=${approved}`);
+  }
+});
+
+test("the approved production site indexes the festival independently of the hidden seasonal pages", () => {
   const sitemap = fs.readFileSync(".next/server/app/sitemap.xml.body", "utf8");
   const title = "Where to Stay for the Park City Winter Sports Festival";
   assert.equal(html.match(/<title>(.*?)<\/title>/)[1], title);
@@ -82,7 +114,6 @@ test("festival copy, alt text and structured data omit addresses, prices and ava
 });
 
 test("festival plans and home descriptions use the reviewed copy without payment language", () => {
-  const source = fs.readFileSync(`src/app${path}/page.tsx`, "utf8");
   const paymentLanguage = /booking\s+partner|securely|\bpayment\b/i;
   assert.doesNotMatch(source, paymentLanguage);
   assert.doesNotMatch(html, paymentLanguage);
