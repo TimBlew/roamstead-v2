@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { stayFacts } from "@/data/places";
 import { getProperty } from "@/data/properties";
-import { SEASONAL_CONTENT_ENABLED } from "@/lib/feature-flags";
+import { SEASONAL_PAGES_INDEXABLE } from "@/lib/feature-flags";
 import { socialImage } from "@/lib/site";
 import { jsonLdString } from "@/lib/structured-data";
 import { festivalJsonLd, festivalUrl, heading, heroImage, sources } from "./festival";
@@ -105,7 +105,7 @@ function FestivalSchedule() {
                 <h3>{stretch.event}</h3>
                 <p>{stretch.venue}</p>
                 <a className={styles.link} href={stretch.source}>{stretch.link}</a>
-                {SEASONAL_CONTENT_ENABLED && stretch.source === sources.snowLeague && (
+                {SEASONAL_PAGES_INDEXABLE && stretch.source === sources.snowLeague && (
                   <Link className={styles.link} href="/park-city/snow-league">Our Snow League stay guide</Link>
                 )}
               </div>

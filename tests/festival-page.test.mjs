@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import test from "node:test";
-import { SEASONAL_CONTENT_ENABLED } from "../src/lib/feature-flags.ts";
 
 const path = "/park-city/winter-sports-festival";
 const origin = "https://www.roamstead-co.com";
@@ -16,18 +15,20 @@ const scripts = [...main.matchAll(/<script type="application\/ld\+json">([\s\S]*
 const content = main.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "").replace(/<!--[\s\S]*?-->/g, "");
 const copy = content.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
 
-test("the festival inherits the site launch gate for both robots directives", () => {
+test("the festival and seasonal pages inherit the site launch gate for both robots directives", () => {
   assert.doesNotMatch(source, /\brobots\s*:/);
 
   // Load the built route in fresh processes because the site reads its launch settings at import time.
   const script = `
-    import route from "./.next/server/app${path}/page.js";
-    let robots;
-    for (let segment = route.tree; segment; segment = segment[1].children) {
-      const { layout, page } = segment[2];
-      for (const [load] of [layout, page].filter(Boolean)) {
-        const { metadata } = await load();
-        if (metadata && "robots" in metadata) robots = metadata.robots;
+    const robots = {};
+    for (const path of ${JSON.stringify([path, ...seasonalPaths])}) {
+      const { default: route } = await import("./.next/server/app" + path + "/page.js");
+      for (let segment = route.tree; segment; segment = segment[1].children) {
+        const { layout, page } = segment[2];
+        for (const [load] of [layout, page].filter(Boolean)) {
+          const { metadata } = await load();
+          if (metadata && "robots" in metadata) robots[path] = metadata.robots;
+        }
       }
     }
     console.log(JSON.stringify(robots));
@@ -42,11 +43,14 @@ test("the festival inherits the site launch gate for both robots directives", ()
       env: { ...process.env, ROAMSTEAD_SITE_URL: siteUrl, ROAMSTEAD_LAUNCH_APPROVED: approved },
     });
     assert.equal(result.status, 0, result.stderr);
-    assert.deepEqual(JSON.parse(result.stdout), { index: enabled, follow: enabled }, `${siteUrl} approval=${approved}`);
+    const robots = JSON.parse(result.stdout);
+    for (const route of [path, ...seasonalPaths]) {
+      assert.deepEqual(robots[route], { index: enabled, follow: enabled }, `${siteUrl}${route} approval=${approved}`);
+    }
   }
 });
 
-test("the approved production site indexes the festival independently of the hidden seasonal pages", () => {
+test("the approved production site indexes the festival", () => {
   const sitemap = fs.readFileSync(".next/server/app/sitemap.xml.body", "utf8");
   const title = "Where to Stay for the Park City Winter Sports Festival";
   assert.equal(html.match(/<title>(.*?)<\/title>/)[1], title);
@@ -60,14 +64,13 @@ test("the approved production site indexes the festival independently of the hid
   assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image"'));
   assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
   assert.match(copy, /Where to stay for the Park City Winter Sports Festival/);
-  assert.equal(content.includes('href="/park-city/snow-league"'), SEASONAL_CONTENT_ENABLED);
-  assert.ok(content.includes('href="https://thesnowleague.com/events/s2-park-city-2027/"'));
-  if (!SEASONAL_CONTENT_ENABLED) {
-    for (const route of seasonalPaths) {
-      assert.ok(!sitemap.includes(route), route);
-      assert.ok(!html.includes(route), route);
-    }
-  }
+});
+
+test("the festival schedule links to the Snow League stay guide and the official schedule", () => {
+  const schedule = content.match(/<section id="schedule"[^>]*>([\s\S]*?)<\/section>/)[1];
+  assert.match(schedule, /href="\/park-city\/snow-league"[^>]*>Our Snow League stay guide<\/a>/);
+  assert.match(schedule, /href="https:\/\/thesnowleague\.com\/events\/s2-park-city-2027\/"[^>]*>The Snow League schedule<\/a>/);
+  assert.deepEqual(seasonalPaths.filter(route => content.includes(`href="${route}"`)), ["/park-city/snow-league"]);
 });
 
 test("the festival counts both endpoints and labels January 2027 weekdays correctly", () => {

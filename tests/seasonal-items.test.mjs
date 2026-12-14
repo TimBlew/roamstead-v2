@@ -1,19 +1,42 @@
-import { SEASONAL_CONTENT_ENABLED } from "../src/lib/feature-flags.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { registerHooks } from "node:module";
 import test from "node:test";
 import { seasonalItems } from "../src/data/seasonal-items.ts";
 import { seasonalPages } from "../src/data/seasonal-pages.ts";
 import { getProperty } from "../src/data/properties.ts";
 import {
   denverDateKey, isSeasonalItemVisible, getVisibleSeasonalItems,
-  getSeasonalModule, getRelatedSeasonalItems, seasonalHomeName, SEASONAL_REVALIDATE_SECONDS,
+  getRelatedSeasonalItems, seasonalHomeName, SEASONAL_REVALIDATE_SECONDS,
 } from "../src/lib/seasonal-items.ts";
 
 const ids = items => items.map(item => item.id);
 const decemberIds = ["midway-december", "park-city-christmas"];
 const allIds = [...decemberIds, "park-city-snow-league", "midway-january"];
 const now = new Date("2026-12-02T12:00:00-07:00");
+
+// Exercise the opposite flag settings without changing the application defaults.
+const hooks = registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if (specifier !== "@/lib/feature-flags") return nextResolve(specifier, context);
+    return {
+      url: "data:text/javascript,export const SEASONAL_CONTENT_ENABLED=true, SEASONAL_PAGES_INDEXABLE=false",
+      shortCircuit: true,
+    };
+  },
+});
+const homepageOnly = await import("../src/lib/seasonal-items.ts?homepage-only");
+const { seasonalMetadata } = await import("../src/lib/seasonal-metadata.ts?homepage-only");
+hooks.deregister();
+
+test("disabling seasonal indexing suppresses public cards and overrides robots even when homepage links are on", () => {
+  assert.deepEqual(homepageOnly.getVisibleSeasonalItems(now), []);
+  assert.deepEqual(homepageOnly.getRelatedSeasonalItems({ now, excludePath: "/properties" }), []);
+  for (const page of Object.values(seasonalPages)) {
+    assert.deepEqual(seasonalMetadata(page).robots, { index: false, follow: false, googleBot: { index: false, follow: false } });
+    assert.equal(homepageOnly.getRelatedSeasonalItems({ now, excludePath: page.path }).length, 3);
+  }
+});
 
 test("seasonal home names omit town suffixes and fall back for missing homes", () => {
   assert.equal(seasonalHomeName("lowell"), "The Lowell");
@@ -69,7 +92,7 @@ test("Denver date keys handle winter and daylight saving offsets", () => {
   assert.equal(denverDateKey(new Date("2026-07-01T06:00:00Z")), "2026-07-01");
 });
 
-test("December items expire only after the inclusive Denver end date", { skip: !SEASONAL_CONTENT_ENABLED && "Seasonal content is disabled by SEASONAL_CONTENT_ENABLED" }, () => {
+test("December items expire only after the inclusive Denver end date", () => {
   for (const timestamp of ["2026-12-31T23:30:00-07:00", "2027-01-01T06:00:00Z", "2026-12-31T23:59:59.999-07:00"]) {
     assert.deepEqual(ids(getVisibleSeasonalItems(new Date(timestamp))), allIds);
     for (const item of seasonalItems.filter(item => decemberIds.includes(item.id))) {
@@ -81,41 +104,41 @@ test("December items expire only after the inclusive Denver end date", { skip: !
   }
 });
 
-test("January expiry and empty module", { skip: !SEASONAL_CONTENT_ENABLED && "Seasonal content is disabled by SEASONAL_CONTENT_ENABLED" }, () => {
+test("January expiry and empty module", () => {
   assert.deepEqual(ids(getVisibleSeasonalItems(new Date("2027-01-24T23:59:59-07:00"))), ["midway-january"]);
   const expired = new Date("2027-01-25T00:00:00-07:00");
   assert.deepEqual(getVisibleSeasonalItems(expired), []);
-  assert.deepEqual(getSeasonalModule(expired), { featured: null, featuredIsUpcoming: false, others: [] });
+  assert.deepEqual(homepageOnly.getSeasonalModule(expired), { featured: null, featuredIsUpcoming: false, others: [] });
   assert.deepEqual(getRelatedSeasonalItems({ now: expired, slug: "granary" }), []);
-  assert.deepEqual(getSeasonalModule(now, []), { featured: null, featuredIsUpcoming: false, others: [] });
+  assert.deepEqual(homepageOnly.getSeasonalModule(now, []), { featured: null, featuredIsUpcoming: false, others: [] });
   assert.equal(SEASONAL_REVALIDATE_SECONDS, 3600);
 });
 
-test("module prefers the next strictly upcoming start, otherwise earliest visible", { skip: !SEASONAL_CONTENT_ENABLED && "Seasonal content is disabled by SEASONAL_CONTENT_ENABLED" }, () => {
+test("module prefers the next strictly upcoming start, otherwise earliest visible", () => {
   for (const [date, featured, upcoming, others] of [
     [now, "park-city-christmas", true, ["midway-december", "park-city-snow-league", "midway-january"]],
     [new Date("2026-12-20T12:00:00-07:00"), "park-city-snow-league", true, ["midway-december", "park-city-christmas", "midway-january"]],
     [new Date("2027-01-22T00:00:00-07:00"), "park-city-snow-league", false, ["midway-january"]],
   ]) {
-    const module = getSeasonalModule(date);
+    const module = homepageOnly.getSeasonalModule(date);
     assert.equal(module.featured.id, featured);
     assert.equal(module.featuredIsUpcoming, upcoming);
     assert.deepEqual(ids(module.others), others);
   }
 });
 
-test("sorting uses start then id, accepts readonly input, and does not mutate it", { skip: !SEASONAL_CONTENT_ENABLED && "Seasonal content is disabled by SEASONAL_CONTENT_ENABLED" }, () => {
+test("sorting uses start then id, accepts readonly input, and does not mutate it", () => {
   const input = Object.freeze(seasonalItems.map(item => Object.freeze({ ...item, startDate: "2026-12-01" })));
   const before = ids(input);
   assert.deepEqual(ids(getVisibleSeasonalItems(now, input)), [...before].sort());
-  getSeasonalModule(now, input);
+  homepageOnly.getSeasonalModule(now, input);
   assert.deepEqual(ids(input), before);
   assert.deepEqual(ids(getVisibleSeasonalItems(now)), allIds);
   const many = [...seasonalItems, ...seasonalItems];
-  assert.equal(getSeasonalModule(now, many).others.length, 3);
+  assert.equal(homepageOnly.getSeasonalModule(now, many).others.length, 3);
 });
 
-test("related items prioritize home, then town, then date order with exclusion and limits", { skip: !SEASONAL_CONTENT_ENABLED && "Seasonal content is disabled by SEASONAL_CONTENT_ENABLED" }, () => {
+test("related items prioritize home, then town, then date order with exclusion and limits", () => {
   assert.deepEqual(ids(getRelatedSeasonalItems({ now, slug: "granary" })), ["midway-december", "midway-january", "park-city-christmas"]);
   assert.deepEqual(ids(getRelatedSeasonalItems({ now, town: "Park City", limit: 4 })), ["park-city-christmas", "park-city-snow-league", "midway-december", "midway-january"]);
   assert.deepEqual(ids(getRelatedSeasonalItems({ now, slug: "hygge-house", town: "Park City", limit: 4 })), ["midway-december", "park-city-christmas", "park-city-snow-league", "midway-january"]);

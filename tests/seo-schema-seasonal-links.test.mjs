@@ -1,9 +1,8 @@
-import { SEASONAL_CONTENT_ENABLED } from "../src/lib/feature-flags.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { seasonalItems } from "../src/data/seasonal-items.ts";
-import { getVisibleSeasonalItems } from "../src/lib/seasonal-items.ts";
+import { isSeasonalItemVisible } from "../src/lib/seasonal-items.ts";
 import { getProperty } from "../src/data/properties.ts";
 import { getPlace, placeMetadata } from "../src/data/places.ts";
 import { seasonalPages } from "../src/data/seasonal-pages.ts";
@@ -49,7 +48,7 @@ assert.doesNotMatch(JSON.stringify(getPlace("midway")), /Deer Valley/);
 for (const slug of ["lowell", "powder-room"]) assert.ok(getProperty(slug).location.paragraphs.includes(mention));
 for (const item of cases) validateRental(vacationRentalJsonLd(getProperty(item[0])), item);
 for (const page of Object.values(seasonalPages)) {
-  assert.deepEqual(seasonalMetadata(page).robots, SEASONAL_CONTENT_ENABLED ? undefined : { index: false, follow: false, googleBot: { index: false, follow: false } });
+  assert.equal(seasonalMetadata(page).robots, undefined);
   assert.equal(placeMetadata(getPlace(page.townPath.slice(1))).robots, undefined);
   assert.ok(read("src/app/sitemap.ts").includes(`"${page.path}"`));
 }
@@ -61,16 +60,14 @@ assert.doesNotMatch(read("src/app/properties/page.tsx"), /noindex|robots:/);
   const assertIndexable = route => {
     const html = htmlFor(route);
     assert.ok(html.includes(`<link rel="canonical" href="https://www.roamstead-co.com${route}"`), route);
-    assert.doesNotMatch(html, /<meta[^>]+(?:name="robots"|name="googlebot")[^>]*noindex/i);
+    assert.ok(html.includes('<meta name="robots" content="index, follow"'), route);
+    assert.doesNotMatch(html, /<meta[^>]+(?:name="robots"|name="googlebot")[^>]*(?:noindex|nofollow)/i);
     return html;
   };
   assertIndexable("/properties");
   for (const page of Object.values(seasonalPages)) {
     test(`seasonal indexability: ${page.path}`, () => {
-      if (SEASONAL_CONTENT_ENABLED) assertIndexable(page.path);
-      else for (const name of ["robots", "googlebot"]) {
-        assert.ok(htmlFor(page.path).includes(`<meta name="${name}" content="noindex, nofollow"`));
-      }
+      assertIndexable(page.path);
     });
     assertIndexable(page.townPath);
   }
@@ -82,10 +79,12 @@ assert.doesNotMatch(read("src/app/properties/page.tsx"), /noindex|robots:/);
   }
 }
 
-const visible = getVisibleSeasonalItems(new Date());
+const now = new Date();
+const visible = seasonalItems.filter(item => isSeasonalItemVisible(item, now));
 function assertSeasonalLinks(route, expected) {
   const html = read(`.next/server/app${route}.html`);
-  const actual = seasonalItems.filter(item => html.includes(`href="${item.path}"`)).map(item => item.path).sort();
+  const actual = [...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)]
+    .map(match => match[1]).filter(path => seasonalItems.some(item => item.path === path)).sort();
   assert.deepEqual(actual, expected.map(item => item.path).sort(), route);
 }
 assertSeasonalLinks("/properties", visible);

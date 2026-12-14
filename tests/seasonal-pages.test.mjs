@@ -1,4 +1,3 @@
-import { SEASONAL_CONTENT_ENABLED } from "../src/lib/feature-flags.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -8,7 +7,7 @@ import { seasonalPageJsonLd, parkCityCollectionJsonLd, jsonLdString } from "../s
 import { getPlace } from "../src/data/places.ts";
 import { getProperty } from "../src/data/properties.ts";
 import { seasonalItems } from "../src/data/seasonal-items.ts";
-import { seasonalHomeName } from "../src/lib/seasonal-items.ts";
+import { isSeasonalItemVisible, seasonalHomeName } from "../src/lib/seasonal-items.ts";
 import { canonical } from "../src/lib/site.ts";
 
 const bannedNewCopy = /SuperTour|695 East|30 South 700|Unit 104|1415 Lowell|streetAddress|ski[- ]in|ski[- ]out|slopeside|open December nights|Dec(?:ember)?\s+\d|as of Nov|nights (?:may still be|are still) open|calmer|quieter December|close enough to Park City|1-night|2-night|\$\s*\d|discount|Sundance|Ice Castles|—/i;
@@ -126,7 +125,7 @@ const expected = [
 for (const [page, title, description, listingIds] of expected) {
   test(`seasonal metadata: ${page.path}`, () => {
     const metadata = seasonalMetadata(page);
-    assert.deepEqual(metadata.robots, SEASONAL_CONTENT_ENABLED ? undefined : { index: false, follow: false, googleBot: { index: false, follow: false } });
+    assert.equal("robots" in metadata, false, "seasonal pages inherit robots from the layout");
     for (const meta of [metadata, metadata.openGraph, metadata.twitter]) {
       assert.equal(meta.title, title);
       assert.equal(meta.description, description);
@@ -250,6 +249,7 @@ assert.match(component, /placement="seasonal"/);
 
 // Verify actual built output, including exact SEO payloads, rather than source alone.
 test("seasonal pages built HTML", () => {
+  const now = new Date();
   const decode = text => text.replaceAll("&#x27;", "'").replaceAll("&amp;", "&").replaceAll("&quot;", '"').replaceAll("<!-- -->", "");
   for (const page of Object.values(seasonalPages)) {
     const html = fs.readFileSync(`.next/server/app${page.path}.html`, "utf8");
@@ -301,9 +301,11 @@ test("seasonal pages built HTML", () => {
         assert.ok(body.replace(/<[^>]*>/g, "").trim() || /<(?:img|video|svg)\b/.test(body), `${page.path}: empty section`);
       }
     }
-    const related = content.slice(content.indexOf("More this winter"));
+    const expectedCards = seasonalItems.filter(item => item.path !== page.path && isSeasonalItemVisible(item, now));
+    assert.equal(content.includes("More this winter"), expectedCards.length > 0, page.path);
+    const related = content.split("More this winter")[1] ?? "";
     const cards = [...related.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
-    assert.equal(cards.length, 3, `${page.path}: three mini cards`);
+    assert.deepEqual(cards.map(([, path]) => path).sort(), expectedCards.map(item => item.path).sort(), page.path);
     for (const [, path, card] of cards) {
       const item = seasonalItems.find(item => item.path === path);
       assert.ok(item, path);

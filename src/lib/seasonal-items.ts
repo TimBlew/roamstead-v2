@@ -1,4 +1,4 @@
-import { SEASONAL_CONTENT_ENABLED } from "@/lib/feature-flags";
+import { SEASONAL_CONTENT_ENABLED, SEASONAL_PAGES_INDEXABLE } from "@/lib/feature-flags";
 import { seasonalItems, type SeasonalItem } from "@/data/seasonal-items";
 import { getProperty } from "@/data/properties";
 
@@ -26,7 +26,7 @@ export function isSeasonalItemVisible(item: SeasonalItem, now: Date): boolean {
 }
 
 export function getVisibleSeasonalItems(now: Date, items: readonly SeasonalItem[] = seasonalItems): SeasonalItem[] {
-  if (!SEASONAL_CONTENT_ENABLED) return [];
+  if (!SEASONAL_PAGES_INDEXABLE) return [];
   return getUnexpiredSeasonalItems(now, items);
 }
 
@@ -40,7 +40,7 @@ export function getSeasonalModule(now: Date, items: readonly SeasonalItem[] = se
   featuredIsUpcoming: boolean;
   others: SeasonalItem[];
 } {
-  const visible = getVisibleSeasonalItems(now, items);
+  const visible = SEASONAL_CONTENT_ENABLED ? getUnexpiredSeasonalItems(now, items) : [];
   const today = denverDateKey(now);
   const upcoming = visible.find(item => item.startDate > today);
   const featured = upcoming ?? visible[0] ?? null;
