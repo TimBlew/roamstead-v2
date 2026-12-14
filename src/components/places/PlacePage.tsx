@@ -1,6 +1,7 @@
 import { SeasonalMiniCards } from "@/components/seasonal/SeasonalMiniCards";
 import { getVisibleSeasonalItems } from "@/lib/seasonal-items";
 import Image from "next/image";
+import Link from "next/link";
 import { PlaceHubDetails } from "@/components/places/PlaceHubDetails";
 import { CommunityCTA } from "@/components/sections/CommunityCTA";
 import { getProperty } from "@/data/properties";
@@ -82,7 +83,7 @@ function StayFeature({ stay, index }: { stay: PlaceStay; index: number }) {
   );
 }
 
-export function PlacePage({ place }: { place: Place }) {
+export function PlacePage({ place, planningLink }: { place: Place; planningLink?: { href: string; label: string } }) {
   const other = getPlace(place.otherSlug);
 
   return (
@@ -165,6 +166,11 @@ export function PlacePage({ place }: { place: Place }) {
               {place.staysHeading}
             </h2>
             <p className="mt-3 font-body text-[15px] leading-6 text-text-secondary md:text-[17px] md:leading-7">{place.staysIntro}</p>
+            {planningLink && (
+              <Link href={planningLink.href} className="mt-2 inline-block text-[15px] font-medium text-brand-default underline underline-offset-4 hover:text-brand-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
+                {planningLink.label}
+              </Link>
+            )}
           </div>
           <div className="space-y-6 md:space-y-10">
             {place.stays.map((stay, index) => (

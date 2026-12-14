@@ -3,6 +3,7 @@ import { getVisibleSeasonalItems } from "@/lib/seasonal-items";
 import { canonical, socialImage } from "@/lib/site";
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { CommunityCTA } from "@/components/sections/CommunityCTA";
@@ -315,6 +316,13 @@ export default async function PropertyPage({ params }: PageProps) {
                   </a>
                 </p>
               ) : null}
+              {(slug === "lowell" || slug === "powder-room") && (
+                <p>
+                  <Link href="/park-city/winter-sports-festival" className="text-[15px] font-medium text-brand-default underline underline-offset-4 hover:text-brand-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
+                    Park City Winter Sports Festival guide
+                  </Link>
+                </p>
+              )}
             </div>
             <SeasonalMiniCards items={getVisibleSeasonalItems(new Date()).filter(item => item.homes.includes(slug)).slice(0, 2)} headingLevel="h3" columns={1} placement="property" />
           </div>
