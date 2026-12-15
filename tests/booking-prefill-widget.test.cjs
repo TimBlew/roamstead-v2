@@ -210,6 +210,8 @@ const { renderToStaticMarkup } = require('react-dom/server');
   assert.equal(link.props.href,analytics.hostawayCheckoutHref(455631,manual.slots[7],manual.slots[8],2));
   link.props.onClick({preventDefault(){throw Error('Native link must remain');}});
   assert.equal(manual.events.at(-1)[0],analytics.BOOKING_EVENTS.checkoutHandoff,'Recorded before native navigation');
+  assert.equal(manual.events.at(-1)[1].checkIn, '2026-11-27');
+  assert.equal(manual.events.at(-1)[1].checkOut, '2026-11-29');
   assert.ok(!good.events.some(([name])=>name===analytics.BOOKING_EVENTS.datesSelected), 'Prefill never emits dates selected');
   console.log('PASS: mounted prefill waits for live data, later/cross-month dates, chunked ranges, failures, stay rules, guest independence, no auto-advance');
 })().catch(error => { console.error(error); process.exitCode = 1; });

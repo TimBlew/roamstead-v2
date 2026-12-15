@@ -4,6 +4,7 @@ import vm from 'node:vm';
 import ts from 'typescript';
 import * as traffic from '../src/lib/analytics-traffic.ts';
 import * as booking from '../src/lib/booking-analytics.ts';
+import * as google from '../src/lib/google-analytics.ts';
 
 const key = 'rs_analytics_internal';
 function storage() {
@@ -22,6 +23,7 @@ vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/lib/analytics.ts', 'u
   if (name === '@vercel/analytics') return { track: (...args) => calls.push(args) };
   if (name === '@/lib/analytics-traffic') return traffic;
   if (name === '@/lib/booking-analytics') return booking;
+  if (name === '@/lib/google-analytics') return google;
   throw Error(name);
 } });
 let tick = 0;

@@ -51,7 +51,7 @@ export function isInternalAnalyticsOptedOut(): boolean {
 }
 
 /**
- * Shared public measurement gate. Future GA4 must call this; no GA4 is added here.
+ * Shared gate for Vercel Analytics, GA4 initialization and GA4 booking events.
  * Draft PR #21 adds isAnalyticsBlocked() at sanitizeAnalyticsEvent / PublicAnalytics;
  * integration must preserve both that guest privacy check and this operator check.
  */
