@@ -1,6 +1,8 @@
 import { shouldSuppressPublicAnalytics } from "@/lib/analytics-traffic";
+import { trackGaEvent } from "@/lib/google-analytics";
 import { track } from "@vercel/analytics";
 import {
+  BOOKING_EVENTS,
   captureFirstTouch,
   isAdminPath,
   sanitizeFirstTouchFields,
@@ -19,6 +21,7 @@ type AnalyticsValue = string | number | boolean;
 type AnalyticsDetails = Record<string, AnalyticsValue>;
 
 const ATTR_KEY = "rs_booking_attr";
+const STAY_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const recentEvents = new Map<string, number>();
 let memoryAttribution: Attribution = {};
 
@@ -83,6 +86,8 @@ export function trackBookingEvent(
     propertySlug: string;
     listingId?: number | null;
     pageKind?: "property" | "book";
+    checkIn?: string;
+    checkOut?: string;
     guests?: number;
     nights?: number;
     reason?: AvailabilityReason | SelectionReason;
@@ -99,6 +104,19 @@ export function trackBookingEvent(
     const properties = composeBookingProperties(input, attribution);
     const identity = [input.propertySlug, input.listingId ?? "", input.pageKind ?? "", ...(input.dedupe ?? [])].join("|");
     if (!acceptFunnelEvent(recentEvents, name, identity, Date.now())) return;
+    if (name === BOOKING_EVENTS.checkoutHandoff) {
+      // Keep stay dates out of Vercel and attribution out of GA4 event parameters.
+      const params: Record<string, string | number> = { property_slug: properties.property_slug };
+      for (const key of ["listing_id", "guests", "nights", "page_kind"]) {
+        if (properties[key] !== undefined) params[key] = properties[key];
+      }
+      const { pathname } = window.location;
+      if (pathname.startsWith("/properties/")) params.page_kind ??= "property";
+      if (pathname.startsWith("/book/")) params.page_kind ??= "book";
+      if (input.checkIn && STAY_DATE.test(input.checkIn)) params.check_in = input.checkIn;
+      if (input.checkOut && STAY_DATE.test(input.checkOut)) params.check_out = input.checkOut;
+      trackGaEvent("begin_checkout", params);
+    }
     track(name, properties);
   } catch {
     // Analytics must not block choosing dates, guests, or the payment handoff.

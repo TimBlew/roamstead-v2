@@ -4,6 +4,7 @@ import { jsonLdString, organizationJsonLd } from "@/lib/structured-data";
 import { seasonalBootScript, seasonalHeroStyles, seasonalImageStyles } from "@/lib/seasonal-theme";
 import { SeasonalRouteBoundary } from "@/components/seasonal/SeasonalRouteBoundary";
 import type { Metadata } from "next";
+import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import { PublicAnalytics } from "@/components/analytics/PublicAnalytics";
 import "./globals.css";
 import { siteUrl, launchIndexingEnabled, socialImage, googleSiteVerification } from "@/lib/site";
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <SeasonalRouteBoundary />
         <PublicAnalytics />
+        <GoogleAnalytics />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(organizationJsonLd()) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "Roamstead Collective", url: siteUrl.toString() }).replace(/</g, "\\u003c") }} />
         <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-[16px] focus:top-[8px] focus:z-[100] focus:rounded-[8px] focus:bg-[#FFFCFB] focus:px-[16px] focus:py-[12px] focus:text-[rgb(var(--tone-heading))]">Skip to content</a>

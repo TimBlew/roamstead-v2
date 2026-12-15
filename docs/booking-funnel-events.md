@@ -10,9 +10,15 @@ Open https://www.roamstead-co.com/internal?rs_analytics=internal once per browse
 
 The shared `shouldSuppressPublicAnalytics()` gate drops Vercel page views and custom events, including `booking_*`, for that flag, `navigator.webdriver`, any host other than exactly `www.roamstead-co.com` (including apex, `*.vercel.app` and localhost), and `/internal` plus descendants. The status page remains excluded after Resume, is noindex, and is absent from the sitemap. The queue-front `sanitizeAnalyticsEvent` remains the only beforeSend; no React prop is added because package injection can append it after queued events. Custom tracking also checks the gate before `track()`.
 
-This operator control is separate from draft PR #21's guest privacy opt-out. Preserve its future `isAnalyticsBlocked()` check alongside this gate at integration. Future GA4 must import `shouldSuppressPublicAnalytics` from `@/lib/analytics-traffic` before sending; no GA4 is added here. See [analytics refinement](analytics-refinement/README.md) for details and historical reporting limits.
+This operator control is separate from draft PR #21's guest privacy opt-out. Preserve its future `isAnalyticsBlocked()` check alongside this gate at integration. See [analytics refinement](analytics-refinement/README.md) for details and historical reporting limits.
 
-## Shared event properties
+## Google Analytics 4
+
+GA4 loads only on `www.roamstead-co.com`. Both initialization and checkout tracking honor the shared operator, crawler, webdriver and `/internal` exclusions above, plus `/admin` and its descendants, Do Not Track and Global Privacy Control. The default `page_view` keeps landing UTMs in `page_location`. Enhanced Measurement handles history changes.
+
+Only the deduplicated `hostaway_checkout_click` also sends `begin_checkout` to GA4, using beacon transport before navigation. Its allowlisted fields are `property_slug`, `listing_id`, `check_in` and `check_out` (YYYY-MM-DD), `guests`, `nights` and `page_kind` when available. The Vercel event still omits stay dates. This event measures a click to start checkout.
+
+## Shared Vercel event properties
 
 Every booking event may include:
 
