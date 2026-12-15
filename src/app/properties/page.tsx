@@ -13,12 +13,15 @@ export const revalidate = 3600;
 
 const order = ["hygge-house", "granary", "lowell", "powder-room"];
 
+const title = "Midway Utah Vacation Rentals and Park City Stays";
+const description = "Midway Utah vacation rentals and Park City Mountain base stays, booked direct: Hygge House, Granary, The Lowell and Powder Room.";
+
 export const metadata = {
   alternates: { canonical: "/properties" },
-  title: "Midway and Park City, Utah Vacation Rentals | Roamstead",
-  description: "Homes in Midway and Park City across Utah's Wasatch Back. Ski, ride, then settle in. Book direct with Roamstead Collective.",
-  openGraph: { url: canonical("/properties"), images: [socialImage], title: "Midway and Park City, Utah Vacation Rentals | Roamstead", description: "Homes in Midway and Park City across Utah's Wasatch Back. Ski, ride, then settle in. Book direct with Roamstead Collective." },
-  twitter: { card: "summary_large_image", images: [socialImage], title: "Midway and Park City, Utah Vacation Rentals | Roamstead", description: "Homes in Midway and Park City across Utah's Wasatch Back. Ski, ride, then settle in. Book direct with Roamstead Collective." },
+  title,
+  description,
+  openGraph: { url: canonical("/properties"), images: [socialImage], title, description },
+  twitter: { card: "summary_large_image", images: [socialImage], title, description },
 };
 
 export default function PropertiesPage() {

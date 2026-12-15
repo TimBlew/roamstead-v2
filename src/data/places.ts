@@ -74,7 +74,7 @@ export const places: Record<PlaceSlug, Place> = {
     slug: "midway",
     path: "/midway",
     seo: {
-      title: "Midway, Utah Vacation Rentals | Hygge House and Granary",
+      title: "Midway Utah Vacation Rentals | Hygge House and Granary",
       description:
         "Two Midway stays booked direct: Hygge House, a 4-bedroom home with a sauna and office, and Granary, a 1-bedroom condo with a fireplace, walkable to town.",
     },
@@ -188,9 +188,9 @@ export const places: Record<PlaceSlug, Place> = {
     slug: "park-city",
     path: "/park-city",
     seo: {
-      title: "Park City Mountain Base Rentals | The Lowell and Powder Room",
+      title: "Park City Mountain Base Vacation Rentals | Lowell and Powder Room",
       description:
-        "Two stays at the base of Park City Mountain Resort: The Lowell, a 2-bedroom condo that sleeps 8, and Powder Room, a studio that sleeps up to 4. Book direct.",
+        "Two stays at the base of Park City Mountain Resort: The Lowell, a 2-bedroom condo that sleeps 8 and Powder Room, a studio that sleeps up to 4. Book direct.",
     },
     eyebrow: "Utah",
     title: "Park City",

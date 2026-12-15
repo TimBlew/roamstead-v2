@@ -1,42 +1,37 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import vm from "node:vm";
 import { getPlace, placeMetadata } from "../src/data/places.ts";
-import { canonical } from "../src/lib/site.ts";
 import { getProperty } from "../src/data/properties.ts";
+import { layoutMetadata, pageMetadata } from "./helpers/page-metadata.mjs";
 
-const title = "Midway and Park City, Utah Vacation Rentals | Roamstead";
-const description = "Homes in Midway and Park City across Utah's Wasatch Back. Ski, ride, then settle in. Book direct with Roamstead Collective.";
+const title = "Midway Utah Vacation Rentals and Park City Stays";
+const description = "Midway Utah vacation rentals and Park City Mountain base stays, booked direct: Hygge House, Granary, The Lowell and Powder Room.";
 const read = path => fs.readFileSync(path, "utf8");
 
-// Read the exported metadata without loading the page's React components.
-function sourceMetadata(path) {
-  const source = read(path);
-  const match = source.match(/export const metadata(?:\s*:\s*Metadata)? = (\{[\s\S]*?\n\});/);
-  assert.ok(match, `missing metadata in ${path}`);
-  return vm.runInNewContext(`(${match[1]})`, {
-    canonical, socialImage: "", siteUrl: "", launchIndexingEnabled: false, googleVerification: undefined,
-  });
-}
-
-const metadata = sourceMetadata("src/app/properties/page.tsx");
+const metadata = await pageMetadata("/properties");
 for (const meta of [metadata, metadata.openGraph, metadata.twitter]) {
   assert.equal(meta.title, title);
   assert.equal(meta.description, description);
 }
 
 const expectedTitles = [
-  ["/park-city", "Park City Mountain Base Rentals | The Lowell and Powder Room"],
-  ["/midway", "Midway, Utah Vacation Rentals | Hygge House and Granary"],
-  ["/properties/lowell", "2-Bedroom Condo at The Lowell | Park City Mountain Base"],
-  ["/properties/powder-room", "Powder Room | Studio at Park City Mountain Base, Utah"],
-  ["/properties/hygge-house", "Hygge House | 4-Bedroom Midway Utah Vacation Rental | Roamstead"],
+  ["/park-city", "Park City Mountain Base Vacation Rentals | Lowell and Powder Room"],
+  ["/midway", "Midway Utah Vacation Rentals | Hygge House and Granary"],
+  ["/properties/lowell", "The Lowell Park City Vacation Rental | 2-Bedroom, Sleeps 8"],
+  ["/properties/powder-room", "Powder Room | Park City Mountain Base Studio, Sleeps 4"],
+  ["/properties/hygge-house", "Hygge House | Midway, Utah Vacation Rental, Sleeps 10"],
   ["/properties/granary", "Granary | 1-Bedroom Condo in Midway Utah | Roamstead"],
   ["/", "Roamstead Collective | Wasatch Back stays in Midway & Park City"],
 ];
 for (const [route, expected] of expectedTitles) {
   if (route.startsWith("/properties/")) {
-    assert.equal(getProperty(route.split("/").at(-1)).seo.title, expected);
+    const { seo } = getProperty(route.split("/").at(-1));
+    assert.equal(seo.title, expected);
+    const generated = await pageMetadata(route);
+    for (const meta of [generated, generated.openGraph, generated.twitter]) {
+      assert.equal(meta.title, expected);
+      assert.equal(meta.description, seo.metaDescription ?? seo.description);
+    }
   } else if (route !== "/") {
     const page = read(`src/app${route}/page.tsx`);
     assert.ok(page.includes(`getPlace("${route.slice(1)}")`));
@@ -46,9 +41,9 @@ for (const [route, expected] of expectedTitles) {
       assert.equal(meta.title, expected);
     }
   } else {
-    const home = sourceMetadata("src/app/page.tsx");
+    const home = await pageMetadata("/");
     for (const meta of [home, home.openGraph, home.twitter]) assert.equal(meta.title, expected);
-    assert.equal(sourceMetadata("src/app/layout.tsx").title, expected);
+    assert.equal(layoutMetadata.title, expected);
   }
 }
 const propertyPage = read("src/app/properties/[slug]/page.tsx");
@@ -66,11 +61,12 @@ if (process.env.SEO_RENDERED_HTML === "1") {
     assert.equal(decode(otherHtml.match(/<title>(.*?)<\/title>/)[1]), expected, route);
   }
 }
-console.log("PASS: properties titles and descriptions; Lowell retitled and other titles preserved");
+console.log("PASS: property, hub and homepage titles and social metadata");
 
-const lowellDescription = "A Roamstead Collective 2-bedroom condo in The Lowell, at the Park City Mountain base. Sleeps 8, steam shower, heated pool and hot tub. Book direct.";
-assert.equal(getProperty("lowell").seo.description, lowellDescription);
-assert.equal([...propertyPage.matchAll(/description: property\.seo\.description/g)].length, 3);
+const lowellDescription = "Nightly vacation rental at The Lowell, a 2-bedroom condo at the Park City Mountain base. Sleeps 8, steam shower, heated pool and hot tub. Book direct.";
+assert.equal(getProperty("lowell").seo.metaDescription, lowellDescription);
+assert.match(propertyPage, /const description = property\.seo\.metaDescription \?\? property\.seo\.description/);
+assert.equal([...propertyPage.matchAll(/title: property\.seo\.title,\s+description,/g)].length, 3);
 assert.equal(getProperty("lowell").hero.title, "The Lowell, Park City");
 if (process.env.SEO_RENDERED_HTML === "1") {
   const html = read(".next/server/app/properties/lowell.html");

@@ -63,16 +63,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const property = getProperty(slug);
   if (!property) return {};
 
+  const description = property.seo.metaDescription ?? property.seo.description;
   return {
     alternates: { canonical: `/properties/${slug}` },
     title: property.seo.title,
-    description: property.seo.description,
-    twitter: { card: "summary_large_image", title: property.seo.title, description: property.seo.description, images: [socialImage] },
+    description,
+    twitter: { card: "summary_large_image", title: property.seo.title, description, images: [socialImage] },
     openGraph: {
       url: canonical(`/properties/${slug}`),
       images: [socialImage],
       title: property.seo.title,
-      description: property.seo.description,
+      description,
     },
   };
 }
