@@ -16,7 +16,8 @@ const approvedJanuaryPages = {
     path: "/park-city/snow-league",
     town: "Park City",
     townPath: "/park-city",
-    title: "The Snow League at Park City Mountain | The Lowell",
+    title: "The Snow League Park City 2027, Jan 21–23 | Where to Stay",
+    metaDescription: "The Snow League runs January 21 to 23, 2027 at Park City Mountain. The Lowell and Powder Room are at the base. Check dates and book direct.",
     description: "The Snow League is scheduled for January 21 to 23, 2027 at Park City Mountain. Stay at The Lowell, a 2-bedroom condo at the base. Check dates and book direct.",
     heading: "The Snow League at Park City Mountain",
     intro: "The Snow League is scheduled for January 21 to 23, 2027 at Park City Mountain. The Lowell is a Roamstead Collective 2-bedroom condo at the Park City Mountain base. Dates are listed by the organizer and are subject to change. Confirm them on the official event page, then check dates on the calendar and book direct.",
@@ -58,7 +59,8 @@ const approvedJanuaryPages = {
     path: "/midway/january",
     town: "Midway",
     townPath: "/midway",
-    title: "Midway Winter Classic and Soldier Hollow JNQ | Granary",
+    title: "January in Midway, Utah 2027 | Granary Vacation Rental",
+    metaDescription: "January in Midway, Utah: the Midway Winter Classic, January 22 to 23, 2027, and the Soldier Hollow JNQ, January 23 to 24. Stay at Granary.",
     description: "The Midway Winter Classic is January 22 to 23, 2027, and the Soldier Hollow JNQ is January 23 to 24. Stay at Granary in Midway. Check dates and book direct.",
     heading: "January events in Midway, Utah",
     intro: "Two public events are scheduled in Midway and nearby Heber City in late January 2027: the Midway Winter Classic and the Intermountain Division JNQ #1 Super Qualifier at Soldier Hollow. Granary is a Roamstead Collective 1-bedroom condo in Midway. Dates are listed by each organizer and are subject to change. Confirm them on the official pages, then check dates on the calendar and book direct.",
@@ -118,9 +120,9 @@ for (const [key, page] of Object.entries(approvedJanuaryPages)) {
   assert.deepEqual(unchanged, page);
 }
 const expected = [
-  [seasonalPages.parkCity, "Christmas and New Year's at Park City Mountain | Studio Stay", "Planning Christmas or New Year's in Park City? Powder Room is a studio at the Park City Mountain base, with a pool and hot tub. Check dates and book direct.", [455633, 455632]],
-  [seasonalPages.midway, "Midway, Utah in December | Fireplace Condo and Family Home", "December in Midway, in the Heber Valley. Granary, a 1-bedroom condo with a fireplace, and Hygge House, a 4-bedroom home with a sauna. Check dates and book direct.", [455631, 455635]],
-  ...Object.values(approvedJanuaryPages).map(page => [page, page.title, page.description, page.sections.filter(section => section.listingId).map(section => section.listingId)]),
+  [seasonalPages.parkCity, "Last-Minute Park City Christmas and New Year Rentals", "Last-minute Christmas and New Year's stays at the Park City Mountain base: Powder Room, a studio, and The Lowell, a 2-bedroom condo. Check holiday dates.", [455633, 455632]],
+  [seasonalPages.midway, "Midway, Utah in December | Vacation Rentals in Town", "Midway, Utah in December: Granary, a 1-bedroom condo with a fireplace, and Hygge House, a 4-bedroom home with a sauna. Check dates and book direct.", [455631, 455635]],
+  ...Object.values(approvedJanuaryPages).map(page => [page, page.title, page.metaDescription, page.sections.filter(section => section.listingId).map(section => section.listingId)]),
 ];
 for (const [page, title, description, listingIds] of expected) {
   test(`seasonal metadata: ${page.path}`, () => {
@@ -143,6 +145,7 @@ for (const [page, title, description, listingIds] of expected) {
     const schema = JSON.parse(jsonLdString(seasonalPageJsonLd(page)));
     const [webpage, breadcrumb] = schema["@graph"];
     assert.equal(webpage["@type"], "WebPage");
+    assert.equal(webpage.description, page.description);
     assert.equal(breadcrumb["@type"], "BreadcrumbList");
     assert.deepEqual(breadcrumb.itemListElement.map(i => i.item), [canonical("/"), canonical(page.townPath), canonical(page.path)]);
     assert.deepEqual(webpage.mainEntity.itemListElement.map(i => i.item["@id"]), page.slugs.map(slug => `${canonical(`/properties/${slug}`)}#vacation-rental`));
@@ -256,13 +259,13 @@ test("seasonal pages built HTML", () => {
     const decoded = decode(html);
     const visible = decoded.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "").replace(/<[^>]*>/g, " ");
     assert.equal(decode(html.match(/<title>(.*?)<\/title>/)[1]), page.title);
-    assert.equal(decode(html.match(/<meta name="description" content="([^"]*)"/)[1]), page.description);
+    assert.equal(decode(html.match(/<meta name="description" content="([^"]*)"/)[1]), page.metaDescription);
     assert.equal(decode(html.match(/<h1[^>]*>(.*?)<\/h1>/)[1]), page.heading);
     assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
     assert.equal((html.match(/<main\b/g) ?? []).length, 1);
     assert.ok(decoded.includes(`rel="canonical" href="https://www.roamstead-co.com${page.path}"`));
     for (const attr of ['property="og:title"', 'name="twitter:title"']) assert.ok(decoded.includes(`${attr} content="${page.title}"`));
-    for (const attr of ['property="og:description"', 'name="twitter:description"']) assert.ok(decoded.includes(`${attr} content="${page.description}"`));
+    for (const attr of ['property="og:description"', 'name="twitter:description"']) assert.ok(decoded.includes(`${attr} content="${page.metaDescription}"`));
     const schemas = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(m => JSON.parse(m[1]));
     assert.deepEqual(schemas.find(schema => schema["@graph"]?.some(node => node["@type"] === "WebPage")), JSON.parse(JSON.stringify(seasonalPageJsonLd(page)).replaceAll(new URL(canonical("/")).origin, "https://www.roamstead-co.com")));
     assert.doesNotMatch(html, /RoamsteadBooking|"listingId"|data-booking-widget/);

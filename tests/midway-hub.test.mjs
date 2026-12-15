@@ -16,7 +16,7 @@ assert.match(places, /src: "\/images\/book-direct-sunset\.png"/);
 assert.match(places, /className: "object-cover object-\[68%_center\]"/);
 assert.match(places, /alt: "Hygge House surrounded by trees beneath the mountains and warm sunset sky in Midway, Utah"/);
 assert.match(places, /caption: "Hygge House, Midway"/);
-assert.match(places, /title: "Midway, Utah Vacation Rentals \| Hygge House and Granary"/);
+assert.match(places, /title: "Midway Utah Vacation Rentals \| Hygge House and Granary"/);
 assert.match(places, /heading: "Two ways to stay in Midway\."/);
 assert.match(places, /snow-dependent/);
 assert.match(places, /Check the Soldier Hollow FAQ for current operating status/);

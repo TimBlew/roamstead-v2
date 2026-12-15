@@ -24,6 +24,8 @@ export interface Property {
   slug: string;
   seo: {
     title: string;
+    // Override search and social copy without changing the VacationRental description.
+    metaDescription?: string;
     description: string;
   };
   hero: {
@@ -167,7 +169,8 @@ export const properties: Property[] = [
   {
     slug: 'hygge-house',
     seo: {
-      title: "Hygge House | 4-Bedroom Midway Utah Vacation Rental | Roamstead",
+      title: "Hygge House | Midway, Utah Vacation Rental, Sleeps 10",
+      metaDescription: "Hygge House is a 4-bedroom vacation rental in Midway, Utah that sleeps 10, with a private sauna, a dedicated office, and a garage gym.",
       description:
         "A spacious four-bedroom mountain home in Midway, Utah, with a private sauna, a dedicated office, and a garage gym set up for bikes, skis and boards.",
     },
@@ -395,7 +398,8 @@ export const properties: Property[] = [
   {
     slug: 'lowell',
     seo: {
-      title: "2-Bedroom Condo at The Lowell | Park City Mountain Base",
+      title: "The Lowell Park City Vacation Rental | 2-Bedroom, Sleeps 8",
+      metaDescription: "Nightly vacation rental at The Lowell, a 2-bedroom condo at the Park City Mountain base. Sleeps 8, steam shower, heated pool and hot tub. Book direct.",
       description:
         "A Roamstead Collective 2-bedroom condo in The Lowell, at the Park City Mountain base. Sleeps 8, steam shower, heated pool and hot tub. Book direct.",
     },
@@ -512,7 +516,8 @@ export const properties: Property[] = [
   {
     slug: 'powder-room',
     seo: {
-      title: "Powder Room | Studio at Park City Mountain Base, Utah",
+      title: "Powder Room | Park City Mountain Base Studio, Sleeps 4",
+      metaDescription: "Powder Room is a studio vacation rental at the Park City Mountain base in Park City, Utah. Sleeps 4, with a pool, hot tub and on-site ski rental.",
       description:
         "A studio steps from the snow at Park City Mountain Resort, with a pool, hot tub, fitness center and on-site ski rental. Sleeps 4. Book direct.",
     },

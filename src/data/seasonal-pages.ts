@@ -5,7 +5,8 @@ const existingPages = {
     path: "/park-city/christmas-new-year",
     town: "Park City",
     townPath: "/park-city",
-    title: "Christmas and New Year's at Park City Mountain | Studio Stay",
+    title: "Last-Minute Park City Christmas and New Year Rentals",
+    metaDescription: "Last-minute Christmas and New Year's stays at the Park City Mountain base: Powder Room, a studio, and The Lowell, a 2-bedroom condo. Check holiday dates.",
     description: "Planning Christmas or New Year's in Park City? Powder Room is a studio at the Park City Mountain base, with a pool and hot tub. Check dates and book direct.",
     heading: "Christmas and New Year's at the base of Park City Mountain",
     intro: "Powder Room is a studio at the Park City Mountain Resort base, steps from the snow. Check Christmas and New Year dates on the calendar and book direct.",
@@ -52,7 +53,8 @@ const existingPages = {
     path: "/midway/december",
     town: "Midway",
     townPath: "/midway",
-    title: "Midway, Utah in December | Fireplace Condo and Family Home",
+    title: "Midway, Utah in December | Vacation Rentals in Town",
+    metaDescription: "Midway, Utah in December: Granary, a 1-bedroom condo with a fireplace, and Hygge House, a 4-bedroom home with a sauna. Check dates and book direct.",
     description: "December in Midway, in the Heber Valley. Granary, a 1-bedroom condo with a fireplace, and Hygge House, a 4-bedroom home with a sauna. Check dates and book direct.",
     heading: "December in Midway, Utah",
     intro: "Midway is a mountain town in Utah's Heber Valley. Two Roamstead Collective stays are here: Granary, a 1-bedroom condo, and Hygge House, a 4-bedroom home. Check December dates on the calendars and book direct.",
@@ -99,7 +101,8 @@ const existingPages = {
     path: "/park-city/snow-league",
     town: "Park City",
     townPath: "/park-city",
-    title: "The Snow League at Park City Mountain | The Lowell",
+    title: "The Snow League Park City 2027, Jan 21–23 | Where to Stay",
+    metaDescription: "The Snow League runs January 21 to 23, 2027 at Park City Mountain. The Lowell and Powder Room are at the base. Check dates and book direct.",
     description: "The Snow League is scheduled for January 21 to 23, 2027 at Park City Mountain. Stay at The Lowell, a 2-bedroom condo at the base. Check dates and book direct.",
     heading: "The Snow League at Park City Mountain",
     intro: "The Snow League is scheduled for January 21 to 23, 2027 at Park City Mountain. The Lowell is a Roamstead Collective 2-bedroom condo at the Park City Mountain base. Dates are listed by the organizer and are subject to change. Confirm them on the official event page, then check dates on the calendar and book direct.",
@@ -141,7 +144,8 @@ const existingPages = {
     path: "/midway/january",
     town: "Midway",
     townPath: "/midway",
-    title: "Midway Winter Classic and Soldier Hollow JNQ | Granary",
+    title: "January in Midway, Utah 2027 | Granary Vacation Rental",
+    metaDescription: "January in Midway, Utah: the Midway Winter Classic, January 22 to 23, 2027, and the Soldier Hollow JNQ, January 23 to 24. Stay at Granary.",
     description: "The Midway Winter Classic is January 22 to 23, 2027, and the Soldier Hollow JNQ is January 23 to 24. Stay at Granary in Midway. Check dates and book direct.",
     heading: "January events in Midway, Utah",
     intro: "Two public events are scheduled in Midway and nearby Heber City in late January 2027: the Midway Winter Classic and the Intermountain Division JNQ #1 Super Qualifier at Soldier Hollow. Granary is a Roamstead Collective 1-bedroom condo in Midway. Dates are listed by each organizer and are subject to change. Confirm them on the official pages, then check dates on the calendar and book direct.",
@@ -207,6 +211,8 @@ export const seasonalPages = {
 export type SeasonalPageData = {
   layout: SeasonalLayout;
   path: string; town: string; townPath: string; title: string; description: string;
+  // Search and social copy is independent of the WebPage JSON-LD description.
+  metaDescription: string;
   heading: string; intro: string; slugs: string[]; image: string;
   sections: { heading?: string; paragraphs?: string[]; listingId?: number; slug?: string; cta?: string; sourceLabel?: string; sourceHref?: string }[];
   faq?: { question: string; answer: string }[];

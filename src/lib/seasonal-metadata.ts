@@ -4,7 +4,7 @@ import type { SeasonalPageData } from "@/data/seasonal-pages";
 import { canonical } from "@/lib/site";
 
 export function seasonalMetadata(page: SeasonalPageData): Metadata {
-  const { title, description } = page;
+  const { title, metaDescription: description } = page;
   const images = [canonical(page.image)];
   return {
     title, description,
